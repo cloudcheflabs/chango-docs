@@ -1,0 +1,2277 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://cloudcheflabs.github.io/chango-private-docs/3.1.0/components/catalog/">
+      
+      
+        <link rel="prev" href="../../features/config-runtime-only/">
+      
+      
+        <link rel="next" href="../versions/">
+      
+      <link rel="icon" href="../../images/logo/chango-logo.png">
+      <meta name="generator" content="mkdocs-1.5.1, mkdocs-material-9.1.21">
+    
+    
+      
+        <title>Catalog - Chango</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.eebd395e.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ecc896b0.min.css">
+      
+      
+
+    
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple">
+  
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&"object"==typeof palette.color)for(var key of Object.keys(palette.color))document.body.setAttribute("data-md-color-"+key,palette.color[key])</script>
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#component-catalog" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Chango" class="md-header__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Chango
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Catalog
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+            
+              <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6zm0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4zM7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </label>
+            
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="lime"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+            
+              <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3Z"/></svg>
+              </label>
+            
+          
+        </form>
+      
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../.." class="md-tabs__link">
+      Home
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../../release-notes/" class="md-tabs__link">
+      Release Notes 3.1.0
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../architecture/architecture/" class="md-tabs__link">
+        Architecture
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        Installation
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../features/control-plane/" class="md-tabs__link">
+        Features
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="./" class="md-tabs__link md-tabs__link--active">
+        Components
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../operations/cluster-operations/" class="md-tabs__link">
+        Operations
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/" class="md-tabs__link">
+        API Reference
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../tutorials/" class="md-tabs__link">
+        Tutorials
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Chango" class="md-nav__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    Chango
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        Home
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-notes/" class="md-nav__link">
+        Release Notes 3.1.0
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          Architecture
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_3">
+          <span class="md-nav__icon md-icon"></span>
+          Architecture
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/architecture/" class="md-nav__link">
+        Chango Architecture
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/component-lifecycle/" class="md-nav__link">
+        Component Lifecycle
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/internal-protocol/" class="md-nav__link">
+        Internal Protocol
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+          Installation
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_4">
+          <span class="md-nav__icon md-icon"></span>
+          Installation
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/node-preparation/" class="md-nav__link">
+        Node Preparation
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/manual/" class="md-nav__link">
+        Manual Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/automated/" class="md-nav__link">
+        Automated Install (Ansible)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/bill-of-materials/" class="md-nav__link">
+        Checksums & Bill of Materials
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/getting-started/" class="md-nav__link">
+        Getting Started
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          Features
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_5">
+          <span class="md-nav__icon md-icon"></span>
+          Features
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/topology/" class="md-nav__link">
+        Cluster Topology
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sticky-leader/" class="md-nav__link">
+        Sticky Leader Election
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/leader-forward/" class="md-nav__link">
+        Leader Forwarding
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/cluster-readiness/" class="md-nav__link">
+        Cluster Readiness
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/iam/" class="md-nav__link">
+        Identity & Access Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sso/" class="md-nav__link">
+        Single Sign-On (OIDC/SAML/LDAP)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/lineage-audit/" class="md-nav__link">
+        Data Lineage & Audit
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/role-based-access/" class="md-nav__link">
+        Role-Based Access (Stage 1)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/admin-password-recovery/" class="md-nav__link">
+        Admin Password Recovery
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/kms/" class="md-nav__link">
+        Encryption & Key Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/product-master-keys/" class="md-nav__link">
+        Product Master Keys
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/trust-store/" class="md-nav__link">
+        Trust Store (private CA)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/port-allocator/" class="md-nav__link">
+        Port Allocator
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/gateway-routing/" class="md-nav__link">
+        Trino Gateway Routing
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/kafka-connect/" class="md-nav__link">
+        Kafka Connect & Topics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/monitoring/" class="md-nav__link">
+        Monitoring & Metrics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/logging/" class="md-nav__link">
+        Logging
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/backup/" class="md-nav__link">
+        Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/postgres-backup/" class="md-nav__link">
+        PostgreSQL Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/patch-system/" class="md-nav__link">
+        Patch System
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/license/" class="md-nav__link">
+        License Manager
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/config-runtime-only/" class="md-nav__link">
+        Config Change Gate
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+    
+  
+  
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+      
+      
+      
+        <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          Components
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+        <label class="md-nav__title" for="__nav_6">
+          <span class="md-nav__icon md-icon"></span>
+          Components
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+    
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          Catalog
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        Catalog
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#data-engine" class="md-nav__link">
+    Data Engine
+  </a>
+  
+    <nav class="md-nav" aria-label="Data Engine">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ontul" class="md-nav__link">
+    Ontul
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#workflow" class="md-nav__link">
+    Workflow
+  </a>
+  
+    <nav class="md-nav" aria-label="Workflow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#kiok" class="md-nav__link">
+    kiok
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#object-storage" class="md-nav__link">
+    Object Storage
+  </a>
+  
+    <nav class="md-nav" aria-label="Object Storage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#shannonstore" class="md-nav__link">
+    ShannonStore
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#streaming" class="md-nav__link">
+    Streaming
+  </a>
+  
+    <nav class="md-nav" aria-label="Streaming">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#itdastream" class="md-nav__link">
+    ItdaStream
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kafka-bundled-open-source" class="md-nav__link">
+    Kafka (bundled open source)
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#schema-registry-bundled-open-source" class="md-nav__link">
+    Schema Registry (bundled open source)
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lakebase" class="md-nav__link">
+    Lakebase
+  </a>
+  
+    <nav class="md-nav" aria-label="Lakebase">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#neorunbase" class="md-nav__link">
+    NeoRunBase
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#postgresql-native-dependency" class="md-nav__link">
+    PostgreSQL (native dependency)
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent" class="md-nav__link">
+    Agent
+  </a>
+  
+    <nav class="md-nav" aria-label="Agent">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mium" class="md-nav__link">
+    Mium
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#iceberg-catalog" class="md-nav__link">
+    Iceberg Catalog
+  </a>
+  
+    <nav class="md-nav" aria-label="Iceberg Catalog">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#polaris" class="md-nav__link">
+    Polaris
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#query-compute-open-source" class="md-nav__link">
+    Query / Compute (open source)
+  </a>
+  
+    <nav class="md-nav" aria-label="Query / Compute (open source)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spark" class="md-nav__link">
+    Spark
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#livy-bundled-open-source" class="md-nav__link">
+    Livy (bundled open source)
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trino" class="md-nav__link">
+    Trino
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trino-gateway" class="md-nav__link">
+    Trino Gateway
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flink" class="md-nav__link">
+    Flink
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#edge" class="md-nav__link">
+    Edge
+  </a>
+  
+    <nav class="md-nav" aria-label="Edge">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ui-proxy" class="md-nav__link">
+    UI Proxy
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patch-eligibility" class="md-nav__link">
+    Patch eligibility
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-chango-does-not-do" class="md-nav__link">
+    What chango does NOT do
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versions/" class="md-nav__link">
+        Versions
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+          Operations
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_7">
+          <span class="md-nav__icon md-icon"></span>
+          Operations
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/cluster-operations/" class="md-nav__link">
+        Cluster Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/component-operations/" class="md-nav__link">
+        Component Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/nginx-proxy/" class="md-nav__link">
+        Nginx Reverse Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/configuration/" class="md-nav__link">
+        Configuration Reference
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/jvm-tuning/" class="md-nav__link">
+        JVM & Heap Tuning
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/upgrade/" class="md-nav__link">
+        Upgrade
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/cli/" class="md-nav__link">
+        Command Line (changoctl)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+          API Reference
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_8">
+          <span class="md-nav__icon md-icon"></span>
+          API Reference
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/components/" class="md-nav__link">
+        Component Instances
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/security/" class="md-nav__link">
+        Security
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/patch-backup/" class="md-nav__link">
+        Patches & Backup
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/postgres/" class="md-nav__link">
+        PostgreSQL
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/polaris/" class="md-nav__link">
+        Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ontul/" class="md-nav__link">
+        Ontul
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino/" class="md-nav__link">
+        Trino
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino-gateway/" class="md-nav__link">
+        Trino Gateway
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/spark/" class="md-nav__link">
+        Spark
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/flink/" class="md-nav__link">
+        Flink
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kafka/" class="md-nav__link">
+        Kafka
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kiok/" class="md-nav__link">
+        Kiok
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/mium/" class="md-nav__link">
+        Mium
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/neorunbase/" class="md-nav__link">
+        NeoRunBase
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/itdastream/" class="md-nav__link">
+        ItdaStream
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/shannonstore/" class="md-nav__link">
+        ShannonStore
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+          Tutorials
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_9">
+          <span class="md-nav__icon md-icon"></span>
+          Tutorials
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-0-foundation/" class="md-nav__link">
+        Phase 0 — Foundation Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-1-trino-iceberg-rbac/" class="md-nav__link">
+        Phase 1 — Trino + Iceberg + RBAC
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2-spark-iceberg/" class="md-nav__link">
+        Phase 2 — Spark + Iceberg
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2b-spark-via-livy/" class="md-nav__link">
+        Phase 2b — Spark via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3-kiok-spark/" class="md-nav__link">
+        Phase 3 — kiok DAG (SSH to Spark master)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3b-kiok-via-livy/" class="md-nav__link">
+        Phase 3b — kiok DAG via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-4-iceberg-maintenance/" class="md-nav__link">
+        Phase 4 — Iceberg table maintenance
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-5-kafka-flink-iceberg/" class="md-nav__link">
+        Phase 5 — Kafka + Flink + Iceberg streaming
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-6-kiok-livy-spark-iceberg-polaris/" class="md-nav__link">
+        Phase 6 — kiok native livy task + Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-7-kiok-dag-trino-ontul-via-gateway/" class="md-nav__link">
+        Phase 7 — kiok DAG (trino-gw + ontul)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="component-catalog">Component Catalog</h1>
+<p>Chango installs, starts, scales, and observes every component below from the same admin UI and REST API. Each component is a first-party Cloud Chef Labs product or a curated open-source engine — chango ships the package, the provisioner, the lifecycle scripts, and the admin UI page for every one of them.</p>
+<h2 id="data-engine">Data Engine</h2>
+<h3 id="ontul">Ontul</h3>
+<p>Cloud Chef Labs' unified distributed engine — batch, streaming, and SQL under one runtime, plus a built-in IAM that other layers (Trino, Spark, Flink, UI Proxy) authenticate against.</p>
+<ul>
+<li>Topology: ZooKeeper + Master + Worker, multi-instance.</li>
+<li>Native IAM surface — users, groups, policies, access keys. Other chango components delegate authorization to Ontul.</li>
+<li>Arrow Flight SQL endpoint alongside the admin REST API.</li>
+</ul>
+<h2 id="workflow">Workflow</h2>
+<h3 id="kiok">kiok</h3>
+<p>Distributed workflow orchestrator with YAML, Python, and Java job definitions.</p>
+<ul>
+<li>Topology: ZooKeeper + Master + Worker.</li>
+<li>Web UI for job graphs, history, and audit.</li>
+</ul>
+<h2 id="object-storage">Object Storage</h2>
+<h3 id="shannonstore">ShannonStore</h3>
+<p>S3-compatible erasure-coded object storage. Multi-disk, multi-host, KMS-encrypted at rest, with a built-in admin UI and S3 protocol surface.</p>
+<ul>
+<li>Topology: ZooKeeper + API Server (N) + Data Node (N), erasure-coding <code>k+m</code> configurable per cluster.</li>
+<li>Used by other chango layers as the default object store target (Iceberg, Spark event log, Trino exchange manager, ItdaStream tiered storage).</li>
+</ul>
+<h2 id="streaming">Streaming</h2>
+<h3 id="itdastream">ItdaStream</h3>
+<p>Kafka-compatible streaming broker with S3 tiered storage — hot data on local disk, cold data offloaded to an object store (typically ShannonStore).</p>
+<ul>
+<li>Topology: ZooKeeper + Broker + Schema Registry.</li>
+<li>Wire-compatible with existing Kafka clients.</li>
+</ul>
+<h3 id="kafka-bundled-open-source">Kafka (bundled open source)</h3>
+<p>Vanilla Apache Kafka 4.2 in <strong>KRaft</strong> mode for teams that want the upstream broker rather than ItdaStream. Provisioner shape: KRaft controllers + brokers + Schema Registry + <strong>Kafka Connect</strong> — no ZooKeeper.</p>
+<p>Connect is a role of the Kafka cluster rather than a component of its own — one Connect cluster per Kafka cluster, with its plugins managed from the console and Debezium 3.5.2.Final bundled for air-gapped installs. Topics are listed, created and deleted from the same page. See <a href="../../features/kafka-connect/">Kafka Connect &amp; Topics</a>.</p>
+<h3 id="schema-registry-bundled-open-source">Schema Registry (bundled open source)</h3>
+<p>Confluent Schema Registry, used by both ItdaStream and Kafka clusters.</p>
+<h2 id="lakebase">Lakebase</h2>
+<h3 id="neorunbase">NeoRunBase</h3>
+<p>PostgreSQL-wire-compatible distributed database that combines OLTP + vector + full-text + graph in one SQL engine.</p>
+<ul>
+<li>Topology: ZooKeeper + Coordinator + DataNode.</li>
+<li>Coordinator stores its catalog in a PostgreSQL instance — chango can resolve this from a chango-installed PG (recommended) or from an external PG.</li>
+<li>Pgwire on the front, internal NIO between coordinator and data nodes.</li>
+</ul>
+<h3 id="postgresql-native-dependency">PostgreSQL (native dependency)</h3>
+<p>First-class PostgreSQL provisioner. Chango can install vanilla PostgreSQL as a managed component, stash the superuser password, and reuse the same instance for any component that needs a PG (Polaris metastore, Trino resource groups, NeoRunBase coordinator catalog).</p>
+<ul>
+<li>Installed from a Rocky 9 RPM bundle rather than a tarball, offline via <code>dnf</code>, then <code>initdb</code>'d per instance. One instance per node-manager host.</li>
+<li><strong>RPMs the host already has at an equal-or-newer version are dropped from the install set.</strong> The bundle's dependency closure is resolved on whatever Rocky 9 minor the bundle was built on, so it carries base-OS packages (<code>libacl</code>, <code>libattr</code>, …) at that minor's versions. Install those on a newer host and <code>dnf</code> refuses the whole transaction with a file conflict — and chango's own ansible run is itself enough to cause it, because installing <code>rsync</code> pulls a newer <code>libacl</code>. Each bundled RPM is tested with <code>rpm -U --test</code> and skipped when the host is already at or above it, which is what makes one bundle work across Rocky 9.7 and 9.8 without a per-minor build.</li>
+<li><code>--auth-local=peer</code>, so the <code>postgres</code> OS user is the local superuser; remote clients use scram-sha-256.</li>
+<li>The only managed component whose <strong>data</strong> chango backs up — see <a href="../../features/postgres-backup/">PostgreSQL Backup &amp; Restore</a>. Polaris keeps its metastore here, and that metastore is the only record of where Iceberg table metadata lives.</li>
+</ul>
+<h2 id="agent">Agent</h2>
+<h3 id="mium">Mium</h3>
+<p>Cloud Chef Labs' sovereign multi-agent platform. Mium is the Agent layer of the platform — it talks to every other layer natively (Iceberg tables via Trino/Spark, vector + graph via NeoRunBase, streaming via ItdaStream, S3 via ShannonStore, workflows via kiok) without external integration glue.</p>
+<ul>
+<li>Topology: Master + Worker, with a memory backend backed by NeoRunBase.</li>
+</ul>
+<h2 id="iceberg-catalog">Iceberg Catalog</h2>
+<h3 id="polaris">Polaris</h3>
+<p>Apache Polaris — the Iceberg REST catalog used by Spark, Trino, and Flink to discover and write Iceberg tables.</p>
+<ul>
+<li>Backed by a PostgreSQL metastore. Chango can resolve this from a chango-installed PG instance (recommended) or point at an external PG.</li>
+<li>Configurable per cluster: PG instance pick · catalog body schema · fallback S3 credentials (Configure → <strong>S3 Credentials</strong>).</li>
+<li>Single server role; scale by running multiple Polaris instances against the same metastore.</li>
+</ul>
+<p><strong>Credential vending (STS) is on by default for new installs.</strong> A client that
+asks for it (<code>X-Iceberg-Access-Delegation: vended-credentials</code>) gets a temporary
+S3 key scoped to the table's location, which Polaris obtains from the object
+store with <code>AssumeRole</code> using the server's own S3 key. Clients that bring a fixed
+key keep working either way, so three set-ups are supported side by side:</p>
+<table>
+<thead>
+<tr>
+<th>Polaris STS</th>
+<th>Client credentials</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>on</td>
+<td>fixed access / secret key (the platform engines' default)</td>
+</tr>
+<tr>
+<td>on</td>
+<td>vended, temporary key per table — no key in the client</td>
+</tr>
+<tr>
+<td>off (<code>Object storage has no STS</code>)</td>
+<td>fixed access / secret key</td>
+</tr>
+</tbody>
+</table>
+<p>Turn it off at install time only for an object store without STS. After install,
+<code>Configure</code> → <strong><code>STS</code></strong> sets the default for catalogs created afterwards; an
+existing catalog is changed from <code>Catalogs</code> → edit → <code>Credential vending (STS)</code>
+(<code>Cluster default</code> / <code>On</code> / <code>Off</code>). The bundled ShannonStore provides STS and
+applies the session policy that narrows the key to the table path.</p>
+<p><strong>Catalogs carry no S3 keys.</strong> The servers use their own key (Configure →
+<strong>S3 Credentials</strong>); tables created through a catalog therefore carry no key in
+their properties either.</p>
+<p><strong>The IAM authorization extension.</strong> The bundled Polaris build can check
+requests made with user tokens (Spark and Flink jobs, external engines such as
+DuckDB or PyIceberg) against Ontul IAM policies — the same policies and actions
+as the query engine. Commits are judged by what they do to the data: append →
+<code>data:Insert</code>, delete → <code>data:Delete</code>, overwrite / row update → <code>data:Insert</code> +
+<code>data:Delete</code>, file rewrite (compaction) → <code>data:AlterTable</code>. It is off after
+install; turn it on with <code>Configure</code> → <strong><code>Ontul Authz</code></strong> → <strong><code>Enable Ontul Authz &amp; Restart</code></strong>.
+The cluster table's <code>Ontul Authz</code> column shows the state, and the page warns
+<code>Ontul Authz is off</code> while Ontul is running and a cluster has it off.</p>
+<p><strong>Table format.</strong> New catalogs hand Iceberg format version 3 to clients that do
+not ask for one (<code>Table Format Version</code>, default <code>3</code>); explicit versions and
+existing tables are left as they are.</p>
+<p><strong>Per-catalog principals, and where to read them.</strong> Creating a catalog also
+creates a principal scoped to it, recorded as
+<code>catalogPrincipalClientId.&lt;catalog&gt;</code> / <code>catalogPrincipalClientSecret.&lt;catalog&gt;</code>.
+Engines and the IAM engine must use <em>that</em> pair, not the bootstrap
+<code>polaris-root</code>, which is not a registered principal and refuses catalog work
+with <code>TopLevelEntity of type PRINCIPAL does not exist</code> — a message that reads
+like wrong credentials.</p>
+<p>The secret is stripped from the general cluster listing, so it does not appear
+on every settings screen. Read it from the route that exists for it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="nv">$A</span>/polaris/&lt;clusterId&gt;/credentials<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$T</span><span class="s2">&quot;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1">#   catalogPrincipalClientId.&lt;catalog&gt;  / catalogPrincipalClientSecret.&lt;catalog&gt;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1">#   icebergRestEndpoint  oauthTokenEndpoint  realm</span>
+</code></pre></div>
+<p><code>icebergRestEndpoint</code> is the proxy address, not a server port — pointing a
+client at one server's <code>:8180</code> makes the whole catalog disappear when that
+server stops.</p>
+<p><strong><code>DROP TABLE</code> needs a property on the catalog.</strong> The query engine always drops
+with <code>purgeRequested=true</code> and has no way to ask otherwise; Polaris refuses that
+unless the catalog carries
+<code>polaris.config.drop-with-purge.enabled</code>. What the engine reports is</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Failed to drop table &#39;events&#39;        (ICEBERG_CATALOG_ERROR)
+</code></pre></div>
+<p>— nothing about purge, the catalog, or a property, so the statement reads as
+broken rather than unconfigured. Chango sets the property when it creates a
+catalog (the <em>DROP TABLE may delete the data files</em> checkbox on the catalog
+panel). Turn it off and <code>DROP TABLE</code> fails on that catalog, which is the point:
+the files outlive the registration.</p>
+<p><code>DROP TABLE IF EXISTS</code> on a table that does not exist succeeds either way. That
+is why this went unnoticed through several installs — install verification does
+exactly that, passes, and the gap waits for something that has to drop a table
+that is really there.</p>
+<p><strong>The per-catalog grant is verified, not assumed.</strong> Creating a catalog wires a
+principal, a principal-role, the assignment between them, and the
+<code>catalog_admin</code> grant. Re-assigning an existing principal-role does not come
+back <code>409</code> — Polaris lets the database error through as a <code>500</code> carrying
+<code>duplicate key value violates unique constraint "grant_records_pkey"</code>. Treating
+that as fatal left the catalog created with no grants, and every catalog
+operation then answered</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Principal &#39;lakehouse_admin&#39; … is not authorized for op LIST_NAMESPACES
+</code></pre></div>
+<p>which reads like wrong credentials. The wiring steps now check the state by
+reading it back instead of trusting the status code, and the end state is
+verified regardless of how the calls answered.</p>
+<div class="admonition note">
+<p class="admonition-title">Why only the <code>table-default.</code> prefix works</p>
+<p>A bare <code>s3.access-key-id</code> on a catalog is accepted by Polaris and then ignored:
+it never reaches the FileIO that actually talks to the object store. Only
+properties under <code>table-default.</code> are handed down. Chango writes the prefixed
+form and translates bare keys on the way in, so a catalog edited through the
+console cannot end up with credentials that look set and do nothing.</p>
+</div>
+<h2 id="query-compute-open-source">Query / Compute (open source)</h2>
+<h3 id="spark">Spark</h3>
+<p>Apache Spark 4.1, standalone mode, on Java 17. Chango ships a small first-party plugin (<code>chango-spark-authz</code>) that authorizes Spark SQL queries, DDL and Iceberg <code>CALL</code> procedures against Ontul IAM at table level.</p>
+<ul>
+<li>Topology: Master + Worker.</li>
+<li>Optional: ontul authz wiring, cluster-wide S3 credentials (Configure → <strong>S3 Credentials</strong>), S3-backed event log (history server).</li>
+</ul>
+<p>The S3 credentials are the cluster's default for every <code>s3a://</code> path its nodes
+touch — not only the history server's event logs. They are configured, and
+rotated, independently of whether an event log is enabled at all: a cluster with
+no history server still needs a key to fetch a cluster-mode driver's uberjar.</p>
+<h3 id="livy-bundled-open-source">Livy (bundled open source)</h3>
+<p>Apache Livy, the REST front end for Spark job submission — used by the kiok tutorials to launch Spark work without an SSH hop to the Spark master.</p>
+<ul>
+<li>Installed alongside a Spark cluster rather than as its own component type.</li>
+<li>Built from the Apache Livy main line for Spark 4.1 / Scala 2.13, and runs on <strong>Java 17</strong> like Spark. PySpark sessions use Python 3.11.</li>
+</ul>
+<h3 id="trino">Trino</h3>
+<p>Trino distributed SQL. Chango ships a <code>SystemAccessControl</code> plugin (<code>chango-trino-authz</code>) that enforces Ontul IAM policies on every query — table allow / deny, column masking, row filters — and on DDL, table procedures (<code>ALTER TABLE … EXECUTE</code>) and <code>CALL</code> procedures.</p>
+<ul>
+<li>Topology: Coordinator + Worker.</li>
+<li>Optional: fault-tolerant exchange manager on ShannonStore S3, PostgreSQL-backed resource groups, ontul authz.</li>
+</ul>
+<h3 id="trino-gateway">Trino Gateway</h3>
+<p>The HTTP gateway in front of one or more Trino clusters — for blue / green upgrades and routing.</p>
+<h3 id="flink">Flink</h3>
+<p>Apache Flink standalone session cluster, with the first-party <code>chango-flink-authz</code> library in <code>lib/</code>: a job that wraps its Iceberg <code>TableLoader</code> with <code>ChangoAuthzTableLoader</code> gets the same Ontul table-level checks. Flink SQL / Table API writes are not checked.</p>
+<ul>
+<li>Topology: JobManager + TaskManager.</li>
+</ul>
+<h2 id="edge">Edge</h2>
+<h3 id="ui-proxy">UI Proxy</h3>
+<p>Ontul-authenticated reverse proxy in front of component web UIs (Spark Master, Trino, Trino Gateway, Flink JobManager, Polaris). Component UIs are not exposed directly — UI Proxy is the only entry point, and it delegates login to Ontul before forwarding requests.</p>
+<ul>
+<li>Topology: Proxy x N.</li>
+<li>Auto-discovers upstream Web UIs from running chango components.</li>
+</ul>
+<h2 id="patch-eligibility">Patch eligibility</h2>
+<p>The first-party components are eligible for the <a href="../../features/patch-system/">Patch System</a> — <code>chango-pack patch</code> builds an air-gapped jar / UI tarball; the admin UI's Settings → Patches page applies it across every host. Patches never touch <code>conf/</code> or component data.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Patch</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ontul, Kiok, ShannonStore, NeoRunBase, ItdaStream, Mium</td>
+<td>yes</td>
+<td><code>jar</code>, <code>ui</code>, <code>both</code> types supported; <code>Rolling</code> or <code>Parallel</code> restart.</td>
+</tr>
+<tr>
+<td>Chango itself</td>
+<td>yes</td>
+<td>Node managers → follower masters → leader; a UI-only patch restarts nothing.</td>
+</tr>
+<tr>
+<td>Trino Gateway, UI Proxy</td>
+<td>yes</td>
+<td>Chango's own code running as a managed component.</td>
+</tr>
+<tr>
+<td>Polaris</td>
+<td>yes</td>
+<td>The whole <code>server/</code> directory (chango's authorization extension).</td>
+</tr>
+<tr>
+<td>Trino</td>
+<td>plugin only</td>
+<td><code>plugin/chango-trino-authz/</code> — the engine's own <code>lib/</code> is not patched.</td>
+</tr>
+<tr>
+<td>Spark, Flink, Kafka (broker / registry / Connect), Postgres</td>
+<td>no</td>
+<td>Upgrade via blue / green — see <a href="../../operations/upgrade/">Upgrade</a>. Connect <em>plugins</em> are replaced from the console at any time, see <a href="../../features/kafka-connect/">Kafka Connect &amp; Topics</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-chango-does-not-do">What chango does NOT do</h2>
+<ul>
+<li><strong>Run your data queries</strong> — that's Trino, Spark, Flink, Ontul.</li>
+<li><strong>Store your data</strong> — that's ShannonStore (objects), Kafka / ItdaStream (streams), NeoRunBase / PostgreSQL (rows / vectors / graphs).</li>
+<li><strong>Author SQL or workflows</strong> — that's the data engines and kiok.</li>
+</ul>
+<p>Chango installs and observes all of them.</p>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var tab,labels=set.querySelector(".tabbed-labels");for(tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+            Back to top
+          </button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © <script>document.write(new Date().getFullYear())</script> Cloud Chef Labs, Inc. All rights reserved. <a href="mailto:admin@cloudchef-labs.com">admin@cloudchef-labs.com</a>
+
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "navigation.top", "search.suggest", "search.highlight", "content.tabs.link", "content.code.annotation", "content.code.copy", "header.autohide"], "search": "../../assets/javascripts/workers/search.74e28a9f.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "3.1.0", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.220ee61c.min.js"></script>
+      
+    
+  </body>
+</html>

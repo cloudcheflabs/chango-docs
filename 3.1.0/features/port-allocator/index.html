@@ -1,0 +1,2221 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://cloudcheflabs.github.io/chango-private-docs/3.1.0/features/port-allocator/">
+      
+      
+        <link rel="prev" href="../trust-store/">
+      
+      
+        <link rel="next" href="../ui-proxy/">
+      
+      <link rel="icon" href="../../images/logo/chango-logo.png">
+      <meta name="generator" content="mkdocs-1.5.1, mkdocs-material-9.1.21">
+    
+    
+      
+        <title>Port Allocator - Chango</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.eebd395e.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ecc896b0.min.css">
+      
+      
+
+    
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple">
+  
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&"object"==typeof palette.color)for(var key of Object.keys(palette.color))document.body.setAttribute("data-md-color-"+key,palette.color[key])</script>
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#port-allocator" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Chango" class="md-header__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Chango
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Port Allocator
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+            
+              <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6zm0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4zM7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </label>
+            
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="lime"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+            
+              <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3Z"/></svg>
+              </label>
+            
+          
+        </form>
+      
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../.." class="md-tabs__link">
+      Home
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../../release-notes/" class="md-tabs__link">
+      Release Notes 3.1.0
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../architecture/architecture/" class="md-tabs__link">
+        Architecture
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        Installation
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../control-plane/" class="md-tabs__link md-tabs__link--active">
+        Features
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../components/catalog/" class="md-tabs__link">
+        Components
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../operations/cluster-operations/" class="md-tabs__link">
+        Operations
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/" class="md-tabs__link">
+        API Reference
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../tutorials/" class="md-tabs__link">
+        Tutorials
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Chango" class="md-nav__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    Chango
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        Home
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-notes/" class="md-nav__link">
+        Release Notes 3.1.0
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          Architecture
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_3">
+          <span class="md-nav__icon md-icon"></span>
+          Architecture
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/architecture/" class="md-nav__link">
+        Chango Architecture
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/component-lifecycle/" class="md-nav__link">
+        Component Lifecycle
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/internal-protocol/" class="md-nav__link">
+        Internal Protocol
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+          Installation
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_4">
+          <span class="md-nav__icon md-icon"></span>
+          Installation
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/node-preparation/" class="md-nav__link">
+        Node Preparation
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/manual/" class="md-nav__link">
+        Manual Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/automated/" class="md-nav__link">
+        Automated Install (Ansible)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/bill-of-materials/" class="md-nav__link">
+        Checksums & Bill of Materials
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/getting-started/" class="md-nav__link">
+        Getting Started
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+    
+  
+  
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+      
+      
+      
+        <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          Features
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+        <label class="md-nav__title" for="__nav_5">
+          <span class="md-nav__icon md-icon"></span>
+          Features
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../topology/" class="md-nav__link">
+        Cluster Topology
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sticky-leader/" class="md-nav__link">
+        Sticky Leader Election
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../leader-forward/" class="md-nav__link">
+        Leader Forwarding
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cluster-readiness/" class="md-nav__link">
+        Cluster Readiness
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../iam/" class="md-nav__link">
+        Identity & Access Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sso/" class="md-nav__link">
+        Single Sign-On (OIDC/SAML/LDAP)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lineage-audit/" class="md-nav__link">
+        Data Lineage & Audit
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../role-based-access/" class="md-nav__link">
+        Role-Based Access (Stage 1)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../admin-password-recovery/" class="md-nav__link">
+        Admin Password Recovery
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kms/" class="md-nav__link">
+        Encryption & Key Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../product-master-keys/" class="md-nav__link">
+        Product Master Keys
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trust-store/" class="md-nav__link">
+        Trust Store (private CA)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+    
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          Port Allocator
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        Port Allocator
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-solves" class="md-nav__link">
+    What it solves
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bands" class="md-nav__link">
+    Bands
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#every-socket-a-role-opens-comes-from-its-band" class="md-nav__link">
+    Every socket a role opens comes from its band
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spark-job-ports" class="md-nav__link">
+    Spark job ports
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#host-awareness" class="md-nav__link">
+    Host-awareness
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sessions" class="md-nav__link">
+    Sessions
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-kernel-can-hand-out-a-band-port-as-an-ephemeral-one" class="md-nav__link">
+    The kernel can hand out a band port as an ephemeral one
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#failure-mode" class="md-nav__link">
+    Failure mode
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-component-that-moves-its-own-port" class="md-nav__link">
+    A component that moves its own port
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#component-nginx-ports" class="md-nav__link">
+    Component nginx ports
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gateway-routing/" class="md-nav__link">
+        Trino Gateway Routing
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kafka-connect/" class="md-nav__link">
+        Kafka Connect & Topics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monitoring/" class="md-nav__link">
+        Monitoring & Metrics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logging/" class="md-nav__link">
+        Logging
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backup/" class="md-nav__link">
+        Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../postgres-backup/" class="md-nav__link">
+        PostgreSQL Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patch-system/" class="md-nav__link">
+        Patch System
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../license/" class="md-nav__link">
+        License Manager
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config-runtime-only/" class="md-nav__link">
+        Config Change Gate
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          Components
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_6">
+          <span class="md-nav__icon md-icon"></span>
+          Components
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/catalog/" class="md-nav__link">
+        Catalog
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/versions/" class="md-nav__link">
+        Versions
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+          Operations
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_7">
+          <span class="md-nav__icon md-icon"></span>
+          Operations
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/cluster-operations/" class="md-nav__link">
+        Cluster Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/component-operations/" class="md-nav__link">
+        Component Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/nginx-proxy/" class="md-nav__link">
+        Nginx Reverse Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/configuration/" class="md-nav__link">
+        Configuration Reference
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/jvm-tuning/" class="md-nav__link">
+        JVM & Heap Tuning
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/upgrade/" class="md-nav__link">
+        Upgrade
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/cli/" class="md-nav__link">
+        Command Line (changoctl)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+          API Reference
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_8">
+          <span class="md-nav__icon md-icon"></span>
+          API Reference
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/components/" class="md-nav__link">
+        Component Instances
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/security/" class="md-nav__link">
+        Security
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/patch-backup/" class="md-nav__link">
+        Patches & Backup
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/postgres/" class="md-nav__link">
+        PostgreSQL
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/polaris/" class="md-nav__link">
+        Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ontul/" class="md-nav__link">
+        Ontul
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino/" class="md-nav__link">
+        Trino
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino-gateway/" class="md-nav__link">
+        Trino Gateway
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/spark/" class="md-nav__link">
+        Spark
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/flink/" class="md-nav__link">
+        Flink
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kafka/" class="md-nav__link">
+        Kafka
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kiok/" class="md-nav__link">
+        Kiok
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/mium/" class="md-nav__link">
+        Mium
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/neorunbase/" class="md-nav__link">
+        NeoRunBase
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/itdastream/" class="md-nav__link">
+        ItdaStream
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/shannonstore/" class="md-nav__link">
+        ShannonStore
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+          Tutorials
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_9">
+          <span class="md-nav__icon md-icon"></span>
+          Tutorials
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-0-foundation/" class="md-nav__link">
+        Phase 0 — Foundation Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-1-trino-iceberg-rbac/" class="md-nav__link">
+        Phase 1 — Trino + Iceberg + RBAC
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2-spark-iceberg/" class="md-nav__link">
+        Phase 2 — Spark + Iceberg
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2b-spark-via-livy/" class="md-nav__link">
+        Phase 2b — Spark via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3-kiok-spark/" class="md-nav__link">
+        Phase 3 — kiok DAG (SSH to Spark master)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3b-kiok-via-livy/" class="md-nav__link">
+        Phase 3b — kiok DAG via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-4-iceberg-maintenance/" class="md-nav__link">
+        Phase 4 — Iceberg table maintenance
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-5-kafka-flink-iceberg/" class="md-nav__link">
+        Phase 5 — Kafka + Flink + Iceberg streaming
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-6-kiok-livy-spark-iceberg-polaris/" class="md-nav__link">
+        Phase 6 — kiok native livy task + Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-7-kiok-dag-trino-ontul-via-gateway/" class="md-nav__link">
+        Phase 7 — kiok DAG (trino-gw + ontul)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="port-allocator">Port Allocator</h1>
+<p>Every chango component instance needs ports — admin, internal, web UI, gossip — and many components ship more than one role (ZooKeeper + master + worker, …). The port allocator picks free, in-band, host-aware port blocks at install time so no two instances on the same host ever collide.</p>
+<h2 id="what-it-solves">What it solves</h2>
+<p>Without an allocator, every component would have to hard-code its ports. That fails as soon as:</p>
+<ul>
+<li>Two clusters of the same component land on the same host (e.g. two Trino clusters for blue / green).</li>
+<li>A second component reuses a port the operator has already given to another (Ontul ZK on <code>:2181</code>, Mium ZK on <code>:2181</code> on the same host).</li>
+<li>Chango itself uses a port a component would otherwise grab (the bundled <code>chango-zk</code> already owns <code>:2181</code> on every master host).</li>
+</ul>
+<p>The allocator centralises this. Every component provisioner calls <code>PortAllocator.Session.allocate(host, band, count)</code> instead of picking a port itself, and the allocator returns a free, contiguous, in-band block.</p>
+<h2 id="bands">Bands</h2>
+<p>A <strong>band</strong> is a named (base, range) tuple for a specific role of a specific component. For example:</p>
+<table>
+<thead>
+<tr>
+<th>Band</th>
+<th>Default base</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shannonstore-zk-client</code> / <code>-peer</code> / <code>-leader</code></td>
+<td>2181 / 2888 / 3888</td>
+<td>ShannonStore bundled ZK</td>
+</tr>
+<tr>
+<td><code>shannonstore-api-nio</code></td>
+<td>9090</td>
+<td>ShannonStore API server — S3</td>
+</tr>
+<tr>
+<td><code>shannonstore-api-admin</code></td>
+<td>8888</td>
+<td>ShannonStore API server — admin</td>
+</tr>
+<tr>
+<td><code>shannonstore-data-nio</code></td>
+<td>9500</td>
+<td>ShannonStore data node</td>
+</tr>
+<tr>
+<td><code>polaris</code></td>
+<td>8180</td>
+<td>Apache Polaris (Iceberg REST catalog)</td>
+</tr>
+<tr>
+<td><code>postgresql</code></td>
+<td>5432</td>
+<td>Managed PostgreSQL</td>
+</tr>
+<tr>
+<td><code>trino-coordinator</code> / <code>trino-worker</code></td>
+<td>8480 / 8580</td>
+<td>Trino</td>
+</tr>
+<tr>
+<td><code>trino-gateway</code></td>
+<td>8680</td>
+<td>Trino Gateway</td>
+</tr>
+<tr>
+<td><code>spark-master</code> / <code>spark-worker</code></td>
+<td>8780 / 8880</td>
+<td>Spark. The history server and Livy allocate from <code>spark-master</code> too — see below</td>
+</tr>
+<tr>
+<td><code>flink-jobmanager</code> / <code>flink-taskmanager</code></td>
+<td>8980 / 9080</td>
+<td>Flink. Four and three consecutive ports per instance — see below</td>
+</tr>
+<tr>
+<td><code>kafka-broker</code></td>
+<td>9092</td>
+<td>Kafka brokers <strong>and that cluster's Kafka Connect workers</strong></td>
+</tr>
+<tr>
+<td><code>kafka-controller</code></td>
+<td>9093</td>
+<td>Kafka KRaft controllers</td>
+</tr>
+<tr>
+<td><code>schema-registry</code></td>
+<td>8081</td>
+<td>Confluent Schema Registry</td>
+</tr>
+<tr>
+<td><code>itdastream-broker</code></td>
+<td>9092</td>
+<td>ItdaStream</td>
+</tr>
+<tr>
+<td><code>ontul-zk-client</code> / <code>-peer</code> / <code>-leader</code></td>
+<td>2181 / 2888 / 3888</td>
+<td>Ontul bundled ZK</td>
+</tr>
+<tr>
+<td><code>ontul-master</code> / <code>ontul-worker</code></td>
+<td>18080 / 18200</td>
+<td>Ontul</td>
+</tr>
+<tr>
+<td><code>neorunbase-coordinator</code> / <code>-datanode</code></td>
+<td>18090 / 18260</td>
+<td>NeoRunBase</td>
+</tr>
+<tr>
+<td><code>kiok-master</code> / <code>kiok-worker</code></td>
+<td>18400 / 18500</td>
+<td>kiok</td>
+</tr>
+<tr>
+<td><code>mium-master</code> / <code>mium-worker</code></td>
+<td>18600 / 18700</td>
+<td>Mium</td>
+</tr>
+<tr>
+<td><code>ui-proxy</code></td>
+<td>9180</td>
+<td>UI Proxy</td>
+</tr>
+<tr>
+<td><code>kafka-registry-nginx</code></td>
+<td>19081</td>
+<td>nginx in front of Schema Registry</td>
+</tr>
+<tr>
+<td><code>itdastream-registry-nginx</code></td>
+<td>19181</td>
+<td>nginx in front of ItdaStream registry</td>
+</tr>
+<tr>
+<td><code>shannonstore-nginx</code></td>
+<td>19200</td>
+<td>nginx in front of ShannonStore</td>
+</tr>
+<tr>
+<td><code>ontul-nginx</code> / <code>ontul-flightsql-nginx</code></td>
+<td>19220 / 19240</td>
+<td>nginx in front of Ontul HTTP / Flight SQL</td>
+</tr>
+<tr>
+<td><code>neorunbase-nginx</code> / <code>neorunbase-pgwire-nginx</code></td>
+<td>19260 / 19280</td>
+<td>nginx in front of NeoRunBase admin / pgwire</td>
+</tr>
+<tr>
+<td><code>trino-gateway-nginx</code></td>
+<td>19300</td>
+<td>nginx in front of Trino Gateway</td>
+</tr>
+</tbody>
+</table>
+<p>A role does not have to own a band. Kafka Connect takes its REST port from
+<code>kafka-broker</code>, the band of the cluster it belongs to, because a 200-wide window
+holds far more than the brokers on one host and a band per role would mean another
+firewall rule for every role added. Widening <code>chango.component.port.kafka-broker.range</code>
+widens it for Connect too.</p>
+<p>Every component that bundles its own ZooKeeper (Ontul, kiok, NeoRunBase, ItdaStream, Mium, ShannonStore) has its own <code>-zk-client</code> / <code>-zk-peer</code> / <code>-zk-leader</code> bands at 2181 / 2888 / 3888. They share the same bases and are separated by host occupancy, not by band — see <a href="#host-awareness">host-awareness</a> below.</p>
+<p>Chango's own ports are fixed rather than allocated: <code>8080</code> (master admin + UI), <code>19999</code> (master internal), <code>19998</code> (node-manager internal), and <code>2181 / 2888 / 3888</code> for the control-plane ZK quorum.</p>
+<p>Defaults live in <code>PortAllocator.DEFAULT_BASE</code>; every band's base and range is overridable in <code>chango.properties</code> (<code>chango.component.port.&lt;band&gt;.base</code> / <code>.range</code>).</p>
+<p>When <code>allocate(host, band, 3)</code> is called, the allocator scans the band from <code>base</code> to <code>base + range</code>, picking the first contiguous 3-port block that is not already in use on that host.</p>
+<h2 id="every-socket-a-role-opens-comes-from-its-band">Every socket a role opens comes from its band</h2>
+<p>A band entry is not one port per instance. A role that opens several sockets
+reserves a consecutive block, and the provisioner writes each number into the
+component's own configuration. Anything left unwritten is chosen by the
+runtime, which means it lands outside the band a site firewall was built from.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Ports</th>
+<th>What they are</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flink JobManager</td>
+<td>4 from <code>flink-jobmanager</code></td>
+<td>rpc, REST, blob server, metrics query service</td>
+</tr>
+<tr>
+<td>Flink TaskManager</td>
+<td>3 from <code>flink-taskmanager</code></td>
+<td>rpc, data, metrics query service</td>
+</tr>
+<tr>
+<td>Spark master</td>
+<td>2 from <code>spark-master</code></td>
+<td>rpc, web UI</td>
+</tr>
+<tr>
+<td>Spark worker</td>
+<td>2 from <code>spark-worker</code></td>
+<td>rpc, web UI</td>
+</tr>
+<tr>
+<td>Spark history server</td>
+<td>1 from <code>spark-master</code></td>
+<td>web UI</td>
+</tr>
+<tr>
+<td>Livy</td>
+<td>1 from <code>spark-master</code></td>
+<td>REST</td>
+</tr>
+</tbody>
+</table>
+<p>Two of these were wrong until recently and the shape of the failure is worth
+knowing, because neither announced itself.</p>
+<p><strong>Flink chose five ports itself.</strong> <code>blob.server.port</code>,
+<code>taskmanager.rpc.port</code>, <code>taskmanager.data.port</code> and the two metrics query
+service ports default to <code>0</code>, so the kernel picked. On a live cluster the
+JobManager listened on 8980, 8981 and two kernel-chosen ports, and each
+TaskManager on three — none of them the port chango had allocated for it. It
+worked, because the cluster firewall carries a blanket peer rule. Where a site
+opens the documented ports and nothing else, JobManager ↔ TaskManager traffic
+is cut and both bands look fully populated.</p>
+<p><strong>The Spark history server and Livy had no band at all.</strong> They asked for
+<code>spark-history-server</code> and <code>livy</code>, neither of which was declared, so both fell
+through to the allocator's fallback base and took 30000 and 30001 — a range in
+no row of the port document, and consecutive enough that after one reboot the
+history server came up on 30001 and Livy could not bind. They allocate from
+<code>spark-master</code> now: already published, already firewalled, 200 ports wide
+against the two the master itself takes. Declaring new bands would have meant
+amending a port document already handed to customers.</p>
+<p>Clusters installed before these changes keep the ports recorded at install.
+Only a fresh install or a scale-out moves.</p>
+<h2 id="spark-job-ports">Spark job ports</h2>
+<p>Spark drivers and executors are started per application, outside the
+allocator. Left unset, they bind random ports that a firewall cannot allow, and
+the driver UI's default <code>4040</code> falls inside the <code>*-zk-leader</code> band (3888-4087).
+The platform therefore writes fixed bases into every Spark cluster's
+<code>spark-defaults.conf</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>spark.driver.port               20000
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>spark.driver.blockManager.port  20100
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>spark.blockManager.port         20200
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>spark.ui.port                   20300
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>spark.port.maxRetries           99
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Socket</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20000-20099</td>
+<td>driver RPC</td>
+<td>server ↔ server, both directions</td>
+</tr>
+<tr>
+<td>20100-20199</td>
+<td>driver BlockManager</td>
+<td>server ↔ server, both directions</td>
+</tr>
+<tr>
+<td>20200-20299</td>
+<td>executor BlockManager</td>
+<td>server ↔ server, both directions</td>
+</tr>
+<tr>
+<td>20300-20399</td>
+<td>driver web UI</td>
+<td>operator</td>
+</tr>
+</tbody>
+</table>
+<p>Each application takes the next free port from the base; <code>spark.port.maxRetries 99</code>
+keeps it inside the 100-port range. The Spark daemons (master, worker, history
+server, Livy) are started with <code>-Dspark.port.maxRetries=0</code>, which overrides the
+file, so their own allocated ports are unaffected. <code>node-prep</code> reserves
+<code>20000-20399</code> from the ephemeral pool.</p>
+<p><strong>Existing clusters.</strong> Spark page → <code>Configure</code> → <code>spark-defaults.conf</code> tab →
+<code>Add a key that is not listed</code> for each of the five keys → <code>Apply &amp; Restart Cluster</code>.
+The REST equivalent is <code>POST /admin/api/spark/&lt;id&gt;/config</code> with
+<code>{"properties":{...}}</code>. The values are kept in the cluster record. Livy sessions
+opened before the restart keep their random ports — recreate them.</p>
+<h2 id="host-awareness">Host-awareness</h2>
+<p>Two instances on <strong>different</strong> hosts can have the same port. The allocator scope is per-host — every host has its own occupied-port set. This is what makes the small-cluster layout (master + NM + several components on a single host) work: ports collide within a host but not across hosts.</p>
+<p>Occupancy of a host comes from three sources:</p>
+<ol>
+<li><strong>Managed component instance config</strong> — every <code>port</code>-shaped field in the persistent <code>ComponentInstance</code> record on that host (<code>webuiPort</code>, <code>adminPort</code>, <code>rpcPort</code>, …).</li>
+<li><strong>Chango itself</strong> — the master admin / internal port and the chango-bundled ZK ports (<code>2181 / 2888 / 3888</code>) are reserved on every master host. The node manager's internal port is reserved on its host.</li>
+<li><strong>In-flight reservations</strong> — the allocator session reserves ports it has handed out for the duration of a single provision call, so a multi-role install (ZK + master + worker) does not hand the same port to two of its own roles.</li>
+</ol>
+<p>The "chango-itself" reservation is what prevents the most common foot-gun: installing a component ZK (Ontul, Mium, ItdaStream) on the same host as a chango master used to silently collide on <code>:2181</code>. Now the component's ZK is automatically pushed to the next free port in its band — typically <code>:2182 / :2889 / :3889</code>.</p>
+<h2 id="sessions">Sessions</h2>
+<p>Provisioners allocate ports inside a <strong>session</strong> (<code>PortAllocator.Session</code>). A session is one provision-or-scale operation; ports it hands out are remembered for the life of that session so a later <code>allocate</code> in the same call does not reuse them. Once the operation persists the new <code>ComponentInstance</code> records, the session ends — subsequent operations see the freshly-persisted ports through source 1 (managed component config) above.</p>
+<h2 id="the-kernel-can-hand-out-a-band-port-as-an-ephemeral-one">The kernel can hand out a band port as an ephemeral one</h2>
+<p>A band keeps chango's own components from colliding. It does not stop the
+kernel from handing one of those ports to an <strong>outbound connection</strong> as its
+source port.</p>
+<p>Storage tuning commonly widens the ephemeral range to the whole space:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>net.ipv4.ip_local_port_range = 1024 65535      # what the MinIO guide recommends
+</code></pre></div>
+<p>On a host shared with components, every port chango hands out is then eligible.
+When the kernel picks one, the component that owns it fails to bind:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>java.net.BindException: Address already in use                    ← Flink JobManager, 8980
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ERROR Leaving listener thread for address cp-1:3890 after 3 errors ← ZooKeeper election
+</code></pre></div>
+<p>And <code>ss -ltnp</code> is <strong>empty</strong> seconds later, because the squatter was a transient
+client socket. Restarting works. So it reads as an environment flake, gets
+written off, and comes back at the next cluster start — which is exactly how it
+behaved here until the ephemeral range was the thing someone looked at.</p>
+<p><code>node-prep</code> reserves the bands from the port table:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cat<span class="w"> </span>/proc/sys/net/ipv4/ip_local_reserved_ports
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1">#   2181-2380,2888-3087,3888-4087,5432-5631,8080-8379,8480-9379,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1">#   18080-18699,18890,19081-19519,19998-20399</span>
+</code></pre></div>
+<p><code>19998-20399</code> is <code>19998-19999</code> (platform internal) and <code>20000-20399</code>
+(<a href="#spark-job-ports">Spark job ports</a>) merged by the kernel. The list is the
+ansible variable <code>chango_node_prep_reserved_ports</code>, written to
+<code>/etc/sysctl.d/99-chango.conf</code>. To add <code>20000-20399</code> on an existing install, see
+<a href="../../installation/node-preparation/#adding-the-spark-job-ports-to-an-existing-install">Node Preparation</a>.</p>
+<p>A reservation blocks <strong>automatic</strong> allocation only; an explicit bind still
+works, which is what components do. The role reads the value back from <code>/proc</code>
+and asserts, because a rejected value leaves the file on disk and the play
+green — old kernels and over-long lists both fail that way.</p>
+<p>"Open in the firewall" and "reserved from the ephemeral pool" are different
+things and both are needed. The firewall decides what may come in; this decides
+what this host will not use on its way out.</p>
+<h2 id="failure-mode">Failure mode</h2>
+<p>If a band is fully exhausted on a host the allocator throws <code>IllegalStateException</code> with a message like:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>no free 3-port block for band &#39;ontul-master&#39; on host 10.0.0.11 within [18080, 18280)
+</code></pre></div>
+<p>This is a deliberately loud failure — collapsing into "let's overlap" silently is much worse. The fix is either:</p>
+<ul>
+<li>Move the new instance to a less-loaded host, or</li>
+<li>Widen the band in <code>chango.properties</code> (<code>chango.component.port.ontul-master.range = 500</code>), or</li>
+<li>Delete an unused component instance that has been sitting on the host.</li>
+</ul>
+<h2 id="a-component-that-moves-its-own-port">A component that moves its own port</h2>
+<p>The allocator decides where an instance listens. A component that <em>re-decides
+on its own</em> breaks that, and the result lands on its neighbour rather than on
+itself.</p>
+<p>Spark is the case in point: a daemon that cannot bind its assigned port moves to
+the next one (<code>spark.port.maxRetries</code>, default 16) and comes up looking healthy.
+After a whole-cluster restart a history server did exactly that — it took the
+port assigned to Livy, so Livy could not start, while the history server
+reported success.</p>
+<p>chango now passes <code>-Dspark.port.maxRetries=0</code> to every Spark role. Failing in
+place is reported in the instance's status and log; taking a neighbour's port
+surfaces as a different component's outage, which is much harder to trace.</p>
+<p>When a port looks wrong, compare the assignment with the actual bind rather than
+trusting either alone:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$BASE</span>/admin/api/components<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">&#39;.[] | select(.clusterId|startswith(&quot;spark&quot;)) | &quot;\(.instanceId) \(.config)&quot;&#39;</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>sudo<span class="w"> </span>ss<span class="w"> </span>-ltnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">&#39;:3000[01]&#39;</span>
+</code></pre></div>
+<h2 id="component-nginx-ports">Component nginx ports</h2>
+<p>The <code>*-nginx</code> bands start at 19200 and their bases are spaced 20 apart, so each component's proxy has a predictable place to look for.</p>
+<p>Note what that does <strong>not</strong> mean: the bases are 20 apart but the default range is 200, so the nominal windows overlap. Collisions still cannot happen — occupancy is derived by scanning every live instance on the host, not by trusting band boundaries — but a component's nginx can legitimately land outside the 20-port stretch after its base if the host is busy.</p>
+<p>For a firewall rule, that leaves two honest options:</p>
+<ul>
+<li>Open each band from its base for the full range (<code>19200–19399</code> for ShannonStore's). Wide, but no re-request when a component is added.</li>
+<li>
+<p>Pin the windows first, by narrowing the range so they really are disjoint:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="na">chango.component.port.shannonstore-nginx.range</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">20</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="na">chango.component.port.ontul-nginx.range</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s">20</span>
+</code></pre></div>
+<p>Then the band is exactly the stretch the rule names, and an exhausted band fails loudly at install time instead of quietly using a port nobody opened.</p>
+</li>
+</ul>
+<p>Either way, the ports actually allocated are recorded in each instance's config and readable from the admin UI or <code>GET /admin/api/clusters/&lt;id&gt;</code> — which is the list to hand a security team as installed-state evidence, rather than the bands above.</p>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var tab,labels=set.querySelector(".tabbed-labels");for(tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+            Back to top
+          </button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © <script>document.write(new Date().getFullYear())</script> Cloud Chef Labs, Inc. All rights reserved. <a href="mailto:admin@cloudchef-labs.com">admin@cloudchef-labs.com</a>
+
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "navigation.top", "search.suggest", "search.highlight", "content.tabs.link", "content.code.annotation", "content.code.copy", "header.autohide"], "search": "../../assets/javascripts/workers/search.74e28a9f.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "3.1.0", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.220ee61c.min.js"></script>
+      
+    
+  </body>
+</html>

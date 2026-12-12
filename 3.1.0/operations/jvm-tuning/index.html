@@ -1,0 +1,2267 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://cloudcheflabs.github.io/chango-private-docs/3.1.0/operations/jvm-tuning/">
+      
+      
+        <link rel="prev" href="../configuration/">
+      
+      
+        <link rel="next" href="../upgrade/">
+      
+      <link rel="icon" href="../../images/logo/chango-logo.png">
+      <meta name="generator" content="mkdocs-1.5.1, mkdocs-material-9.1.21">
+    
+    
+      
+        <title>JVM & Heap Tuning - Chango</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.eebd395e.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ecc896b0.min.css">
+      
+      
+
+    
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple">
+  
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&"object"==typeof palette.color)for(var key of Object.keys(palette.color))document.body.setAttribute("data-md-color-"+key,palette.color[key])</script>
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#jvm-heap-tuning" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Chango" class="md-header__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Chango
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              JVM & Heap Tuning
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+            
+              <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6zm0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4zM7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </label>
+            
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="lime"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+            
+              <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3Z"/></svg>
+              </label>
+            
+          
+        </form>
+      
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../.." class="md-tabs__link">
+      Home
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../../release-notes/" class="md-tabs__link">
+      Release Notes 3.1.0
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../architecture/architecture/" class="md-tabs__link">
+        Architecture
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        Installation
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../features/control-plane/" class="md-tabs__link">
+        Features
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../components/catalog/" class="md-tabs__link">
+        Components
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../cluster-operations/" class="md-tabs__link md-tabs__link--active">
+        Operations
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/" class="md-tabs__link">
+        API Reference
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../tutorials/" class="md-tabs__link">
+        Tutorials
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Chango" class="md-nav__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    Chango
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        Home
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-notes/" class="md-nav__link">
+        Release Notes 3.1.0
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          Architecture
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_3">
+          <span class="md-nav__icon md-icon"></span>
+          Architecture
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/architecture/" class="md-nav__link">
+        Chango Architecture
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/component-lifecycle/" class="md-nav__link">
+        Component Lifecycle
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/internal-protocol/" class="md-nav__link">
+        Internal Protocol
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+          Installation
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_4">
+          <span class="md-nav__icon md-icon"></span>
+          Installation
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/node-preparation/" class="md-nav__link">
+        Node Preparation
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/manual/" class="md-nav__link">
+        Manual Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/automated/" class="md-nav__link">
+        Automated Install (Ansible)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/bill-of-materials/" class="md-nav__link">
+        Checksums & Bill of Materials
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/getting-started/" class="md-nav__link">
+        Getting Started
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          Features
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_5">
+          <span class="md-nav__icon md-icon"></span>
+          Features
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/topology/" class="md-nav__link">
+        Cluster Topology
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sticky-leader/" class="md-nav__link">
+        Sticky Leader Election
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/leader-forward/" class="md-nav__link">
+        Leader Forwarding
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/cluster-readiness/" class="md-nav__link">
+        Cluster Readiness
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/iam/" class="md-nav__link">
+        Identity & Access Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sso/" class="md-nav__link">
+        Single Sign-On (OIDC/SAML/LDAP)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/lineage-audit/" class="md-nav__link">
+        Data Lineage & Audit
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/role-based-access/" class="md-nav__link">
+        Role-Based Access (Stage 1)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/admin-password-recovery/" class="md-nav__link">
+        Admin Password Recovery
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/kms/" class="md-nav__link">
+        Encryption & Key Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/product-master-keys/" class="md-nav__link">
+        Product Master Keys
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/trust-store/" class="md-nav__link">
+        Trust Store (private CA)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/port-allocator/" class="md-nav__link">
+        Port Allocator
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/gateway-routing/" class="md-nav__link">
+        Trino Gateway Routing
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/kafka-connect/" class="md-nav__link">
+        Kafka Connect & Topics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/monitoring/" class="md-nav__link">
+        Monitoring & Metrics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/logging/" class="md-nav__link">
+        Logging
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/backup/" class="md-nav__link">
+        Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/postgres-backup/" class="md-nav__link">
+        PostgreSQL Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/patch-system/" class="md-nav__link">
+        Patch System
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/license/" class="md-nav__link">
+        License Manager
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/config-runtime-only/" class="md-nav__link">
+        Config Change Gate
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          Components
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_6">
+          <span class="md-nav__icon md-icon"></span>
+          Components
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/catalog/" class="md-nav__link">
+        Catalog
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/versions/" class="md-nav__link">
+        Versions
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+    
+  
+  
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+      
+      
+      
+        <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+          Operations
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+        <label class="md-nav__title" for="__nav_7">
+          <span class="md-nav__icon md-icon"></span>
+          Operations
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cluster-operations/" class="md-nav__link">
+        Cluster Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../component-operations/" class="md-nav__link">
+        Component Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nginx-proxy/" class="md-nav__link">
+        Nginx Reverse Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        Configuration Reference
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+    
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          JVM & Heap Tuning
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        JVM & Heap Tuning
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#where-jvm-settings-come-from" class="md-nav__link">
+    Where JVM settings come from
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rendering-rules" class="md-nav__link">
+    Rendering rules
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#several-launchers-never-read-jvmconf" class="md-nav__link">
+    Several launchers never read jvm.conf
+  </a>
+  
+    <nav class="md-nav" aria-label="Several launchers never read jvm.conf">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#roles-that-can-be-tuned" class="md-nav__link">
+    Roles that can be tuned
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trino-the-ram-percentage-default" class="md-nav__link">
+    Trino: the RAM-percentage default
+  </a>
+  
+    <nav class="md-nav" aria-label="Trino: the RAM-percentage default">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-heap-floor" class="md-nav__link">
+    The heap floor
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#query-memory-the-four-properties" class="md-nav__link">
+    Query memory — the four properties
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-an-explicit-heap-override-is-merged" class="md-nav__link">
+    How an explicit heap override is merged
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#applying-a-change" class="md-nav__link">
+    Applying a change
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verifying-on-the-host" class="md-nav__link">
+    Verifying on the host
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sizing-guidance" class="md-nav__link">
+    Sizing guidance
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remote-jmx-is-off-on-the-kafka-family" class="md-nav__link">
+    Remote JMX is off on the Kafka family
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    Troubleshooting
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related" class="md-nav__link">
+    Related
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrade/" class="md-nav__link">
+        Upgrade
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        Command Line (changoctl)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+          API Reference
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_8">
+          <span class="md-nav__icon md-icon"></span>
+          API Reference
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/components/" class="md-nav__link">
+        Component Instances
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/security/" class="md-nav__link">
+        Security
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/patch-backup/" class="md-nav__link">
+        Patches & Backup
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/postgres/" class="md-nav__link">
+        PostgreSQL
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/polaris/" class="md-nav__link">
+        Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ontul/" class="md-nav__link">
+        Ontul
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino/" class="md-nav__link">
+        Trino
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino-gateway/" class="md-nav__link">
+        Trino Gateway
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/spark/" class="md-nav__link">
+        Spark
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/flink/" class="md-nav__link">
+        Flink
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kafka/" class="md-nav__link">
+        Kafka
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kiok/" class="md-nav__link">
+        Kiok
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/mium/" class="md-nav__link">
+        Mium
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/neorunbase/" class="md-nav__link">
+        NeoRunBase
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/itdastream/" class="md-nav__link">
+        ItdaStream
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/shannonstore/" class="md-nav__link">
+        ShannonStore
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+          Tutorials
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_9">
+          <span class="md-nav__icon md-icon"></span>
+          Tutorials
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-0-foundation/" class="md-nav__link">
+        Phase 0 — Foundation Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-1-trino-iceberg-rbac/" class="md-nav__link">
+        Phase 1 — Trino + Iceberg + RBAC
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2-spark-iceberg/" class="md-nav__link">
+        Phase 2 — Spark + Iceberg
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2b-spark-via-livy/" class="md-nav__link">
+        Phase 2b — Spark via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3-kiok-spark/" class="md-nav__link">
+        Phase 3 — kiok DAG (SSH to Spark master)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3b-kiok-via-livy/" class="md-nav__link">
+        Phase 3b — kiok DAG via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-4-iceberg-maintenance/" class="md-nav__link">
+        Phase 4 — Iceberg table maintenance
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-5-kafka-flink-iceberg/" class="md-nav__link">
+        Phase 5 — Kafka + Flink + Iceberg streaming
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-6-kiok-livy-spark-iceberg-polaris/" class="md-nav__link">
+        Phase 6 — kiok native livy task + Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-7-kiok-dag-trino-ontul-via-gateway/" class="md-nav__link">
+        Phase 7 — kiok DAG (trino-gw + ontul)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="jvm-heap-tuning">JVM &amp; Heap Tuning</h1>
+<p>Nearly every component chango manages is a JVM process, and on a chango cluster <strong>several of them usually share a host</strong>. That is the single fact that drives chango's JVM defaults: a component must never size itself as if it owned the machine. This page covers where JVM settings live, what chango's defaults are, how an operator override is merged, and how to verify the result on the host.</p>
+<h2 id="where-jvm-settings-come-from">Where JVM settings come from</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Packaged default</strong></td>
+<td>Whatever the upstream distribution ships. Chango overwrites this for components where the upstream default is unsafe in a co-located layout.</td>
+</tr>
+<tr>
+<td><strong>Chango default</strong></td>
+<td>The <code>jvm.conf</code> / <code>jvm.config</code> chango renders at install time. Marked <code># Managed by chango — edit via the admin UI (Configure Cluster).</code></td>
+</tr>
+<tr>
+<td><strong>Operator override</strong></td>
+<td>A per-role <code>JvmConfig</code> block — <code>{heapMin, heapMax, extra}</code> — supplied on the <strong>Create</strong> panel's <em>JVM</em> tab at install, or on <strong>Configure</strong> afterwards.</td>
+</tr>
+</tbody>
+</table>
+<p>The override is <strong>per role</strong>, not per cluster: <code>coordinatorJvm</code> / <code>workerJvm</code> for Trino, <code>masterJvm</code> / <code>workerJvm</code> for Ontul, <code>apiJvm</code> / <code>dataJvm</code> for ShannonStore, <code>serverJvm</code> for Polaris, <code>gatewayJvm</code> for Trino Gateway, and so on. A coordinator and a worker on the same host can therefore be sized completely differently — which is normally what you want, since only the workers do the heavy lifting.</p>
+<p>Because it is available on the <strong>Create</strong> panel, a fully tuned cluster can be installed in one pass; there is no need to install first and Configure second. See <a href="../component-operations/">Component Operations</a> for the install-request shape.</p>
+<h2 id="rendering-rules">Rendering rules</h2>
+<p><code>JvmConfig</code> renders one JVM option per line:</p>
+<ul>
+<li><code>heapMin</code> → <code>-Xms&lt;value&gt;</code>; <code>heapMax</code> → <code>-Xmx&lt;value&gt;</code>. Blank means "omit the line", not "zero".</li>
+<li>Each <code>extra</code> entry becomes one line. A <strong>blank value</strong> yields a bare switch (<code>-XX:+UseG1GC</code>); a <strong>non-blank value</strong> yields <code>key=value</code> (<code>-XX:MaxMetaspaceSize=256m</code>).</li>
+<li>The rendered file always starts with the <code># Managed by chango</code> comment, so an operator reading the host can tell at a glance which file chango owns.</li>
+</ul>
+<p>Values are passed through verbatim after trimming — chango does not validate that <code>-Xmx3g</code> is achievable on the node. A heap larger than physical RAM produces a JVM that fails to start, and the component lands in <code>FAILED</code> with the JVM's own error in the component log.</p>
+<h2 id="several-launchers-never-read-jvmconf">Several launchers never read <code>jvm.conf</code></h2>
+<p>This is the part that costs time. For a number of components the rendered file is
+<strong>a record for the operator, not the mechanism</strong> — the launcher reads an
+environment variable and nothing else. Writing only the file produces a setting
+that is stored, replayed on scale-out and shown in the UI while the process runs
+on the launcher's default.</p>
+<table>
+<thead>
+<tr>
+<th>Component / role</th>
+<th>What actually applies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trino (all roles)</td>
+<td><code>etc/jvm.config</code> — the file <em>is</em> the mechanism</td>
+</tr>
+<tr>
+<td>Spark master / worker / history server</td>
+<td><code>SPARK_DAEMON_MEMORY</code> + <code>SPARK_DAEMON_JAVA_OPTS</code> in <code>conf/spark-env.sh</code></td>
+</tr>
+<tr>
+<td>Livy</td>
+<td><code>LIVY_SERVER_JAVA_OPTS</code></td>
+</tr>
+<tr>
+<td>Kafka broker</td>
+<td><code>KAFKA_HEAP_OPTS</code> in a <code>kafka-env.sh</code> the start command sources</td>
+</tr>
+<tr>
+<td>Schema Registry (standalone <strong>and</strong> the one co-located with Kafka)</td>
+<td><code>SCHEMA_REGISTRY_HEAP_OPTS</code></td>
+</tr>
+<tr>
+<td>UI Proxy</td>
+<td><code>CHANGO_UI_PROXY_OPTS</code></td>
+</tr>
+<tr>
+<td>Polaris</td>
+<td><code>POLARIS_JAVA_OPTS</code> — the same variable carries the <code>-D</code> server settings, so every rewrite (Configure, S3 credentials, scale-out) writes the heap with them</td>
+</tr>
+<tr>
+<td>Flink</td>
+<td><code>&lt;role&gt;.memory.process.size</code> in <code>config.yaml</code> — Flink <em>derives</em> <code>-Xmx</code> from it</td>
+</tr>
+<tr>
+<td>First-party products (Ontul, kiok, …)</td>
+<td><code>conf/jvm.conf</code></td>
+</tr>
+</tbody>
+</table>
+<p>Two consequences worth knowing:</p>
+<ul>
+<li><strong>Flink's <code>-Xmx</code> will not equal what you set.</strong> You set a process size; Flink
+  subtracts metaspace, network and managed memory and derives the heap. Setting
+  <code>1536m</code> on a TaskManager produced <code>-Xmx436207608</code> (≈416 MB). That is correct,
+  not a bug.</li>
+<li><strong>Polaris: check the running JVM, not the screen.</strong> One variable carries both
+  the server settings and the heap, and the S3-credentials path used to rebuild
+  it without the heap — after one <strong>Configure → Apply &amp; Restart</strong> both servers
+  ran with the JVM default (a quarter of host memory) and logged to the install
+  directory, while the console still showed the install-time <code>768m</code>. Confirm
+  with <code>jcmd &lt;pid&gt; VM.flags | tr ' ' '\n' | grep MaxHeapSize</code>.</li>
+<li><strong>The heap you give at install is the process size Flink starts with.</strong> It
+  used to lose to the packaged default <code>memory.process.size</code> (1728m /
+  1600m), so whatever heap was entered at install, every TaskManager ran the
+  default. Check with <code>grep process.size conf/config.yaml</code> on the instance, not
+  only the console's record.</li>
+<li><strong>The env path is a chango record, so it can be written while the instance is
+  stopped.</strong> That is deliberate: the case that matters is a heap too large for
+  the host, where the process is already dead. Config <em>files</em> can now be
+  written on a stopped or failed instance as well (only <code>STARTING</code>/<code>STOPPING</code>
+  is refused — see <a href="../../features/config-runtime-only/">Config Change Gate</a>).</li>
+</ul>
+<h3 id="roles-that-can-be-tuned">Roles that can be tuned</h3>
+<p>Every role chango runs as a long-lived JVM accepts a <code>JvmConfig</code>. Two were
+missing until recently and are called out because an older install will not
+offer them:</p>
+<ul>
+<li><strong>Spark History Server.</strong> Its heap follows the size of the event logs it
+  renders, not the size of the cluster, and the launcher default is a flat 1 GB.
+  It is usually the first daemon to die of OOM on a busy lakehouse, and what the
+  operator sees is "the history UI is down".</li>
+<li><strong>Schema Registry.</strong> Its heap follows the number of subjects and versions it
+  holds. The co-located one had no setting at all.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">A post-install change must be persisted, or a scale-out undoes it</p>
+<p>chango stores the changed <code>JvmConfig</code> in cluster settings so a later
+scale-out installs the new instance with it. Without that the new instance
+comes up on the <strong>install-time</strong> heap and the cluster quietly runs two
+different sizes. If you are auditing an older install, compare a scaled-out
+instance's actual <code>-Xmx</code> against the others rather than against the UI.</p>
+</div>
+<h2 id="trino-the-ram-percentage-default">Trino: the RAM-percentage default</h2>
+<p>Trino is the one component whose heap default has a real history, because Trino's own packaged <code>jvm.config</code> assumes a dedicated node.</p>
+<p>Chango's rendered <code>etc/jvm.config</code> sets:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>-XX:InitialRAMPercentage=30
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>-XX:MaxRAMPercentage=30
+</code></pre></div>
+<p>Rather than a fixed <code>-Xmx</code>. The reasoning, in order:</p>
+<ul>
+<li><strong>80% (the value chango shipped earlier) is wrong here.</strong> It is right for a dedicated Trino node and badly wrong on a chango host that also runs Ontul, ShannonStore data nodes, a Kafka broker, and a node manager. Trino would claim almost the whole machine and starve its neighbours.</li>
+<li><strong>A fixed <code>-Xmx</code> is wrong as a <em>default</em>.</strong> It is correct only for the node size the author had in mind and silently over- or under-commits every other machine in the fleet.</li>
+<li><strong>Leaving heap unset is also wrong.</strong> The JVM's implicit default (roughly 25% of RAM) varies by JVM version, so the cluster's memory behaviour would change under a JDK upgrade with nothing in the config to explain it.</li>
+</ul>
+<p>30% is bounded, node-proportional, scales predictably across heterogeneous hosts, and is version-stable. An operator who <em>does</em> have a dedicated Trino node should raise it — either with a higher <code>MaxRAMPercentage</code> via <code>extra</code>, or with an explicit <code>-Xmx</code>.</p>
+<h3 id="the-heap-floor">The heap floor</h3>
+<p>Trino refuses to start if the heap is below <code>query.max-memory-per-node + memory.heap-headroom-per-node</code>. Chango's defaults are <code>1GB</code> and <code>512MB</code>, so the floor is <strong>1.5 GB</strong> — meaning 30% of RAM clears it on a node of roughly 5 GB or more. On a smaller node you must either lower those two properties on the <em>Properties</em> tab or set an explicit <code>-Xmx</code> above the floor. A Trino instance that dies immediately after <code>start</code> with a memory-configuration error is almost always this.</p>
+<h3 id="query-memory-the-four-properties">Query memory — the four properties</h3>
+<p>Four <code>config.properties</code> keys decide how much memory a query may use (definitions and defaults from the
+<a href="https://trino.io/docs/484/admin/properties-resource-management.html">Trino 484 reference</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+<th>Trino default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>query.max-memory-per-node</code></td>
+<td>User memory one query may use on one node</td>
+<td>30% of max heap</td>
+</tr>
+<tr>
+<td><code>memory.heap-headroom-per-node</code></td>
+<td>Heap set aside for allocations Trino does not track</td>
+<td>30% of max heap</td>
+</tr>
+<tr>
+<td><code>query.max-memory</code></td>
+<td>User memory one query may use across the cluster</td>
+<td><code>20GB</code></td>
+</tr>
+<tr>
+<td><code>query.max-total-memory</code></td>
+<td>Same, including revocable memory</td>
+<td><code>query.max-memory</code> × 2</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>query.max-memory-per-node</code> + <code>memory.heap-headroom-per-node</code> must be <strong>less than</strong> <code>-Xmx</code>, or the node refuses to start.</li>
+<li><code>query.max-total-memory</code> must be greater than <code>query.max-memory</code>.</li>
+<li>With <code>retry-policy=TASK</code> the three query limits do <strong>not</strong> apply to queries; the headroom still sizes each node's memory pool (heap − headroom).</li>
+</ul>
+<p><strong>Chango writes fixed values at install</strong> — the install panel's <em>config.properties</em> tab is prefilled with
+<code>query.max-memory=4GB</code>, <code>query.max-memory-per-node=1GB</code> and <code>memory.heap-headroom-per-node=512MB</code>. They do not
+follow the heap, so set all four whenever you size the heap. Starting points at Trino's own 30% ratio, with
+<code>query.max-memory</code> at its ceiling of <code>per-node × workers</code> for <strong>4 workers</strong> (lower it to leave room for concurrent large queries):</p>
+<table>
+<thead>
+<tr>
+<th>Node RAM (example)</th>
+<th><code>-Xmx</code> (~80% of RAM)</th>
+<th><code>query.max-memory-per-node</code></th>
+<th><code>memory.heap-headroom-per-node</code></th>
+<th><code>query.max-memory</code> (4 workers)</th>
+<th><code>query.max-total-memory</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>40 GB</td>
+<td><code>32G</code></td>
+<td><code>9GB</code></td>
+<td><code>9GB</code></td>
+<td><code>36GB</code></td>
+<td><code>72GB</code></td>
+</tr>
+<tr>
+<td>80 GB</td>
+<td><code>64G</code></td>
+<td><code>19GB</code></td>
+<td><code>19GB</code></td>
+<td><code>76GB</code></td>
+<td><code>152GB</code></td>
+</tr>
+<tr>
+<td>120 GB</td>
+<td><code>96G</code></td>
+<td><code>28GB</code></td>
+<td><code>28GB</code></td>
+<td><code>112GB</code></td>
+<td><code>224GB</code></td>
+</tr>
+<tr>
+<td>160 GB</td>
+<td><code>128G</code></td>
+<td><code>38GB</code></td>
+<td><code>38GB</code></td>
+<td><code>152GB</code></td>
+<td><code>304GB</code></td>
+</tr>
+</tbody>
+</table>
+<p>For a different worker count recompute only <code>query.max-memory</code> (e.g. <code>128G</code> heap, 8 workers → <code>304GB</code>, total <code>608GB</code>).
+The 70–85% <code>-Xmx</code> guidance is Trino's (<a href="https://trino.io/docs/484/installation/deployment.html">deployment</a>); on a shared chango host keep the 30% default above.</p>
+<p><strong>Admin UI</strong> — <em>Trino</em> → cluster row → <strong>Configure</strong> → <strong>config.properties</strong> tab → search each key → value →
+<strong>Apply &amp; Restart Cluster</strong>. The response comes back after the coordinator logs <code>SERVER STARTED</code>; a value that
+breaks startup is rejected with Trino's own sentence in a red banner (e.g. <code>Invalid memory configuration. The sum of
+max query memory per node … cannot be larger than the available heap memory</code>). Fix it in the same panel.</p>
+<p><strong>Check the running cluster, not the panel:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- each node&#39;s memory pool = max heap − headroom</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">maxbytes</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">jmx</span><span class="p">.</span><span class="k">current</span><span class="p">.</span><span class="ss">&quot;trino.memory:name=general,type=memorypool&quot;</span><span class="p">;</span>
+</code></pre></div>
+<p>and the configuration table each node prints at startup (<code>io.trino.bootstrap.engine</code> lines in <code>server.log</code>, columns
+PROPERTY · DEFAULT · RUNTIME) shows the value the JVM actually bound.</p>
+<h3 id="how-an-explicit-heap-override-is-merged">How an explicit heap override is merged</h3>
+<p>When you set <code>heapMin</code> and/or <code>heapMax</code> for Trino, chango does <strong>not</strong> simply append your lines to the default file. It merges, with three rules:</p>
+<ol>
+<li><strong>The two <code>RAMPercentage</code> knobs are dropped.</strong> They are mutually exclusive with an explicit heap. Crucially this applies even to a <em>min-only</em> override — otherwise <code>MaxRAMPercentage</code> would survive and cap max heap at the percentage regardless of what you asked for.</li>
+<li><strong>Every other flag Trino needs is preserved.</strong> <code>-XX:G1HeapRegionSize</code>, <code>-XX:+ExitOnOutOfMemoryError</code>, <code>-Djdk.attach.allowAttachSelf</code>, <code>-XX:+EnableDynamicAgentLoading</code>, and the rest of the required set stay exactly as chango wrote them. Overriding heap must never silently drop a flag Trino needs to run.</li>
+<li><strong>Lines are deduped by flag key.</strong> <code>-XX:MaxRAMPercentage=80</code> and <code>-XX:MaxRAMPercentage=30</code> are the <em>same</em> key; <code>-Xms512m</code> and <code>-Xms2g</code> are both <code>-Xms</code>. Insertion order follows the chango default; an <code>extra</code> entry that names an existing flag replaces its value in place, and a genuinely new flag is appended.</li>
+</ol>
+<p>Rule 3 exists because the admin UI's Configure panel loads the on-disk <code>jvm.config</code> and echoes <strong>every</strong> line back as <code>extra</code> when you save. Without dedup, each save appended the whole default set again — the file grew without bound on every edit, and re-introduced the very <code>RAMPercentage</code> lines a heap override was supposed to remove. Heap is owned by <code>heapMin</code> / <code>heapMax</code>: an <code>-Xms</code> / <code>-Xmx</code> typed into <code>extra</code> is ignored rather than fighting the dedicated fields.</p>
+<h2 id="applying-a-change">Applying a change</h2>
+<p>JVM configuration is not hot-reloadable — the JVM reads it once at process start.</p>
+<ol>
+<li>Open the cluster in the admin UI → <strong>Configure</strong> → <em>JVM</em> tab (per role).</li>
+<li>Set <code>heapMin</code> / <code>heapMax</code>, add any <code>extra</code> flags, Save.</li>
+<li><strong>Restart</strong> the affected instances. Chango rewrites the config file on save but does not bounce the process for you; a rolling restart, role by role, keeps the cluster serving.</li>
+</ol>
+<p>The edit is refused only while an instance is <code>STARTING</code> or <code>STOPPING</code>; a stopped or failed cluster accepts it and reads it at the next start — see <a href="../../features/config-runtime-only/">Config Change Gate</a>.</p>
+<h2 id="verifying-on-the-host">Verifying on the host</h2>
+<p>Read the rendered file:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Trino</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>cat<span class="w"> </span>/opt/components/&lt;instanceId&gt;/etc/jvm.config
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Most other components</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>sudo<span class="w"> </span>cat<span class="w"> </span>/opt/components/&lt;instanceId&gt;/conf/jvm.conf
+</code></pre></div>
+<p>Then confirm the running process actually picked it up — the file on disk is what chango <em>intends</em>, the command line is what the JVM <em>got</em>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ps<span class="w"> </span>-eo<span class="w"> </span>comm,args<span class="w"> </span>--no-headers<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">&#39;$1==&quot;java&quot;&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-F<span class="w"> </span><span class="s2">&quot;&lt;instanceId&gt;&quot;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">&#39; &#39;</span><span class="w"> </span><span class="s1">&#39;\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">&#39;^-X&#39;</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Filter to <code>java</code> first</p>
+<p>A bare <code>ps -ef | grep &lt;instanceId&gt;</code> also matches <strong>the grep itself and the
+shell command you are running</strong> — including an ssh command line that happens
+to contain the instance id. That has produced "the process is not running"
+and "the restart did not happen" conclusions that were simply wrong.
+Filtering on the command name removes the whole class.</p>
+</div>
+<p>And check the heap the JVM resolved, which is the only number that settles a <code>RAMPercentage</code> question:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># JDK 25 is extracted under /opt by the java25 ansible role —</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># /opt/java-25 for the shipped build.</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>sudo<span class="w"> </span>-u<span class="w"> </span>trino<span class="w"> </span>/opt/java-25/bin/jcmd<span class="w"> </span>&lt;pid&gt;<span class="w"> </span>VM.flags<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">&#39; &#39;</span><span class="w"> </span><span class="s1">&#39;\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">&#39;MaxHeapSize|InitialHeapSize&#39;</span>
+</code></pre></div>
+<p><code>MaxHeapSize</code> is in bytes — divide by 1024³ for GB. On a 16 GB node with the 30% default you should see roughly 4.8 GB.</p>
+<h2 id="sizing-guidance">Sizing guidance</h2>
+<p>There is no universal answer, but a workable starting point on a shared chango host:</p>
+<table>
+<thead>
+<tr>
+<th>Component role</th>
+<th>Starting heap</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trino coordinator</td>
+<td>30% (default)</td>
+<td>Planning and coordination, not data. Rarely the bottleneck.</td>
+</tr>
+<tr>
+<td>Trino worker</td>
+<td>30% (default), raise on a dedicated node</td>
+<td>Raise <code>query.max-memory-per-node</code> together with the heap, or the extra heap goes unused.</td>
+</tr>
+<tr>
+<td>Ontul master</td>
+<td>1–2 GB</td>
+<td>Metadata, IAM, audit ingest.</td>
+</tr>
+<tr>
+<td>Ontul worker</td>
+<td>Scale with query concurrency</td>
+<td>The Arrow-native execution path is largely off-heap; do not equate heap with query capacity.</td>
+</tr>
+<tr>
+<td>ShannonStore data node</td>
+<td>1–2 GB</td>
+<td>Storage path is I/O-bound; heap is not the lever.</td>
+</tr>
+<tr>
+<td>ShannonStore API server</td>
+<td>1–2 GB</td>
+<td>Raise under heavy concurrent S3 traffic.</td>
+</tr>
+<tr>
+<td>Kafka broker</td>
+<td>1–4 GB</td>
+<td>Kafka relies on the OS page cache — leave RAM <em>unallocated</em> rather than growing the heap.</td>
+</tr>
+</tbody>
+</table>
+<p>Reserve headroom for the OS page cache on every host. Component processes that do bulk I/O (Kafka, ShannonStore, anything reading Parquet) get more from free page cache than from a larger heap.</p>
+<h2 id="remote-jmx-is-off-on-the-kafka-family">Remote JMX is off on the Kafka family</h2>
+<p>Kafka's launcher, <code>kafka-run-class.sh</code>, fills an empty <code>KAFKA_JMX_OPTS</code> with
+<code>-Dcom.sun.management.jmxremote</code> and authentication and SSL <strong>off</strong>, and without
+a <code>jmxremote.port</code> the JVM opens its RMI registry on a random high port, on every
+interface. A 3-node install had six such listeners — broker, ZooKeeper, Connect
+and Schema Registry processes — that nobody asked for: unauthenticated remote
+management, and ports the <a href="../../features/port-allocator/">Port Allocator</a> cannot
+see (one sat two numbers outside the UI Proxy band; on a busier host it lands
+inside somebody's band and that component "will not start" with no holder
+named).</p>
+<p>chango now sets the launcher's JMX variable to a single space in the <strong>instance
+environment</strong> of every Kafka-family role — <code>KAFKA_JMX_OPTS</code> for the broker,
+ZooKeeper and Connect, <code>SCHEMA_REGISTRY_JMX_OPTS</code> for the Schema Registry
+(standalone or co-located). A space, not an empty string: the launchers test
+<code>[ -z "$…_JMX_OPTS" ]</code>, and an empty value brings the default back. The
+environment rather than <code>kafka-env.sh</code>, because the Confluent registry package
+has no <code>config/</code> directory and reads a different variable anyway. <strong>Apply &amp;
+Restart</strong> rewrites every role, so a cluster installed earlier is closed on its
+next restart; until then it keeps its random ports (the numbers change on each
+restart, which is easy to misread as "closed").</p>
+<p>This closes a default; it does not decide monitoring. To expose JMX, add
+<code>-Dcom.sun.management.jmxremote.port=&lt;port&gt;</code> — with the authentication flags
+that belong with it — to that role's JVM <strong>extra</strong> options. The port is then a
+value someone chose, and it shows in the console.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><strong>Component <code>FAILED</code> right after start, log shows an OOM or heap-configuration error.</strong> Compare the heap in the rendered file against the node's RAM and, for Trino, against the heap floor above.</li>
+<li><strong>Your <code>-Xmx</code> seems to be ignored on Trino.</strong> Confirm you set it in the <em>JVM</em> tab's <code>heapMax</code> field, not as an <code>extra</code> entry — <code>extra</code> deliberately ignores <code>-Xms</code> / <code>-Xmx</code>.</li>
+<li><strong><code>jvm.config</code> keeps growing with duplicate lines.</strong> That was the pre-dedup behaviour. Upgrade the master (see <a href="../upgrade/">Upgrade</a> or the <a href="../../features/patch-system/">Patch System</a>); the merge is fixed at the render layer, so the next Configure save produces a clean file.</li>
+<li><strong>Heap changed but nothing happened.</strong> The process was not restarted. Check the process start time against the file mtime.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="../component-operations/">Component Operations</a> — the install / configure request shape these blocks live in.</li>
+<li><a href="../../features/config-runtime-only/">Config Change Gate</a> — which instance states accept a config change, and why.</li>
+<li><a href="../cluster-operations/">Cluster Operations</a> — rolling restarts and scale-out.</li>
+</ul>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var tab,labels=set.querySelector(".tabbed-labels");for(tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+            Back to top
+          </button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © <script>document.write(new Date().getFullYear())</script> Cloud Chef Labs, Inc. All rights reserved. <a href="mailto:admin@cloudchef-labs.com">admin@cloudchef-labs.com</a>
+
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "navigation.top", "search.suggest", "search.highlight", "content.tabs.link", "content.code.annotation", "content.code.copy", "header.autohide"], "search": "../../assets/javascripts/workers/search.74e28a9f.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "3.1.0", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.220ee61c.min.js"></script>
+      
+    
+  </body>
+</html>

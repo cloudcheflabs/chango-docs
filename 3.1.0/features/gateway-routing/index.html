@@ -1,0 +1,2469 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://cloudcheflabs.github.io/chango-private-docs/3.1.0/features/gateway-routing/">
+      
+      
+        <link rel="prev" href="../ui-proxy/">
+      
+      
+        <link rel="next" href="../kafka-connect/">
+      
+      <link rel="icon" href="../../images/logo/chango-logo.png">
+      <meta name="generator" content="mkdocs-1.5.1, mkdocs-material-9.1.21">
+    
+    
+      
+        <title>Trino Gateway Routing - Chango</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.eebd395e.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ecc896b0.min.css">
+      
+      
+
+    
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple">
+  
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&"object"==typeof palette.color)for(var key of Object.keys(palette.color))document.body.setAttribute("data-md-color-"+key,palette.color[key])</script>
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#trino-gateway-routing" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Chango" class="md-header__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Chango
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Trino Gateway Routing
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+            
+              <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6zm0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4zM7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </label>
+            
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="lime"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+            
+              <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3Z"/></svg>
+              </label>
+            
+          
+        </form>
+      
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../.." class="md-tabs__link">
+      Home
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../../release-notes/" class="md-tabs__link">
+      Release Notes 3.1.0
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../architecture/architecture/" class="md-tabs__link">
+        Architecture
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        Installation
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../control-plane/" class="md-tabs__link md-tabs__link--active">
+        Features
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../components/catalog/" class="md-tabs__link">
+        Components
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../operations/cluster-operations/" class="md-tabs__link">
+        Operations
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/" class="md-tabs__link">
+        API Reference
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../tutorials/" class="md-tabs__link">
+        Tutorials
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Chango" class="md-nav__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    Chango
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        Home
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-notes/" class="md-nav__link">
+        Release Notes 3.1.0
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          Architecture
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_3">
+          <span class="md-nav__icon md-icon"></span>
+          Architecture
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/architecture/" class="md-nav__link">
+        Chango Architecture
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/component-lifecycle/" class="md-nav__link">
+        Component Lifecycle
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/internal-protocol/" class="md-nav__link">
+        Internal Protocol
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+          Installation
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_4">
+          <span class="md-nav__icon md-icon"></span>
+          Installation
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/node-preparation/" class="md-nav__link">
+        Node Preparation
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/manual/" class="md-nav__link">
+        Manual Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/automated/" class="md-nav__link">
+        Automated Install (Ansible)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/bill-of-materials/" class="md-nav__link">
+        Checksums & Bill of Materials
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/getting-started/" class="md-nav__link">
+        Getting Started
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+    
+  
+  
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+      
+      
+      
+        <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          Features
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+        <label class="md-nav__title" for="__nav_5">
+          <span class="md-nav__icon md-icon"></span>
+          Features
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../topology/" class="md-nav__link">
+        Cluster Topology
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sticky-leader/" class="md-nav__link">
+        Sticky Leader Election
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../leader-forward/" class="md-nav__link">
+        Leader Forwarding
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cluster-readiness/" class="md-nav__link">
+        Cluster Readiness
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../iam/" class="md-nav__link">
+        Identity & Access Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sso/" class="md-nav__link">
+        Single Sign-On (OIDC/SAML/LDAP)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lineage-audit/" class="md-nav__link">
+        Data Lineage & Audit
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../role-based-access/" class="md-nav__link">
+        Role-Based Access (Stage 1)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../admin-password-recovery/" class="md-nav__link">
+        Admin Password Recovery
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kms/" class="md-nav__link">
+        Encryption & Key Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../product-master-keys/" class="md-nav__link">
+        Product Master Keys
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trust-store/" class="md-nav__link">
+        Trust Store (private CA)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../port-allocator/" class="md-nav__link">
+        Port Allocator
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+    
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          Trino Gateway Routing
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        Trino Gateway Routing
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#who-owns-what" class="md-nav__link">
+    Who owns what
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-gateway-asks-ontul-too-and-that-token-is-filled-in-for-you" class="md-nav__link">
+    The gateway asks Ontul too — and that token is filled in for you
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#minimum-viable-topology" class="md-nav__link">
+    Minimum viable topology
+  </a>
+  
+    <nav class="md-nav" aria-label="Minimum viable topology">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-confirm-the-routing-target" class="md-nav__link">
+    1. Confirm the routing target
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-create-a-cluster-group" class="md-nav__link">
+    2. Create a cluster group
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-add-users-to-the-group-in-ontul" class="md-nav__link">
+    3. Add users to the group — in Ontul
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-backend-is-chosen" class="md-nav__link">
+    How a backend is chosen
+  </a>
+  
+    <nav class="md-nav" aria-label="How a backend is chosen">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-gateway-holds-no-query-state" class="md-nav__link">
+    The gateway holds no query state
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#client-tags" class="md-nav__link">
+    Client tags
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#draining" class="md-nav__link">
+    Draining
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-client-surface-nginx-and-it-is-always-tls" class="md-nav__link">
+    The client surface — nginx, and it is always TLS
+  </a>
+  
+    <nav class="md-nav" aria-label="The client surface — nginx, and it is always TLS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replacing-it-with-your-own-cas-certificate" class="md-nav__link">
+    Replacing it with your own CA's certificate
+  </a>
+  
+    <nav class="md-nav" aria-label="Replacing it with your own CA's certificate">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-node-refuses-and-what-each-would-have-caused" class="md-nav__link">
+    What the node refuses, and what each would have caused
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#confirming-it-ask-the-port-not-the-screen" class="md-nav__link">
+    Confirming it — ask the port, not the screen
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trusting-the-certificate" class="md-nav__link">
+    Trusting the certificate
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-short-path-let-chango-distribute-it" class="md-nav__link">
+    The short path — let chango distribute it
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-long-path-a-jvm-wide-trust-store" class="md-nav__link">
+    The long path — a JVM-wide trust store
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-a-missing-route-looks-like-an-auth-failure" class="md-nav__link">
+    Why a missing route looks like an auth failure
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resource-groups" class="md-nav__link">
+    Resource groups
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-the-topology-lives" class="md-nav__link">
+    Where the topology lives
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api-summary" class="md-nav__link">
+    API summary
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kafka-connect/" class="md-nav__link">
+        Kafka Connect & Topics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monitoring/" class="md-nav__link">
+        Monitoring & Metrics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logging/" class="md-nav__link">
+        Logging
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backup/" class="md-nav__link">
+        Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../postgres-backup/" class="md-nav__link">
+        PostgreSQL Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patch-system/" class="md-nav__link">
+        Patch System
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../license/" class="md-nav__link">
+        License Manager
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config-runtime-only/" class="md-nav__link">
+        Config Change Gate
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          Components
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_6">
+          <span class="md-nav__icon md-icon"></span>
+          Components
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/catalog/" class="md-nav__link">
+        Catalog
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/versions/" class="md-nav__link">
+        Versions
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+          Operations
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_7">
+          <span class="md-nav__icon md-icon"></span>
+          Operations
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/cluster-operations/" class="md-nav__link">
+        Cluster Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/component-operations/" class="md-nav__link">
+        Component Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/nginx-proxy/" class="md-nav__link">
+        Nginx Reverse Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/configuration/" class="md-nav__link">
+        Configuration Reference
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/jvm-tuning/" class="md-nav__link">
+        JVM & Heap Tuning
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/upgrade/" class="md-nav__link">
+        Upgrade
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/cli/" class="md-nav__link">
+        Command Line (changoctl)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+          API Reference
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_8">
+          <span class="md-nav__icon md-icon"></span>
+          API Reference
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/components/" class="md-nav__link">
+        Component Instances
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/security/" class="md-nav__link">
+        Security
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/patch-backup/" class="md-nav__link">
+        Patches & Backup
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/postgres/" class="md-nav__link">
+        PostgreSQL
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/polaris/" class="md-nav__link">
+        Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ontul/" class="md-nav__link">
+        Ontul
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino/" class="md-nav__link">
+        Trino
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino-gateway/" class="md-nav__link">
+        Trino Gateway
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/spark/" class="md-nav__link">
+        Spark
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/flink/" class="md-nav__link">
+        Flink
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kafka/" class="md-nav__link">
+        Kafka
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kiok/" class="md-nav__link">
+        Kiok
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/mium/" class="md-nav__link">
+        Mium
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/neorunbase/" class="md-nav__link">
+        NeoRunBase
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/itdastream/" class="md-nav__link">
+        ItdaStream
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/shannonstore/" class="md-nav__link">
+        ShannonStore
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+          Tutorials
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_9">
+          <span class="md-nav__icon md-icon"></span>
+          Tutorials
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-0-foundation/" class="md-nav__link">
+        Phase 0 — Foundation Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-1-trino-iceberg-rbac/" class="md-nav__link">
+        Phase 1 — Trino + Iceberg + RBAC
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2-spark-iceberg/" class="md-nav__link">
+        Phase 2 — Spark + Iceberg
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2b-spark-via-livy/" class="md-nav__link">
+        Phase 2b — Spark via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3-kiok-spark/" class="md-nav__link">
+        Phase 3 — kiok DAG (SSH to Spark master)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3b-kiok-via-livy/" class="md-nav__link">
+        Phase 3b — kiok DAG via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-4-iceberg-maintenance/" class="md-nav__link">
+        Phase 4 — Iceberg table maintenance
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-5-kafka-flink-iceberg/" class="md-nav__link">
+        Phase 5 — Kafka + Flink + Iceberg streaming
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-6-kiok-livy-spark-iceberg-polaris/" class="md-nav__link">
+        Phase 6 — kiok native livy task + Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-7-kiok-dag-trino-ontul-via-gateway/" class="md-nav__link">
+        Phase 7 — kiok DAG (trino-gw + ontul)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="trino-gateway-routing">Trino Gateway Routing</h1>
+<p>A <a href="../../components/catalog/#trino-gateway">Trino Gateway</a> cluster installed by chango starts with <strong>no routes</strong>. Installing it puts the process on a host; it does not tell it which Trino clusters exist or who may reach them. Until the routing topology is registered, every query through the gateway fails — typically with a <code>401</code>, which reads like an authentication problem and is not one.</p>
+<p>This is the step most often missed after an install, so it is worth being explicit about what has to exist and where each piece lives.</p>
+<h2 id="who-owns-what">Who owns what</h2>
+<p>The topology is split across two products, and that split is the thing to understand first.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Owned by</th>
+<th>Managed through</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clusters — where a Trino coordinator is</td>
+<td><strong>chango</strong></td>
+<td><code>/admin/api/gateway/clusters</code></td>
+</tr>
+<tr>
+<td>Cluster groups — which clusters a group of users may route to</td>
+<td><strong>chango</strong></td>
+<td><code>/admin/api/gateway/cluster-groups</code></td>
+</tr>
+<tr>
+<td>Resource groups — query concurrency and memory limits</td>
+<td><strong>chango</strong></td>
+<td><code>/admin/api/gateway/resource-groups</code></td>
+</tr>
+<tr>
+<td><strong>User → group membership</strong></td>
+<td><strong>Ontul</strong></td>
+<td>The Ontul admin UI</td>
+</tr>
+</tbody>
+</table>
+<p>chango master is the authoritative store for the first three. It persists them through the replicated metadata store (KMS-encrypted, leader-written, synced to followers) and the stateless gateway instances pull the assembled topology from <code>GET /api/v1/gateway/topology</code>.</p>
+<p>Membership is different. It used to live in chango and no longer does:</p>
+<div class="admonition warning">
+<p class="admonition-title">User-group membership moved to Ontul</p>
+<p><code>POST</code> and <code>DELETE</code> on <code>/admin/api/gateway/user-groups</code> answer <strong><code>410 Gone</code></strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>user-group assignment moved to ontul IAM — manage groups + membership
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>via the ontul admin UI; chango mirrors them automatically
+</code></pre></div>
+<p>Create the group in chango (<code>cluster-groups</code>), then add users to the matching Ontul group in the <strong>Ontul</strong> admin UI. chango mirrors the membership.</p>
+<p><code>GET /admin/api/gateway/user-groups</code> still works and is the quickest way to see the mirrored result.</p>
+</div>
+<p>Creating a cluster-group in chango creates the corresponding Ontul group as a side effect, so the name is shared. Adding <em>people</em> to it is Ontul's job.</p>
+<h2 id="the-gateway-asks-ontul-too-and-that-token-is-filled-in-for-you">The gateway asks Ontul too — and that token is filled in for you</h2>
+<p>Every initial query is authorized by the gateway itself, against Ontul, under
+its <strong>own</strong> service identity (<code>Token &lt;value&gt;</code> on
+<code>/v1/api/authz/check-batch</code>). chango resolves that token from the running
+Ontul cluster at install time; there is nothing to paste.</p>
+<p>When it is missing the failure is misdirected. Routing still works, so
+<code>SELECT 1</code> and <code>SHOW CATALOGS</code> pass, and only queries that touch a table fail:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>403  {&quot;error&quot;:&quot;authorization unavailable: ontul authz returned HTTP 401: …&quot;}
+</code></pre></div>
+<p>That message reads as an Ontul outage, which sends you to check policies and
+group membership — neither of which is wrong. Confirm the property instead:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">&quot;http://master:8080/admin/api/trino-gateway/&lt;id&gt;/config&quot;</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w">   </span><span class="s1">&#39;import json,sys;[print(l) for l in json.load(sys.stdin)[&quot;properties&quot;] if &quot;authz&quot; in l]&#39;</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">#   gateway.ontul.authz.url=http://…:18080</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1">#   gateway.ontul.authz.token=OTOK…        ← empty means this failure</span>
+</code></pre></div>
+<p>Rotating the service identity afterwards is a config edit — <em>Configure →
+</em><em>IAM Service Token</em>** in the console, or <code>ontulAuthzToken</code> on
+<code>POST /trino-gateway/&lt;id&gt;/config</code>. Supplying one at install time overrides the
+auto-discovery, for deployments that mint a dedicated service principal.</p>
+<h2 id="minimum-viable-topology">Minimum viable topology</h2>
+<p>Three things, in this order.</p>
+<h3 id="1-confirm-the-routing-target">1. Confirm the routing target</h3>
+<p>A Trino cluster installed by chango <strong>registers itself</strong> — the coordinator URL
+is something chango already knows, so it is not worth retyping. Check it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">BASE</span><span class="o">=</span>http://&lt;master&gt;:8080
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">TOK</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$BASE</span>/admin/api/auth/login<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">      </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;:&quot;admin&quot;,&quot;password&quot;:&quot;…&quot;}&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span>.accessToken<span class="k">)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$BASE</span>/admin/api/gateway/clusters<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1">#   [{&quot;clusterName&quot;:&quot;trino-main&quot;,&quot;clusterType&quot;:&quot;trino&quot;,</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1">#     &quot;url&quot;:&quot;http://&lt;coordinator-host&gt;:&lt;httpPort&gt;&quot;,&quot;activated&quot;:true}]</span>
+</code></pre></div>
+<p>Register by hand only when the entry is absent — an <strong>external</strong> Trino cluster
+chango did not install, or a cluster installed before the gateway existed. The
+admin UI has the same thing under the gateway page's <strong>Routing Targets</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$BASE</span>/admin/api/gateway/clusters<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="s1">    &quot;clusterName&quot;: &quot;trino-main&quot;,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="s1">    &quot;url&quot;: &quot;http://&lt;coordinator-host&gt;:&lt;httpPort&gt;&quot;,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s1">    &quot;activated&quot;: true</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s1">  }&#39;</span>
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Registration is not membership</p>
+<p>A registered cluster routes nothing until a cluster-group lists it (step 2).
+chango never creates or widens a group — not even <code>default</code>. Several Trino
+clusters can sit behind one gateway, so a new cluster quietly joining the
+group <code>admin</code> routes to would scatter operator queries across clusters sized
+for different work.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title"><code>activated</code> is the operator's drain switch</p>
+<p>Turn it off and new queries go to the group's other clusters while running
+ones finish — that is how a backend is replaced without a maintenance
+window. <strong>chango writes this field once, at registration, and never
+again</strong>, so a cluster you drained stays drained. The one thing it keeps
+following is <code>url</code>, for when a coordinator moves; deleting the Trino
+cluster removes the entry.</p>
+</div>
+<h3 id="2-create-a-cluster-group">2. Create a cluster group</h3>
+<p>Every route needs at least one. Routing is owned by groups, not by raw <code>host:port</code> backends — a gateway with a registered cluster but no group still has nowhere to send a query.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$BASE</span>/admin/api/gateway/cluster-groups<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="s1">    &quot;groupName&quot;: &quot;default&quot;,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="s1">    &quot;trinoClusterIds&quot;: [&quot;trino-main&quot;]</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="s1">  }&#39;</span>
+</code></pre></div>
+<p><code>trinoClusterIds</code> holds the names registered in step 1.</p>
+<h3 id="3-add-users-to-the-group-in-ontul">3. Add users to the group — in Ontul</h3>
+<p>Creating a cluster-group also creates an Ontul group of the same name (chango
+writes to Ontul first and aborts if that fails, so the two cannot drift). Open
+the <strong>Ontul</strong> admin UI, find that group, and add the users who should route
+through it. A user in no group has no route.</p>
+<p>Confirm the mirror landed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$BASE</span>/admin/api/gateway/user-groups<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1">#   {&quot;admin&quot;:[&quot;admin-group&quot;],&quot;analyst&quot;:[&quot;analyst-group&quot;]}</span>
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">The group is created empty — membership is not permission</p>
+<p>A group with no policy attached routes fine and then denies every table.
+<code>SELECT 1</code> succeeds, <code>SELECT … FROM &lt;table&gt;</code> is a <code>403</code>. Routing and
+authorization are separate axes: the cluster-group decides <em>which engine</em>,
+the policy decides <em>what is visible</em>.</p>
+<p><code>default</code> is the group <code>admin</code> routes to and is deliberately left empty —
+the operator's own access comes from <code>admin-group</code>'s <code>AdministratorAccess</code>.
+Put users in purpose-built groups instead, so that separating a user-facing
+engine later does not move the operator path with it.</p>
+</div>
+<h2 id="how-a-backend-is-chosen">How a backend is chosen</h2>
+<p>A cluster group can hold more than one engine. The gateway picks one per
+<strong>user</strong>, by Highest Random Weight over the group's <em>activated</em> members — not
+per request.</p>
+<p>The reason is narrow and worth stating, because it decides what a deployment can
+do with a load balancer. Session properties, <code>USE</code>, and prepared statements all
+live <strong>client-side</strong>: the client resends them on every request, so any engine can
+serve any of them. An <strong>explicit transaction</strong> does not — it lives in the
+coordinator's memory, and the client only echoes its id back in
+<code>X-Trino-Transaction-Id</code>. Choosing per request meant the statement after
+<code>START TRANSACTION</code> could land on an engine that has never heard of that id.
+With two engines in a group the next statement stayed put half the time, so the
+failure was <strong>intermittent</strong> — the kind that gets written off as a network
+problem.</p>
+<p>HRW rather than <code>hash(user) % n</code> because the candidate set changes: draining or
+adding an engine reshuffles nearly everyone under modulo, while HRW moves only
+the users whose top choice left. It cannot be zero — a user whose own engine is
+drained mid-transaction loses it, and no routing scheme prevents that.</p>
+<p>It is deterministic, so every gateway instance reaches the same answer from the
+same topology snapshot, with no shared state.</p>
+<div class="admonition note">
+<p class="admonition-title">Two users are not a distribution test</p>
+<p>HRW allows two users to land on the same engine, and eight users all landing
+on one of two engines happens about once in 128. To see the spread, use many
+users and check that <strong>both</strong> engines are reached; to see stability, query
+repeatedly as one user and check the coordinator never changes.</p>
+</div>
+<h3 id="the-gateway-holds-no-query-state">The gateway holds no query state</h3>
+<p>The chosen backend travels <strong>inside the response URLs</strong>, encrypted (AES-GCM)
+under a secret that is identical on every gateway of the cluster. So any
+instance can serve any poll of any query.</p>
+<p>That has a practical consequence: nothing about the gateway requires sticky
+sessions. chango's generated nginx uses <code>ip_hash</code>, but only because one rule
+covers every component surface and some components genuinely need it (the
+catalog server's OAuth, the IAM engine's JWT). A deployment is free to front the
+gateway with round-robin or a cloud load balancer.</p>
+<p>Verified by starting a query on one gateway and polling it to completion on the
+other.</p>
+<h3 id="client-tags">Client tags</h3>
+<p>The gateway adds <code>cg=&lt;cluster group&gt;</code> so the backend's resource-group selector
+can route the query to that group's queue. <strong>Tags the client sent are kept</strong> —
+a cost centre, a dashboard id, an application name all arrive intact, so
+resource-group rules and audit queries that select on them keep working. Only
+the <code>cg=</code> namespace is the gateway's, and a client value there is replaced:
+otherwise a client could put itself in another group's queue.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>client sends: team-x,cost=1234      coordinator sees: team-x, cost=1234, cg=analyst-group
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>client sends: cg=default,mine       coordinator sees: mine, cg=analyst-group
+</code></pre></div>
+<h3 id="draining">Draining</h3>
+<p>Setting <code>activated: false</code> on a routing target takes it out of the candidate set.
+The users whose top choice it was move to another engine in their group; everyone
+else stays where they were. Re-activating restores the original placement.</p>
+<div class="admonition warning">
+<p class="admonition-title">A write to the routing registry replaces the whole entry</p>
+<p>There is no partial update. Sending just
+<code>{"clusterName":"trino-2","activated":false}</code> to drain would drop the <code>url</code>,
+and a routing target without one fails every query routed to it. That is now
+refused with <code>url is required</code>, but the correct move is to read the entry,
+change the one field, and send the whole document back.</p>
+</div>
+<h2 id="the-client-surface-nginx-and-it-is-always-tls">The client surface — nginx, and it is always TLS</h2>
+<p>Clients do not talk to a gateway instance. They talk to an nginx surface in
+front of the gateways, and <strong>chango does not create it at install</strong> — apply it
+after the cluster is up.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$BASE</span>/admin/api/trino-gateway/&lt;clusterId&gt;/nginx<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1">#   gateways[] / nodeManagers[](nginxInstalled) / recommendedNode</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$BASE</span>/admin/api/trino-gateway/&lt;clusterId&gt;/nginx<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;nodeId&quot;:&quot;&lt;nm nodeId&gt;&quot;,&quot;listenPort&quot;:0,</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="s1">       &quot;gatewayInstanceIds&quot;:[&quot;tg-1-gateway-1&quot;,&quot;tg-1-gateway-2&quot;]}&#39;</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1">#   nginxPort     19300</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1">#   nginxApplied  host-a:8680,host-b:8680     ← should list every gateway</span>
+</code></pre></div>
+<p>An empty <code>gatewayInstanceIds</code> means <strong>remove the proxy</strong>, which is what the
+console's <em>Remove Proxy</em> sends. Two requests that would have been read that way
+by mistake are refused with <code>400</code> instead:</p>
+<ul>
+<li><code>gatewayInstanceIds</code> empty (or missing — a misspelled field such as
+  <code>endpoints</code> is dropped) while no proxy is applied: <code>gatewayInstanceIds is
+  empty and no proxy is applied, so there is nothing to apply and nothing to
+  remove …</code>, followed by the gateway instance ids of this cluster;</li>
+<li>ids were sent but none of them is a gateway instance of this cluster:
+  <code>none of the requested gateway instances were recognised: [...]</code>, with the
+  same list.</li>
+</ul>
+<p>Both used to answer <code>200</code> with the cluster JSON and leave <code>conf.d</code> empty — the
+gateway then had no TLS front, and since Trino's JDBC driver refuses Basic
+credentials over plain HTTP, nothing authenticated could reach it.</p>
+<p><code>listenPort: 0</code> auto-allocates from a dedicated band. A port given explicitly is
+honoured only after it is confirmed free — nginx binding silently fails
+otherwise, which leaves a surface that reports success and refuses connections.</p>
+<p>TLS is not a choice here: <strong>Trino's JDBC driver refuses to send Basic
+credentials over plain HTTP</strong>, so a plaintext surface cannot be used by the
+clients that matter, and any tool that does connect sends access keys in the
+clear. chango generates a certificate for the surface so it can come up at all.</p>
+<h3 id="replacing-it-with-your-own-cas-certificate">Replacing it with your own CA's certificate</h3>
+<p>A certificate chango generated is not something a corporate PKI will accept, and
+the alternative — telling every client to trust one chango made — does not scale
+past the first audit. So the surface's certificate can be replaced, from the
+gateway's <strong>Configure → TLS Certificate</strong> tab or:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$BASE</span>/admin/api/trino-gateway/&lt;clusterId&gt;/nginx/certificate<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">&quot;</span><span class="k">$(</span>python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PY&#39;</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="s">import json</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="s">print(json.dumps({</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="s">  &quot;certificate&quot;: open(&quot;gw.crt&quot;).read(),      # the leaf</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="s">  &quot;privateKey&quot;:  open(&quot;gw.key&quot;).read(),</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="s">  &quot;chain&quot;:       open(&quot;intermediate.crt&quot;).read(),   # omit if there is none</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="s">}))</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="s">PY</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="k">)</span><span class="s2">&quot;</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1">#   {&quot;subject&quot;:&quot;… CN=gw.corp.example&quot;,&quot;issuer&quot;:&quot;… CN=Corp Issuing CA&quot;,</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1">#    &quot;notAfter&quot;:&quot;Jan 28 10:44:10 2029 GMT&quot;,&quot;daysRemaining&quot;:824,</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="c1">#    &quot;selfSigned&quot;:false,&quot;chainCerts&quot;:1}</span>
+</code></pre></div>
+<p>The PEMs are read from files rather than passed as arguments on purpose — an
+argument lands in shell history and in <code>ps</code> output.</p>
+<p><code>GET …/nginx/certificate/info</code> answers the question an operator asks <em>before</em>
+replacing anything — subject, issuer, SANs, expiry, fingerprint, and whether it
+is still the one chango generated. The tab renders it, with a badge when the
+certificate expires within 30 days.</p>
+<h4 id="what-the-node-refuses-and-what-each-would-have-caused">What the node refuses, and what each would have caused</h4>
+<p>Validation happens on the node that will serve the certificate, before anything
+is written. Every one of these installs cleanly otherwise and fails later at a
+client, in a message that names neither the host nor the file:</p>
+<table>
+<thead>
+<tr>
+<th>Sent</th>
+<th>Refused with</th>
+<th>Had it been allowed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>key that does not match the certificate</td>
+<td><code>the private key does not belong to this certificate</code></td>
+<td>nginx refuses to start — the surface goes down at the next <em>reload</em>, not at the install</td>
+</tr>
+<tr>
+<td>expired certificate</td>
+<td><code>this certificate expired on …</code></td>
+<td>every client fails at once while the file looks correctly installed</td>
+</tr>
+<tr>
+<td>no subjectAltName</td>
+<td><code>this certificate has no subjectAltName</code></td>
+<td>modern clients, Java included, do not fall back to the common name — trusting the CA cannot save it</td>
+</tr>
+<tr>
+<td>SAN not covering the host</td>
+<td><code>none of this host's names … is in the certificate's SAN</code></td>
+<td>same</td>
+</tr>
+<tr>
+<td>passphrase-protected key</td>
+<td><code>nginx cannot be prompted for one</code></td>
+<td>the surface simply never comes back after a reload</td>
+</tr>
+</tbody>
+</table>
+<p>A failed <code>nginx -t</code> restores the previous pair and reloads, so a bad certificate
+cannot take the surface down. <code>ssl_certificate</code> is written as leaf +
+intermediates in one file: serving the leaf alone works for clients that already
+hold the intermediate and fails for the rest, which is the worst kind of
+half-working.</p>
+<h4 id="confirming-it-ask-the-port-not-the-screen">Confirming it — ask the port, not the screen</h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;surface&gt;:&lt;port&gt;<span class="w"> </span>-servername<span class="w"> </span>&lt;surface&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span>-CAfile<span class="w"> </span>corporate-root-ca.pem<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">&quot;Verify return code|subject=&quot;</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1">#   Verify return code: 0 (ok)</span>
+</code></pre></div>
+<p>The screen shows the file chango read; the port shows what clients get. The two
+differ when a reload failed. <code>example/tls/verify_python.py</code> carries this
+through to a query, and <code>example/tls/java/</code> does the same for a JVM client,
+which needs its own trust store either way.</p>
+<h3 id="trusting-the-certificate">Trusting the certificate</h3>
+<p><code>curl -k</code> skips verification. Clients that cannot — the JDBC driver, the
+workflow's SQL task — fail like this:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>PKIX path building failed: unable to find valid certification path to requested target
+</code></pre></div>
+<p>That message reads like a wrong address or wrong credentials. It means the
+client has nothing to verify against.</p>
+<h3 id="the-short-path-let-chango-distribute-it">The short path — let chango distribute it</h3>
+<p>The file has to be on <strong>every node the client can run on</strong>, at the same path.
+Copying it by hand is where it goes wrong: miss one node and only the executions
+that land there fail, which reads as an intermittent network problem. So ask
+chango to place it, from the workflow page's <strong>Trust Store</strong> tab or:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$BASE</span>/admin/api/kiok/&lt;clusterId&gt;/truststore<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">     </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">     </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;gatewayClusterId&quot;:&quot;tg-1&quot;}&#39;</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># {&quot;path&quot;:&quot;/etc/chango/certs/tg-1.pem&quot;,</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1">#  &quot;nodes&quot;:[&quot;nm-cp-1…&quot;,&quot;nm-cp-2…&quot;,&quot;nm-cp-3…&quot;],</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1">#  &quot;gatewayEndpoint&quot;:&quot;https://cp-2.chango.private:19300&quot;,</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1">#  &quot;taskConfigKeys&quot;:{&quot;trino&quot;:&quot;trino.ssl.trustStore: /etc/chango/certs/tg-1.pem&quot;, …}}</span>
+</code></pre></div>
+<p>The certificate is read off that gateway's own TLS surface, so there is nothing
+to copy or paste. Pass a <code>certificate</code> (PEM) instead to install a <strong>corporate
+CA</strong> — a JVM does not know that CA either, so it fails exactly like a
+self-signed one, except one CA certificate covers every server certificate it
+issues and survives their reissue.</p>
+<p>The same distribution exists for the engines themselves (Trino, Trino Gateway,
+Spark, Flink, Ontul) and for the control plane's own calls — see
+<a href="../trust-store/">Trust Store</a>. Reading the certificate off the gateway pins the
+leaf it serves today; the tab says so, and a renewal means running it again.</p>
+<p><code>taskConfigKeys</code> is the line to paste, per task type. The prefix differs
+(<code>trino.</code> / <code>ontul.</code> / <code>livy.</code> / none for <code>http</code>) and a wrong prefix is
+<strong>silently ignored</strong> — the result is a PKIX failure that says nothing about the
+setting.</p>
+<div class="admonition note">
+<p class="admonition-title"><code>python</code> and <code>shell</code> tasks are not covered</p>
+<p>Those keys configure the worker's JVM clients. A script that calls HTTPS
+itself uses its own runtime's trust store, so in one DAG the <code>http</code> task
+passes and the <code>python</code> task fails with <code>CERTIFICATE_VERIFY_FAILED</code>. Build
+the context in the script:
+<code>ssl.create_default_context(cafile="/etc/chango/certs/tg-1.pem")</code>.</p>
+</div>
+<h3 id="the-long-path-a-jvm-wide-trust-store">The long path — a JVM-wide trust store</h3>
+<p>For a client with no per-task setting, fetch the certificate and build a trust
+store:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$BASE</span>/admin/api/trino-gateway/&lt;clusterId&gt;/nginx/certificate<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1">#   {&quot;endpoint&quot;:&quot;https://&lt;nginx host&gt;:19300&quot;,</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1">#    &quot;certificate&quot;:&quot;-----BEGIN CERTIFICATE-----…&quot;}</span>
+</code></pre></div>
+<p>The endpoint comes back with it because there are two distinct failures — "cannot
+verify" and "verified, but reached by a name the certificate does not cover" —
+and the certificate covers the host's FQDN, its address and <code>localhost</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nv">JDK</span><span class="o">=</span><span class="k">$(</span>ls<span class="w"> </span>-d<span class="w"> </span>/opt/*jdk-17*<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/etc/chango<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">755</span><span class="w"> </span>/etc/chango
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>sudo<span class="w"> </span>cp<span class="w"> </span>-n<span class="w"> </span><span class="nv">$JDK</span>/lib/security/cacerts<span class="w"> </span>/etc/chango/truststore.jks<span class="w">   </span><span class="c1"># copy, don&#39;t create</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">644</span><span class="w"> </span>/etc/chango/truststore.jks
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>sudo<span class="w"> </span><span class="nv">$JDK</span>/bin/keytool<span class="w"> </span>-importcert<span class="w"> </span>-noprompt<span class="w"> </span>-trustcacerts<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">     </span>-alias<span class="w"> </span>chango-trino-gateway<span class="w"> </span>-file<span class="w"> </span>/tmp/gw.crt<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">     </span>-keystore<span class="w"> </span>/etc/chango/truststore.jks<span class="w"> </span>-storepass<span class="w"> </span>changeit
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Copy <code>cacerts</code> — never hand a JVM an empty trust store</p>
+<p>A fresh keystore holding only this certificate makes that JVM lose every
+public CA, and its other outbound HTTPS calls start failing quietly.</p>
+</div>
+<div class="admonition danger">
+<p class="admonition-title">Not under <code>/opt/chango/conf</code></p>
+<p>On master nodes that directory is <code>750</code> — it holds the master key — so
+component accounts cannot read it. The JVM then falls back to an <strong>empty</strong>
+trust store and fails PKIX while the file plainly exists with a matching
+fingerprint. Only master nodes are affected, so it presents as an
+intermittent network problem:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>DAG run 1) SUCCESS  driver=worker-on-nm-only-node     ← conf is 755 there
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>DAG run 2) FAILED   driver=worker-on-master-node
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>DAG run 3) FAILED   driver=worker-on-master-node
+</code></pre></div>
+<p>Keep it somewhere component accounts can read, and check as that account:
+<code>sudo -n -u kiok test -r /etc/chango/truststore.jks</code>.</p>
+</div>
+<p>Point the consuming component's JVM at it. For the workflow engine set <strong>both</strong>
+roles — tasks execute on workers, and the master is on the path too:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$BASE</span>/admin/api/kiok/&lt;clusterId&gt;/config<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;{</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="s1">  &quot;masterJvm&quot;:{&quot;extra&quot;:{</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="s1">    &quot;-Djavax.net.ssl.trustStore&quot;:&quot;/etc/chango/truststore.jks&quot;,</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="s1">    &quot;-Djavax.net.ssl.trustStorePassword&quot;:&quot;changeit&quot;}},</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="s1">  &quot;workerJvm&quot;:{&quot;extra&quot;:{</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="s1">    &quot;-Djavax.net.ssl.trustStore&quot;:&quot;/etc/chango/truststore.jks&quot;,</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="s1">    &quot;-Djavax.net.ssl.trustStorePassword&quot;:&quot;${TRUSTSTORE_PASSWORD}&quot;}}}&#39;</span>
+</code></pre></div>
+<p>Verify by running the same job <strong>several times</strong>: one success only proves the
+node it happened to land on. Every worker should appear as the driver.</p>
+<p>Re-applying nginx reuses the existing certificate, so the fingerprint is stable
+and trust stores stay valid — including one installed through the TLS
+Certificate tab.</p>
+<p>Rotating a certificate issued by the same CA needs no client-side work at all:
+that is the whole reason to trust the <strong>CA</strong> rather than the server certificate.
+Replacing a chango-generated one, or deleting <code>/etc/nginx/ssl/&lt;conf&gt;.crt</code> so a
+new one is generated, does invalidate the trust stores built from it.</p>
+<h2 id="why-a-missing-route-looks-like-an-auth-failure">Why a missing route looks like an auth failure</h2>
+<p>The gateway authenticates the caller first, then asks which cluster-group that identity belongs to, then routes. A user with valid credentials and no group membership fails at the second step — and the response the client sees is a <code>401</code>.</p>
+<p>So when a freshly installed gateway rejects a correct username and password, check membership before checking the password. The <a href="../../tutorials/phase-7-kiok-dag-trino-ontul-via-gateway/">kiok tutorial</a> walks the same path with a DAG in front of it.</p>
+<h2 id="resource-groups">Resource groups</h2>
+<p>Optional. They cap concurrency and memory per group of queries:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$BASE</span>/admin/api/gateway/resource-groups<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;name&quot;: &quot;adhoc&quot;, &quot;…&quot;: &quot;…&quot;}&#39;</span>
+</code></pre></div>
+<p>Values are stored opaquely — chango persists whatever JSON is posted and hands it to the gateway, which owns the schema. Without a resource group the gateway applies its own defaults.</p>
+<h2 id="where-the-topology-lives">Where the topology lives</h2>
+<p>Under <code>gateway.*</code> keys in the replicated metadata store:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gateway.cluster.&lt;name&gt;</code></td>
+<td>Cluster JSON</td>
+</tr>
+<tr>
+<td><code>gateway.cgroup.&lt;name&gt;</code></td>
+<td>Cluster-group JSON</td>
+</tr>
+<tr>
+<td><code>gateway.rgroup.&lt;name&gt;</code></td>
+<td>Resource-group JSON</td>
+</tr>
+<tr>
+<td><code>gateway.usergroup.&lt;user&gt;</code></td>
+<td>The user's cluster-group name, mirrored from Ontul</td>
+</tr>
+</tbody>
+</table>
+<p>Two consequences worth knowing:</p>
+<ul>
+<li>It is <strong>covered by the chango master backup</strong>. A restored master brings its routing back with it — see <a href="../backup/">Backup &amp; Restore</a>.</li>
+<li>It is <strong>leader-written</strong>. Mutating calls against a follower answer <code>421</code> with the leader's address rather than writing to a store that trails.</li>
+</ul>
+<h2 id="api-summary">API summary</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code> / <code>POST</code> / <code>DELETE</code></td>
+<td><code>/admin/api/gateway/clusters[/&lt;name&gt;]</code></td>
+<td>Backend Trino clusters</td>
+</tr>
+<tr>
+<td><code>GET</code> / <code>POST</code> / <code>DELETE</code></td>
+<td><code>/admin/api/gateway/cluster-groups[/&lt;name&gt;]</code></td>
+<td>Routing groups; POST also creates the Ontul group</td>
+</tr>
+<tr>
+<td><code>GET</code> / <code>POST</code> / <code>DELETE</code></td>
+<td><code>/admin/api/gateway/resource-groups[/&lt;name&gt;]</code></td>
+<td>Concurrency / memory limits</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/admin/api/gateway/user-groups</code></td>
+<td>Membership, mirrored from Ontul</td>
+</tr>
+<tr>
+<td>~~<code>POST</code> / <code>DELETE</code>~~</td>
+<td>~~<code>/admin/api/gateway/user-groups</code>~~</td>
+<td><strong><code>410 Gone</code></strong> — manage membership in Ontul</td>
+</tr>
+<tr>
+<td><code>GET</code> / <code>POST</code></td>
+<td><code>/admin/api/trino-gateway/&lt;id&gt;/nginx</code></td>
+<td>The client surface — candidates, then apply</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/admin/api/trino-gateway/&lt;id&gt;/nginx/certificate</code></td>
+<td>Its certificate + the endpoint it is valid for</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/admin/api/trino-gateway/&lt;id&gt;/attached-groups</code></td>
+<td>Which groups this gateway serves — <strong>replaces the whole list</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title"><code>attached-groups</code> replaces, it does not add</p>
+<p>Sending only the new group drops the others — including <code>default</code>, which
+stops operator queries. Send the full list every time.</p>
+</div>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var tab,labels=set.querySelector(".tabbed-labels");for(tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+            Back to top
+          </button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © <script>document.write(new Date().getFullYear())</script> Cloud Chef Labs, Inc. All rights reserved. <a href="mailto:admin@cloudchef-labs.com">admin@cloudchef-labs.com</a>
+
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "navigation.top", "search.suggest", "search.highlight", "content.tabs.link", "content.code.annotation", "content.code.copy", "header.autohide"], "search": "../../assets/javascripts/workers/search.74e28a9f.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "3.1.0", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.220ee61c.min.js"></script>
+      
+    
+  </body>
+</html>

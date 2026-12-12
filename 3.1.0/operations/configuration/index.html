@@ -1,0 +1,2821 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://cloudcheflabs.github.io/chango-private-docs/3.1.0/operations/configuration/">
+      
+      
+        <link rel="prev" href="../nginx-proxy/">
+      
+      
+        <link rel="next" href="../jvm-tuning/">
+      
+      <link rel="icon" href="../../images/logo/chango-logo.png">
+      <meta name="generator" content="mkdocs-1.5.1, mkdocs-material-9.1.21">
+    
+    
+      
+        <title>Configuration Reference - Chango</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.eebd395e.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ecc896b0.min.css">
+      
+      
+
+    
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple">
+  
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&"object"==typeof palette.color)for(var key of Object.keys(palette.color))document.body.setAttribute("data-md-color-"+key,palette.color[key])</script>
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#configuration-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Chango" class="md-header__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Chango
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Configuration Reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+            
+              <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6zm0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4zM7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </label>
+            
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="lime"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+            
+              <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3Z"/></svg>
+              </label>
+            
+          
+        </form>
+      
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../.." class="md-tabs__link">
+      Home
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../../release-notes/" class="md-tabs__link">
+      Release Notes 3.1.0
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../architecture/architecture/" class="md-tabs__link">
+        Architecture
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        Installation
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../features/control-plane/" class="md-tabs__link">
+        Features
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../components/catalog/" class="md-tabs__link">
+        Components
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../cluster-operations/" class="md-tabs__link md-tabs__link--active">
+        Operations
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/" class="md-tabs__link">
+        API Reference
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../tutorials/" class="md-tabs__link">
+        Tutorials
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Chango" class="md-nav__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    Chango
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        Home
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-notes/" class="md-nav__link">
+        Release Notes 3.1.0
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          Architecture
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_3">
+          <span class="md-nav__icon md-icon"></span>
+          Architecture
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/architecture/" class="md-nav__link">
+        Chango Architecture
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/component-lifecycle/" class="md-nav__link">
+        Component Lifecycle
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/internal-protocol/" class="md-nav__link">
+        Internal Protocol
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+          Installation
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_4">
+          <span class="md-nav__icon md-icon"></span>
+          Installation
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/node-preparation/" class="md-nav__link">
+        Node Preparation
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/manual/" class="md-nav__link">
+        Manual Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/automated/" class="md-nav__link">
+        Automated Install (Ansible)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/bill-of-materials/" class="md-nav__link">
+        Checksums & Bill of Materials
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/getting-started/" class="md-nav__link">
+        Getting Started
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          Features
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_5">
+          <span class="md-nav__icon md-icon"></span>
+          Features
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/topology/" class="md-nav__link">
+        Cluster Topology
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sticky-leader/" class="md-nav__link">
+        Sticky Leader Election
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/leader-forward/" class="md-nav__link">
+        Leader Forwarding
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/cluster-readiness/" class="md-nav__link">
+        Cluster Readiness
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/iam/" class="md-nav__link">
+        Identity & Access Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sso/" class="md-nav__link">
+        Single Sign-On (OIDC/SAML/LDAP)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/lineage-audit/" class="md-nav__link">
+        Data Lineage & Audit
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/role-based-access/" class="md-nav__link">
+        Role-Based Access (Stage 1)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/admin-password-recovery/" class="md-nav__link">
+        Admin Password Recovery
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/kms/" class="md-nav__link">
+        Encryption & Key Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/product-master-keys/" class="md-nav__link">
+        Product Master Keys
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/trust-store/" class="md-nav__link">
+        Trust Store (private CA)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/port-allocator/" class="md-nav__link">
+        Port Allocator
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/gateway-routing/" class="md-nav__link">
+        Trino Gateway Routing
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/kafka-connect/" class="md-nav__link">
+        Kafka Connect & Topics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/monitoring/" class="md-nav__link">
+        Monitoring & Metrics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/logging/" class="md-nav__link">
+        Logging
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/backup/" class="md-nav__link">
+        Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/postgres-backup/" class="md-nav__link">
+        PostgreSQL Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/patch-system/" class="md-nav__link">
+        Patch System
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/license/" class="md-nav__link">
+        License Manager
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/config-runtime-only/" class="md-nav__link">
+        Config Change Gate
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          Components
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_6">
+          <span class="md-nav__icon md-icon"></span>
+          Components
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/catalog/" class="md-nav__link">
+        Catalog
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/versions/" class="md-nav__link">
+        Versions
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+    
+  
+  
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+      
+      
+      
+        <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+          Operations
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+        <label class="md-nav__title" for="__nav_7">
+          <span class="md-nav__icon md-icon"></span>
+          Operations
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cluster-operations/" class="md-nav__link">
+        Cluster Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../component-operations/" class="md-nav__link">
+        Component Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nginx-proxy/" class="md-nav__link">
+        Nginx Reverse Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+    
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          Configuration Reference
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        Configuration Reference
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#resolution-order" class="md-nav__link">
+    Resolution order
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#base" class="md-nav__link">
+    Base
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#zookeeper" class="md-nav__link">
+    ZooKeeper
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#master" class="md-nav__link">
+    Master
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#node-manager" class="md-nav__link">
+    Node manager
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#component-port-bands" class="md-nav__link">
+    Component port bands
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kms" class="md-nav__link">
+    KMS
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#iam" class="md-nav__link">
+    IAM
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#authentication-password-storage" class="md-nav__link">
+    Authentication — password storage
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#single-sign-on-oidc-saml-ldap" class="md-nav__link">
+    Single sign-on (OIDC / SAML / LDAP)
+  </a>
+  
+    <nav class="md-nav" aria-label="Single sign-on (OIDC / SAML / LDAP)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#identity-mapping-all-three-providers" class="md-nav__link">
+    Identity mapping (all three providers)
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#openid-connect" class="md-nav__link">
+    OpenID Connect
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#saml-20" class="md-nav__link">
+    SAML 2.0
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ldap-active-directory" class="md-nav__link">
+    LDAP / Active Directory
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#admin-recovery-socket" class="md-nav__link">
+    Admin recovery socket
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metadata-store" class="md-nav__link">
+    Metadata store
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cluster-readiness-and-membership" class="md-nav__link">
+    Cluster readiness and membership
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metrics" class="md-nav__link">
+    Metrics
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rpc-timeouts" class="md-nav__link">
+    RPC timeouts
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#admin-tokens-and-http" class="md-nav__link">
+    Admin tokens and HTTP
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#postgresql-backup" class="md-nav__link">
+    PostgreSQL backup
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#autostart-after-reboot" class="md-nav__link">
+    Autostart after reboot
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../jvm-tuning/" class="md-nav__link">
+        JVM & Heap Tuning
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrade/" class="md-nav__link">
+        Upgrade
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        Command Line (changoctl)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+          API Reference
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_8">
+          <span class="md-nav__icon md-icon"></span>
+          API Reference
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/components/" class="md-nav__link">
+        Component Instances
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/security/" class="md-nav__link">
+        Security
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/patch-backup/" class="md-nav__link">
+        Patches & Backup
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/postgres/" class="md-nav__link">
+        PostgreSQL
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/polaris/" class="md-nav__link">
+        Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ontul/" class="md-nav__link">
+        Ontul
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino/" class="md-nav__link">
+        Trino
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino-gateway/" class="md-nav__link">
+        Trino Gateway
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/spark/" class="md-nav__link">
+        Spark
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/flink/" class="md-nav__link">
+        Flink
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kafka/" class="md-nav__link">
+        Kafka
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kiok/" class="md-nav__link">
+        Kiok
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/mium/" class="md-nav__link">
+        Mium
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/neorunbase/" class="md-nav__link">
+        NeoRunBase
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/itdastream/" class="md-nav__link">
+        ItdaStream
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/shannonstore/" class="md-nav__link">
+        ShannonStore
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+          Tutorials
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_9">
+          <span class="md-nav__icon md-icon"></span>
+          Tutorials
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-0-foundation/" class="md-nav__link">
+        Phase 0 — Foundation Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-1-trino-iceberg-rbac/" class="md-nav__link">
+        Phase 1 — Trino + Iceberg + RBAC
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2-spark-iceberg/" class="md-nav__link">
+        Phase 2 — Spark + Iceberg
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2b-spark-via-livy/" class="md-nav__link">
+        Phase 2b — Spark via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3-kiok-spark/" class="md-nav__link">
+        Phase 3 — kiok DAG (SSH to Spark master)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3b-kiok-via-livy/" class="md-nav__link">
+        Phase 3b — kiok DAG via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-4-iceberg-maintenance/" class="md-nav__link">
+        Phase 4 — Iceberg table maintenance
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-5-kafka-flink-iceberg/" class="md-nav__link">
+        Phase 5 — Kafka + Flink + Iceberg streaming
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-6-kiok-livy-spark-iceberg-polaris/" class="md-nav__link">
+        Phase 6 — kiok native livy task + Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-7-kiok-dag-trino-ontul-via-gateway/" class="md-nav__link">
+        Phase 7 — kiok DAG (trino-gw + ontul)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="configuration-reference">Configuration Reference</h1>
+<p>Every setting chango reads from <code>chango.properties</code>, with its default and what changing it does.</p>
+<p>Some settings are deliberately <strong>not</strong> here — the S3 backup destination, the gateway topology, per-component settings. Those live in the replicated metadata store and are edited from the admin UI, so that a value is the same on every master and survives a reinstall. See <a href="../../features/config-runtime-only/">Config Change Gate</a> for where the line falls and why.</p>
+<h2 id="resolution-order">Resolution order</h2>
+<p>Highest priority first:</p>
+<ol>
+<li><code>-Dkey=value</code> — a JVM system property on the start command</li>
+<li><code>KEY_WITH_UNDERSCORES</code> — an environment variable (<code>chango.master.admin.port</code> → <code>CHANGO_MASTER_ADMIN_PORT</code>)</li>
+<li><code>conf/chango.properties</code></li>
+<li>Built-in defaults in <code>ChangoConfig</code></li>
+</ol>
+<p>Values may reference other keys with <code>${other.key}</code>, which is how the RocksDB paths are all derived from <code>chango.base.data.dir</code>.</p>
+<p>The start scripts do <strong>not</strong> persist the <code>-D</code> arguments they were given. A master restarted without them falls back to the file, which is why <a href="../../features/backup/#restoring">Backup &amp; Restore</a> tells you to re-pass the same arguments the cluster was first started with.</p>
+<h2 id="base">Base</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.base.data.dir</code></td>
+<td><code>./data</code></td>
+<td>Root of every RocksDB store and staged package</td>
+</tr>
+<tr>
+<td><code>chango.log.path</code></td>
+<td><code>./logs</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.log.level</code></td>
+<td><code>INFO</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.log.mode</code></td>
+<td><code>ASYNC_FILE</code></td>
+<td><code>ASYNC_FILE</code>, <code>FILE</code>, <code>CONSOLE</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="zookeeper">ZooKeeper</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.zk.serverList</code></td>
+<td><code>localhost:2181</code></td>
+<td><strong>Must be set for any multi-host install.</strong> The default is right for a single-box dev setup and wrong everywhere else — a node manager left on it retries forever and never registers, and the master then reports "no registered node manager" when a component is installed. <code>start-node-manager.sh</code> refuses to launch rather than let that happen silently</td>
+</tr>
+<tr>
+<td><code>chango.zk.rootPath</code></td>
+<td><code>/chango</code></td>
+<td>Chroot for all chango znodes</td>
+</tr>
+<tr>
+<td><code>chango.zk.sessionTimeoutMs</code></td>
+<td><code>30000</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.zk.connectionTimeoutMs</code></td>
+<td><code>10000</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="master">Master</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.master.nodeId</code></td>
+<td><em>(derived)</em></td>
+<td><code>master-&lt;hostname&gt;-&lt;adminPort&gt;</code>. Sticky-leader election needs it stable across restarts — set it explicitly only if the hostname is not</td>
+</tr>
+<tr>
+<td><code>chango.master.host</code></td>
+<td><code>0.0.0.0</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.master.admin.port</code></td>
+<td><code>8080</code></td>
+<td>Admin UI + REST API</td>
+</tr>
+<tr>
+<td><code>chango.master.internal.port</code></td>
+<td><code>19999</code></td>
+<td>Internal NIO protocol</td>
+</tr>
+<tr>
+<td><code>chango.master.node.unknown.grace.ms</code></td>
+<td><code>120000</code></td>
+<td>A node manager that has not answered status checks for this long has its instances (and their clusters) shown as <code>UNKNOWN</code> until it answers again. Display only</td>
+</tr>
+<tr>
+<td><code>chango.master.zk.client.port</code></td>
+<td><code>2181</code></td>
+<td>Control-plane ZK. Also fed to the <a href="../../features/port-allocator/">port allocator</a> so a component-bundled ZK on the same host does not get the same default</td>
+</tr>
+<tr>
+<td><code>chango.master.zk.peer.port</code></td>
+<td><code>2888</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.master.zk.leader.port</code></td>
+<td><code>3888</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.master.admin.worker.threads</code></td>
+<td><code>8</code></td>
+<td>Pool for blocking admin handlers — component install / start / stop, patch upload / apply, backup, trust store — kept off the Netty event loop so package I/O, NIO fan-out and object-storage calls do not stall other requests. A chango self-patch holds one thread while it waits for the follower masters</td>
+</tr>
+<tr>
+<td><code>chango.master.selfpatch.follower.wait.ms</code></td>
+<td><code>180000</code></td>
+<td>How long a chango self-patch waits for each follower master to re-register in ZooKeeper and report ready before it moves on. A follower that does not come back in time stops the run: the <strong>leader is not restarted</strong> and the result reports it as <code>held</code>. A follower on a host that also runs a node manager waits for that node manager's patch first, so allow for both restarts. <code>ui</code> patches restart nothing and do not wait. See <a href="../../features/patch-system/#what-restarts-and-in-what-order">Patch System</a></td>
+</tr>
+<tr>
+<td><code>chango.master.admin.ui.static.path</code></td>
+<td><code>./chango-admin-ui/dist</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.master.admin.ui.context.path</code></td>
+<td><code>/admin</code></td>
+<td>Set to <code>/</code> to serve at the root. <strong>Must match the UI build's <code>CHANGO_ADMIN_UI_BASE</code></strong> — the SPA is compiled with its base path</td>
+</tr>
+<tr>
+<td><code>chango.master.leader.deference.window.ms</code></td>
+<td><code>3000</code></td>
+<td>How long a starting master waits for the previous incumbent to reclaim leadership. See <a href="../../features/sticky-leader/">Sticky Leader Election</a></td>
+</tr>
+<tr>
+<td><code>chango.master.components.dir</code></td>
+<td><code>./components</code></td>
+<td>Where component packages are read from before being pushed to node managers</td>
+</tr>
+<tr>
+<td><code>chango.master.component.install.timeout.ms</code></td>
+<td><code>600000</code></td>
+<td>Must cover transferring a multi-hundred-MB package</td>
+</tr>
+<tr>
+<td><code>chango.master.component.op.timeout.ms</code></td>
+<td><code>120000</code></td>
+<td>Start / stop / restart / delete</td>
+</tr>
+<tr>
+<td><code>chango.master.component.transfer.chunk.bytes</code></td>
+<td><code>4194304</code></td>
+<td>Streaming frame size, so neither side buffers a whole package</td>
+</tr>
+<tr>
+<td><code>chango.master.observability.poll.timeout.ms</code></td>
+<td><code>5000</code></td>
+<td>Wait for a node manager's answer to a metrics or log-tail poll. Short deliberately: these sit behind a screen the operator is already watching, so a node that has gone away should cost one slow refresh, not stall the panel. Raising it does not make a dead node answer</td>
+</tr>
+<tr>
+<td><code>chango.master.leader.metrics.pull.timeout.ms</code></td>
+<td><code>5000</code></td>
+<td>Wait when a follower pulls the cluster-wide metrics series from the leader. Timing out means the follower draws its own view instead of the cluster's, rather than showing nothing</td>
+</tr>
+<tr>
+<td><code>chango.master.node.liveness.probe.timeout.ms</code></td>
+<td><code>3000</code></td>
+<td>Wait for a node manager's socket on the liveness probe. This decides when a node is declared down, so too generous is as wrong as too tight — a node that is really gone keeps being handed work until the probe gives up. Keep it well under <code>chango.master.node.liveness.probe.interval.seconds</code></td>
+</tr>
+<tr>
+<td><code>chango.master.leadership.hint.ttl.ms</code></td>
+<td><code>60000</code></td>
+<td>How long a hint naming the master that should take leadership survives a deliberate hand-over. It has to expire: a master that never comes back would otherwise keep every other master deferring to a node that is gone</td>
+</tr>
+<tr>
+<td><code>chango.master.component.http.connect.timeout.ms</code></td>
+<td><code>10000</code></td>
+<td>Connecting to a component's own API (catalog REST, gateway, workflow engine). Failing here means the address or the firewall is wrong; waiting longer does not help</td>
+</tr>
+<tr>
+<td><code>chango.master.component.http.request.timeout.ms</code></td>
+<td><code>30000</code></td>
+<td>An accepted request to the same APIs. Separate from connect because this one may legitimately take a while — bootstrapping a catalog, listing many tables</td>
+</tr>
+<tr>
+<td><code>chango.kafka.broker.settle.ms</code></td>
+<td><code>10000</code></td>
+<td>Wait after a messaging cluster's brokers start before installing the roles that connect to them. A broker accepts connections before it has a partition leader; a schema registry or Connect worker started in that gap dies with <code>NotLeaderOrFollowerException</code> and the cluster comes up with one role missing for no visible reason. Raise it on slow disks — the cost is install time only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="node-manager">Node manager</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.nodemanager.nodeId</code></td>
+<td><em>(derived)</em></td>
+<td><code>nm-&lt;hostname&gt;-&lt;internalPort&gt;</code></td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.host</code></td>
+<td><code>0.0.0.0</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.internal.port</code></td>
+<td><code>19998</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.components.state.dir</code></td>
+<td><code>./data/components</code></td>
+<td>Component metadata, staged packages, process logs</td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.component.java.homes</code></td>
+<td><code>17:/opt/java-17,25:/opt/java-25</code></td>
+<td><code>&lt;version&gt;:&lt;home&gt;</code> pairs. Most components (including Spark and Livy) get Java 17, Trino Java 25 — see <a href="../../components/versions/#jdks">Versions</a>. The ansible install writes it from <code>java17_install_dir</code>/<code>java17_dir_name</code> and <code>java25_install_dir</code>/<code>java25_dir_name</code></td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.component.op.timeout.ms</code></td>
+<td><code>120000</code></td>
+<td>A start command that does not exit within this window is treated as a foreground process and left running</td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.start.settle.ms</code></td>
+<td><code>6000</code></td>
+<td>After a start command returns, how long the node manager watches the process. A component that exits on a bad setting is reported <code>ERROR</code> with the reason instead of <code>RUNNING</code></td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.start.ready.timeout.ms</code></td>
+<td><code>90000</code></td>
+<td>How long a start waits for one of the instance's recorded ports to open. If none opens, the instance is <code>ERROR</code> with the reason (the process is left running and turns <code>RUNNING</code> once a port opens). Kept at most <code>component.op.timeout.ms − 20000</code> so the reason reaches the screen</td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.install.disk.factor</code></td>
+<td><code>2.5</code></td>
+<td>Free space an install or scale-out needs on the install volume, as a multiple of the package size. Below it the install stops before unpacking and says how much is missing, e.g. <code>not enough disk on &lt;host&gt;:/opt/components for &lt;instance&gt;: need about 1.3G (package 545M x 2.5), have 168M</code></td>
+</tr>
+<tr>
+<td><code>chango.spark.pyspark.python</code></td>
+<td><code>/usr/bin/python3.11</code></td>
+<td>Python that Spark and Livy use for PySpark (<code>PYSPARK_PYTHON</code>)</td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.health.check.interval.ms</code></td>
+<td><code>10000</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.health.check.timeout.ms</code></td>
+<td><code>5000</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.health.max.consecutive.failures</code></td>
+<td><code>3</code></td>
+<td>Failures before the node is marked unhealthy</td>
+</tr>
+<tr>
+<td><code>chango.nodemanager.shutdown.drain.timeout.seconds</code></td>
+<td><code>60</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="component-port-bands">Component port bands</h2>
+<p>Each band has a <code>.base</code> and a <code>.range</code>, both overridable:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="na">chango.component.port.&lt;band&gt;.base</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s">19200</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="na">chango.component.port.&lt;band&gt;.range</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">200</span>
+</code></pre></div>
+<p>Defaults are the allocator's built-ins — <code>200</code> for every range. The full band list and the firewall implications are in <a href="../../features/port-allocator/">Port Allocator</a>.</p>
+<h2 id="kms">KMS</h2>
+<p>Master and a co-located node manager keep separate sub-trees so they do not contend for RocksDB's single-writer <code>LOCK</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.kms.enabled</code></td>
+<td><code>true</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.master.kms.rocksdb.path</code></td>
+<td><code>${chango.base.data.dir}/master/kms</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.nm.kms.rocksdb.path</code></td>
+<td><code>${chango.base.data.dir}/nm/kms</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.kms.master.key.env</code></td>
+<td><code>CHANGO_MASTER_KEY</code></td>
+<td>The environment variable the master key is read from. Chango never persists the key itself</td>
+</tr>
+<tr>
+<td><code>chango.kms.master.key.previous.env</code></td>
+<td><code>CHANGO_MASTER_KEY_PREVIOUS</code></td>
+<td>Retired keys still accepted <strong>for reading</strong>, comma-separated, so a rotation rolls through the cluster without downtime and archives sealed under an older key stay restorable. Writes always use the current key</td>
+</tr>
+<tr>
+<td><code>chango.kms.pbkdf2.iterations</code></td>
+<td><code>200000</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.kms.encrypt.internal.protocol</code></td>
+<td><code>true</code></td>
+<td>Encrypts internal-protocol payloads — which is what protects credentials in transit to a node manager</td>
+</tr>
+<tr>
+<td><code>chango.kms.internal.protocol.key.id</code></td>
+<td><code>internal-protocol</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.kms.internal.protocol.require.encrypted</code></td>
+<td><code>true</code></td>
+<td>The internal ports (master <code>19999</code>, node manager <code>19998</code>) process only requests encrypted with the cluster's internal-protocol key; plaintext or wrongly keyed requests are refused before they are handled (logged as <code>refused … request(s) without the cluster key</code>). Key exchange, health checks and the read-only startup sync are the exceptions. All nodes must run the same chango version. <code>false</code> restores plaintext acceptance with a startup warning</td>
+</tr>
+<tr>
+<td><code>chango.internal.nio.max.frame.bytes</code></td>
+<td><code>805306368</code></td>
+<td>Largest frame the internal ports accept; anything bigger, or anything that is not a chango frame (an HTTP request, for example), closes the connection. The largest legitimate frame is a follower catching up a patch, so keep it above the largest patch you upload</td>
+</tr>
+<tr>
+<td><code>chango.kms.fetch.max.retries</code></td>
+<td><code>60</code></td>
+<td>A starting node manager waits for the leader's keystore</td>
+</tr>
+<tr>
+<td><code>chango.kms.fetch.retry.interval.ms</code></td>
+<td><code>1000</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="iam">IAM</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.master.iam.rocksdb.path</code></td>
+<td><code>${chango.base.data.dir}/master/iam</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.nm.iam.rocksdb.path</code></td>
+<td><code>${chango.base.data.dir}/nm/iam</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.iam.admin.user</code></td>
+<td><code>admin</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.iam.admin.password</code></td>
+<td><code>admin</code></td>
+<td>The bootstrap password only. Chango <strong>blocks every non-auth route</strong> until it is rotated, so this value stops working on first login</td>
+</tr>
+<tr>
+<td><code>chango.iam.audit.dir</code></td>
+<td><code>${chango.base.data.dir}/master/iam-audit</code></td>
+<td>Operator audit log — currently only <code>iam:reset-password</code> writes here</td>
+</tr>
+</tbody>
+</table>
+<h2 id="authentication-password-storage">Authentication — password storage</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.auth.password.hash.iterations</code></td>
+<td><code>600000</code></td>
+<td>PBKDF2-HMAC-SHA256 iterations used when a local password is written. The count travels with each stored hash, so raising it does <strong>not</strong> invalidate existing passwords. Values written by an earlier version as an unsalted SHA-256 still verify and are rewritten on their owner's next successful login.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="single-sign-on-oidc-saml-ldap">Single sign-on (OIDC / SAML / LDAP)</h2>
+<p>Every setting below can also be managed from the console under <strong>Settings → SSO</strong>,
+which stores it in the replicated metadata store and applies it on every master with
+no restart. <strong>Stored settings win over the properties file</strong>: the file brings a
+cluster up, and the console is how it is changed afterwards — if the file won, a
+console change would be reverted by the next restart, silently. See
+<a href="../../features/sso/">Single Sign-On</a>.</p>
+<h3 id="identity-mapping-all-three-providers">Identity mapping (all three providers)</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.sso.group.mappings</code></td>
+<td>(empty)</td>
+<td><code>idpGroup:changoGroup</code> pairs, comma-separated. Empty means provider group names are used as they are. <strong>Once set the mapping is exhaustive</strong> — a group not named here is dropped, so creating a group at the provider cannot grant access on this cluster by itself.</td>
+</tr>
+<tr>
+<td><code>chango.sso.allow.unmapped.groups</code></td>
+<td><code>false</code></td>
+<td>Whether an identity whose groups all map to nothing may still sign in. Off deliberately: such a session has no policies and is denied every action. The directory endpoint reports that case as <code>403</code>, separately from a wrong password's <code>401</code>.</td>
+</tr>
+<tr>
+<td><code>chango.sso.federated.session.seconds</code></td>
+<td><code>3600</code></td>
+<td>Lifetime of a federated session — the record that lets every master and node manager resolve a federated caller's groups by name. It bounds how long access outlives a revocation at the provider, which this cluster is not told about. No refresh token is issued, for the same reason.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="openid-connect">OpenID Connect</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.sso.oidc.enabled</code></td>
+<td><code>false</code></td>
+<td>Enable the OIDC provider.</td>
+</tr>
+<tr>
+<td><code>chango.sso.oidc.issuer</code></td>
+<td>(empty)</td>
+<td>Issuer URL. Endpoints and the signing key set are read from its discovery document.</td>
+</tr>
+<tr>
+<td><code>chango.sso.oidc.client.id</code></td>
+<td>(empty)</td>
+<td>Client id registered at the provider.</td>
+</tr>
+<tr>
+<td><code>chango.sso.oidc.client.secret</code></td>
+<td>(empty)</td>
+<td>Client secret. Credential — never read back by the console.</td>
+</tr>
+<tr>
+<td><code>chango.sso.oidc.redirect.uri</code></td>
+<td><code>http://localhost:8080/admin/api/auth/sso/oidc/callback</code></td>
+<td>Must match the redirect URI registered at the provider exactly, and must be the address browsers reach — the load balancer's, not one master's.</td>
+</tr>
+<tr>
+<td><code>chango.sso.oidc.scopes</code></td>
+<td><code>openid profile email</code></td>
+<td>Deliberately excludes <code>groups</code>: it is not a standard scope, and a provider that does not define it rejects the whole authorization request with <code>invalid_scope</code>.</td>
+</tr>
+<tr>
+<td><code>chango.sso.oidc.username.claim</code></td>
+<td><code>preferred_username</code></td>
+<td>Claim holding the login name.</td>
+</tr>
+<tr>
+<td><code>chango.sso.oidc.groups.claim</code></td>
+<td><code>groups</code></td>
+<td>Claim holding group membership. The provider must be configured to include it.</td>
+</tr>
+<tr>
+<td><code>chango.sso.oidc.audience</code></td>
+<td>(empty)</td>
+<td>Expected audience. Empty falls back to the client id. A token issued for another application is refused even though it is genuine.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="saml-20">SAML 2.0</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.sso.saml.enabled</code></td>
+<td><code>false</code></td>
+<td>Enable the SAML provider.</td>
+</tr>
+<tr>
+<td><code>chango.sso.saml.idp.entity.id</code></td>
+<td>(empty)</td>
+<td>Read automatically when the provider's metadata is imported from the console.</td>
+</tr>
+<tr>
+<td><code>chango.sso.saml.idp.sso.url</code></td>
+<td>(empty)</td>
+<td>IdP single sign-on URL.</td>
+</tr>
+<tr>
+<td><code>chango.sso.saml.idp.certificate</code></td>
+<td>(empty)</td>
+<td>Base64 IdP signing certificate. Every assertion's signature is verified against it.</td>
+</tr>
+<tr>
+<td><code>chango.sso.saml.sp.entity.id</code></td>
+<td><code>chango</code></td>
+<td>This cluster's entity ID, as it appears in the SP metadata the provider imports.</td>
+</tr>
+<tr>
+<td><code>chango.sso.saml.sp.acs.url</code></td>
+<td><code>http://localhost:8080/admin/api/auth/sso/saml/acs</code></td>
+<td>Assertion consumer URL. As with the OIDC redirect, this must be the address browsers reach.</td>
+</tr>
+<tr>
+<td><code>chango.sso.saml.nameid.format</code></td>
+<td>(empty)</td>
+<td>Empty omits the request entirely and lets the provider issue what it is configured for — naming one breaks more integrations than it fixes.</td>
+</tr>
+<tr>
+<td><code>chango.sso.saml.sign.requests</code></td>
+<td><code>false</code></td>
+<td>Needs an SP keypair, generated from the console; re-import the SP metadata at the provider afterwards.</td>
+</tr>
+<tr>
+<td><code>chango.sso.saml.username.attribute</code></td>
+<td><code>uid</code></td>
+<td>Assertion attribute holding the login name.</td>
+</tr>
+<tr>
+<td><code>chango.sso.saml.groups.attribute</code></td>
+<td><code>groups</code></td>
+<td>Assertion attribute holding group membership.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ldap-active-directory">LDAP / Active Directory</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.sso.ldap.enabled</code></td>
+<td><code>false</code></td>
+<td>Enable the directory provider. With it on, a directory password works on the ordinary login form too.</td>
+</tr>
+<tr>
+<td><code>chango.sso.ldap.url</code></td>
+<td><code>ldap://ldap.example.com:389</code></td>
+<td>Use <code>ldaps://</code> or enable StartTLS — otherwise the bind password crosses the network in the clear.</td>
+</tr>
+<tr>
+<td><code>chango.sso.ldap.bind.dn</code></td>
+<td>(empty)</td>
+<td>Service account that searches for user entries. Authentication is search then bind: the user's DN cannot be constructed, since Active Directory puts people under <code>CN=John Doe,OU=Staff,…</code>.</td>
+</tr>
+<tr>
+<td><code>chango.sso.ldap.bind.password</code></td>
+<td>(empty)</td>
+<td>Service account password. Credential.</td>
+</tr>
+<tr>
+<td><code>chango.sso.ldap.user.base.dn</code></td>
+<td>(empty)</td>
+<td>Subtree searched for user entries.</td>
+</tr>
+<tr>
+<td><code>chango.sso.ldap.user.filter</code></td>
+<td><code>(uid={0})</code></td>
+<td><code>{0}</code> is the login name, escaped per RFC 4515 before substitution. Active Directory usually wants <code>(sAMAccountName={0})</code>.</td>
+</tr>
+<tr>
+<td><code>chango.sso.ldap.group.base.dn</code></td>
+<td>(empty)</td>
+<td>Subtree searched for groups.</td>
+</tr>
+<tr>
+<td><code>chango.sso.ldap.group.filter</code></td>
+<td><code>(member={0})</code></td>
+<td><code>{0}</code> is the user's DN. Membership is read both from this search <strong>and</strong> from the user's <code>memberOf</code>, because directories disagree about which side records it.</td>
+</tr>
+<tr>
+<td><code>chango.sso.ldap.group.name.attribute</code></td>
+<td><code>cn</code></td>
+<td>Attribute holding the group name.</td>
+</tr>
+<tr>
+<td><code>chango.sso.ldap.starttls</code></td>
+<td><code>false</code></td>
+<td>Upgrade a plain <code>ldap://</code> connection with StartTLS.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="admin-recovery-socket">Admin recovery socket</h2>
+<p>A local Unix domain socket (mode <code>600</code>) for out-of-band operator commands. Authentication is OS-level: only a process sharing the master's filesystem identity can connect, and there is no network surface. See <a href="../../features/admin-password-recovery/">Admin Password Recovery</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.admin.socket.enabled</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>chango.admin.socket.path</code></td>
+<td><code>${chango.base.data.dir}/master/admin.sock</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="metadata-store">Metadata store</h2>
+<p>Master only — a node manager has no metadata RocksDB.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.master.metadata.rocksdb.path</code></td>
+<td><code>${chango.base.data.dir}/master/metadata</code></td>
+</tr>
+<tr>
+<td><code>chango.metadata.kms.key.id</code></td>
+<td><code>metadata-encryption</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cluster-readiness-and-membership">Cluster readiness and membership</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.cluster.min.nodemanagers.ready</code></td>
+<td><code>0</code></td>
+<td>Node managers that must register before the master reports ready. <code>0</code> means do not wait</td>
+</tr>
+<tr>
+<td><code>chango.cluster.peers.ready.timeout.ms</code></td>
+<td><code>60000</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.cluster.domain</code></td>
+<td><code>chango.private</code></td>
+<td>Internal DNS domain; every node's FQHN is <code>&lt;short-hostname&gt;.&lt;domain&gt;</code></td>
+</tr>
+<tr>
+<td><code>chango.cluster.nginx.reconcile.interval.ms</code></td>
+<td><code>15000</code></td>
+<td>How often the leader reconciles each ShannonStore cluster's nginx upstream against the live API servers</td>
+</tr>
+</tbody>
+</table>
+<h2 id="metrics">Metrics</h2>
+<p>In-memory only; resets on master restart. Backs the admin UI's CPU / memory charts.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.metrics.collect.interval.seconds</code></td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td><code>chango.metrics.retention.seconds</code></td>
+<td><code>3600</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="rpc-timeouts">RPC timeouts</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.query.rpc.timeout.ms</code></td>
+<td><code>30000</code></td>
+</tr>
+<tr>
+<td><code>chango.internal.rpc.timeout.ms</code></td>
+<td><code>10000</code></td>
+</tr>
+<tr>
+<td><code>chango.master.broadcast.timeout.ms</code></td>
+<td><code>5000</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="admin-tokens-and-http">Admin tokens and HTTP</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.admin.token.access.expiry.ms</code></td>
+<td><code>900000</code></td>
+<td>15 min</td>
+</tr>
+<tr>
+<td><code>chango.admin.token.refresh.expiry.ms</code></td>
+<td><code>86400000</code></td>
+<td>24 h</td>
+</tr>
+<tr>
+<td><code>chango.admin.http.max.content.size.bytes</code></td>
+<td><code>10485760</code></td>
+<td>10 MiB. Raise it for large patch uploads</td>
+</tr>
+</tbody>
+</table>
+<h2 id="postgresql-backup">PostgreSQL backup</h2>
+<p>Static defaults for <a href="../../features/postgres-backup/">PostgreSQL Backup &amp; Restore</a>. The schedule, retention and prefix are runtime config, edited from the admin UI.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.postgres.backup.timeout.ms</code></td>
+<td><code>21600000</code></td>
+<td>6 h — a ceiling on a stuck process, not a budget</td>
+</tr>
+<tr>
+<td><code>chango.postgres.backup.job.history</code></td>
+<td><code>50</code></td>
+<td>Jobs kept for the UI</td>
+</tr>
+<tr>
+<td><code>chango.postgres.backup.object.prefix</code></td>
+<td><code>chango-postgres-backups/</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chango.postgres.bin.dir</code></td>
+<td><code>/usr/pgsql-16/bin</code></td>
+<td>Host fact — where <code>pg_dumpall</code> / <code>psql</code> live</td>
+</tr>
+<tr>
+<td><code>chango.postgres.run.as.user</code></td>
+<td><code>postgres</code></td>
+<td>Host fact — the OS user, and the local superuser</td>
+</tr>
+<tr>
+<td><code>chango.postgres.backup.log.tail.lines</code></td>
+<td><code>500</code></td>
+<td>Output lines retained from a run</td>
+</tr>
+</tbody>
+</table>
+<h2 id="autostart-after-reboot">Autostart after reboot</h2>
+<p>The leader master's component autostart (<a href="../cluster-operations/#reboot-recovery">Reboot recovery</a>). Set in each master's <code>conf/chango.properties</code> (or ansible <code>chango_extra_properties</code>), then <code>restart.yml</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chango.autostart.enabled</code></td>
+<td><code>true</code></td>
+<td><code>false</code> — components are not started automatically; start each cluster from the screen</td>
+</tr>
+<tr>
+<td><code>chango.autostart.initial.delay.ms</code></td>
+<td><code>15000</code></td>
+<td>Wait after becoming leader and ready</td>
+</tr>
+<tr>
+<td><code>chango.autostart.node.wait.ms</code></td>
+<td><code>300000</code></td>
+<td>Upper bound for every node manager hosting components to register; late nodes are handled when they join</td>
+</tr>
+<tr>
+<td><code>chango.autostart.cluster.wait.ms</code></td>
+<td><code>300000</code></td>
+<td>Upper bound for one cluster to reach <code>RUNNING</code> before it is recorded as failed</td>
+</tr>
+<tr>
+<td><code>chango.autostart.check.interval.ms</code></td>
+<td><code>15000</code></td>
+<td>How often leadership and node-manager re-registration are checked</td>
+</tr>
+<tr>
+<td><code>chango.autostart.max.attempts</code></td>
+<td><code>3</code></td>
+<td>Consecutive failures of one cluster within the window before autostart gives up (<code>GAVE_UP</code>)</td>
+</tr>
+<tr>
+<td><code>chango.autostart.retry.window.ms</code></td>
+<td><code>1800000</code></td>
+<td>The window for counting consecutive failures</td>
+</tr>
+<tr>
+<td><code>chango.autostart.order</code></td>
+<td><code>postgresql,polaris,shannonstore,ontul,neorunbase,trino,trino-gateway,kafka,schema-registry,itdastream,spark,flink,kiok,mium,ui-proxy</code></td>
+<td>Component types in dependency order; types not listed start last, by name</td>
+</tr>
+</tbody>
+</table>
+<p>The control node's boot unit and heal timer are ansible variables, not properties: <code>chango_systemd_enabled</code>, <code>chango_heal_enabled</code>, <code>chango_heal_interval</code> (<code>"5min"</code>), <code>chango_heal_first_delay</code> (<code>20min</code>), <code>chango_boot_wait_seconds</code> (<code>900</code>), <code>chango_boot_attempts</code> (<code>3</code>), <code>chango_boot_retry_interval</code> (<code>120</code>), <code>chango_standby_copy</code>, <code>chango_standby_host</code>.</p>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var tab,labels=set.querySelector(".tabbed-labels");for(tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+            Back to top
+          </button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © <script>document.write(new Date().getFullYear())</script> Cloud Chef Labs, Inc. All rights reserved. <a href="mailto:admin@cloudchef-labs.com">admin@cloudchef-labs.com</a>
+
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "navigation.top", "search.suggest", "search.highlight", "content.tabs.link", "content.code.annotation", "content.code.copy", "header.autohide"], "search": "../../assets/javascripts/workers/search.74e28a9f.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "3.1.0", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.220ee61c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,2596 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://cloudcheflabs.github.io/chango-private-docs/3.1.0/tutorials/phase-5-kafka-flink-iceberg/">
+      
+      
+        <link rel="prev" href="../phase-4-iceberg-maintenance/">
+      
+      
+        <link rel="next" href="../phase-6-kiok-livy-spark-iceberg-polaris/">
+      
+      <link rel="icon" href="../../images/logo/chango-logo.png">
+      <meta name="generator" content="mkdocs-1.5.1, mkdocs-material-9.1.21">
+    
+    
+      
+        <title>Phase 5 — Kafka + Flink + Iceberg streaming - Chango</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.eebd395e.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ecc896b0.min.css">
+      
+      
+
+    
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple">
+  
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&"object"==typeof palette.color)for(var key of Object.keys(palette.color))document.body.setAttribute("data-md-color-"+key,palette.color[key])</script>
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#phase-5-kafka-flink-iceberg-streaming-with-ontul-rbac" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Chango" class="md-header__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Chango
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Phase 5 — Kafka + Flink + Iceberg streaming
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+            
+              <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6zm0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4zM7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </label>
+            
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="lime"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+            
+              <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3Z"/></svg>
+              </label>
+            
+          
+        </form>
+      
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../.." class="md-tabs__link">
+      Home
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../../release-notes/" class="md-tabs__link">
+      Release Notes 3.1.0
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../architecture/architecture/" class="md-tabs__link">
+        Architecture
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        Installation
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../features/control-plane/" class="md-tabs__link">
+        Features
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../components/catalog/" class="md-tabs__link">
+        Components
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../operations/cluster-operations/" class="md-tabs__link">
+        Operations
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/" class="md-tabs__link">
+        API Reference
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../" class="md-tabs__link md-tabs__link--active">
+        Tutorials
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Chango" class="md-nav__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    Chango
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        Home
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-notes/" class="md-nav__link">
+        Release Notes 3.1.0
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          Architecture
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_3">
+          <span class="md-nav__icon md-icon"></span>
+          Architecture
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/architecture/" class="md-nav__link">
+        Chango Architecture
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/component-lifecycle/" class="md-nav__link">
+        Component Lifecycle
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/internal-protocol/" class="md-nav__link">
+        Internal Protocol
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+          Installation
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_4">
+          <span class="md-nav__icon md-icon"></span>
+          Installation
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/node-preparation/" class="md-nav__link">
+        Node Preparation
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/manual/" class="md-nav__link">
+        Manual Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/automated/" class="md-nav__link">
+        Automated Install (Ansible)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/bill-of-materials/" class="md-nav__link">
+        Checksums & Bill of Materials
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/getting-started/" class="md-nav__link">
+        Getting Started
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          Features
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_5">
+          <span class="md-nav__icon md-icon"></span>
+          Features
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/topology/" class="md-nav__link">
+        Cluster Topology
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sticky-leader/" class="md-nav__link">
+        Sticky Leader Election
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/leader-forward/" class="md-nav__link">
+        Leader Forwarding
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/cluster-readiness/" class="md-nav__link">
+        Cluster Readiness
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/iam/" class="md-nav__link">
+        Identity & Access Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sso/" class="md-nav__link">
+        Single Sign-On (OIDC/SAML/LDAP)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/lineage-audit/" class="md-nav__link">
+        Data Lineage & Audit
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/role-based-access/" class="md-nav__link">
+        Role-Based Access (Stage 1)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/admin-password-recovery/" class="md-nav__link">
+        Admin Password Recovery
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/kms/" class="md-nav__link">
+        Encryption & Key Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/product-master-keys/" class="md-nav__link">
+        Product Master Keys
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/trust-store/" class="md-nav__link">
+        Trust Store (private CA)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/port-allocator/" class="md-nav__link">
+        Port Allocator
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/gateway-routing/" class="md-nav__link">
+        Trino Gateway Routing
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/kafka-connect/" class="md-nav__link">
+        Kafka Connect & Topics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/monitoring/" class="md-nav__link">
+        Monitoring & Metrics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/logging/" class="md-nav__link">
+        Logging
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/backup/" class="md-nav__link">
+        Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/postgres-backup/" class="md-nav__link">
+        PostgreSQL Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/patch-system/" class="md-nav__link">
+        Patch System
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/license/" class="md-nav__link">
+        License Manager
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/config-runtime-only/" class="md-nav__link">
+        Config Change Gate
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          Components
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_6">
+          <span class="md-nav__icon md-icon"></span>
+          Components
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/catalog/" class="md-nav__link">
+        Catalog
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/versions/" class="md-nav__link">
+        Versions
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+          Operations
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_7">
+          <span class="md-nav__icon md-icon"></span>
+          Operations
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/cluster-operations/" class="md-nav__link">
+        Cluster Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/component-operations/" class="md-nav__link">
+        Component Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/nginx-proxy/" class="md-nav__link">
+        Nginx Reverse Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/configuration/" class="md-nav__link">
+        Configuration Reference
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/jvm-tuning/" class="md-nav__link">
+        JVM & Heap Tuning
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/upgrade/" class="md-nav__link">
+        Upgrade
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/cli/" class="md-nav__link">
+        Command Line (changoctl)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+          API Reference
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_8">
+          <span class="md-nav__icon md-icon"></span>
+          API Reference
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/components/" class="md-nav__link">
+        Component Instances
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/security/" class="md-nav__link">
+        Security
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/patch-backup/" class="md-nav__link">
+        Patches & Backup
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/postgres/" class="md-nav__link">
+        PostgreSQL
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/polaris/" class="md-nav__link">
+        Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ontul/" class="md-nav__link">
+        Ontul
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino/" class="md-nav__link">
+        Trino
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino-gateway/" class="md-nav__link">
+        Trino Gateway
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/spark/" class="md-nav__link">
+        Spark
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/flink/" class="md-nav__link">
+        Flink
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kafka/" class="md-nav__link">
+        Kafka
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kiok/" class="md-nav__link">
+        Kiok
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/mium/" class="md-nav__link">
+        Mium
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/neorunbase/" class="md-nav__link">
+        NeoRunBase
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/itdastream/" class="md-nav__link">
+        ItdaStream
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/shannonstore/" class="md-nav__link">
+        ShannonStore
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+    
+  
+  
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+      
+      
+      
+        <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+          Tutorials
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+        <label class="md-nav__title" for="__nav_9">
+          <span class="md-nav__icon md-icon"></span>
+          Tutorials
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phase-0-foundation/" class="md-nav__link">
+        Phase 0 — Foundation Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phase-1-trino-iceberg-rbac/" class="md-nav__link">
+        Phase 1 — Trino + Iceberg + RBAC
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phase-2-spark-iceberg/" class="md-nav__link">
+        Phase 2 — Spark + Iceberg
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phase-2b-spark-via-livy/" class="md-nav__link">
+        Phase 2b — Spark via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phase-3-kiok-spark/" class="md-nav__link">
+        Phase 3 — kiok DAG (SSH to Spark master)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phase-3b-kiok-via-livy/" class="md-nav__link">
+        Phase 3b — kiok DAG via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phase-4-iceberg-maintenance/" class="md-nav__link">
+        Phase 4 — Iceberg table maintenance
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+    
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          Phase 5 — Kafka + Flink + Iceberg streaming
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        Phase 5 — Kafka + Flink + Iceberg streaming
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#topology" class="md-nav__link">
+    Topology
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pre-stop-the-heavies-single-host-lab" class="md-nav__link">
+    Pre-stop the heavies (single-host lab)
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variables-carried-over" class="md-nav__link">
+    Variables carried over
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-install-kafka-kraft-mode" class="md-nav__link">
+    1. Install Kafka (KRaft mode)
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Install Kafka (KRaft mode)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#via-the-chango-admin-ui" class="md-nav__link">
+    Via the chango admin UI
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#via-rest" class="md-nav__link">
+    Via REST
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-create-the-source-topic" class="md-nav__link">
+    1.1 Create the source topic
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-produce-a-handful-of-json-events" class="md-nav__link">
+    1.2 Produce a handful of JSON events
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-install-flink-with-ontul-authz" class="md-nav__link">
+    2. Install Flink with Ontul authz
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Install Flink with Ontul authz">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-mint-an-ontul-service-token-for-chango-flink-authz" class="md-nav__link">
+    2.1 Mint an Ontul service token for chango-flink-authz
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-install-the-flink-cluster" class="md-nav__link">
+    2.2 Install the Flink cluster
+  </a>
+  
+    <nav class="md-nav" aria-label="2.2 Install the Flink cluster">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#via-the-chango-admin-ui_1" class="md-nav__link">
+    Via the chango admin UI
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#via-rest_1" class="md-nav__link">
+    Via REST
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-reach-the-jobmanager-ui-through-the-ui-proxy" class="md-nav__link">
+    2.3 Reach the JobManager UI through the UI Proxy
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-build-the-flink-kafka-iceberg-job" class="md-nav__link">
+    3. Build the Flink Kafka → Iceberg job
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Build the Flink Kafka → Iceberg job">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-authorized-write-wrap-the-iceberg-sink" class="md-nav__link">
+    3.1 Authorized write: wrap the Iceberg sink
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-wire-ontul-rbac-for-the-streaming-write" class="md-nav__link">
+    4. Wire Ontul RBAC for the streaming write
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Wire Ontul RBAC for the streaming write">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-create-the-user-group" class="md-nav__link">
+    4.1 Create the user + group
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-attach-a-policy-that-allows-insert-on-the-streaming-namespace" class="md-nav__link">
+    4.2 Attach a policy that allows INSERT on the streaming namespace
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-submit-the-streaming-job" class="md-nav__link">
+    5. Submit the streaming job
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Submit the streaming job">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-monitor" class="md-nav__link">
+    5.1 Monitor
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-verify-the-write-through-trino" class="md-nav__link">
+    6. Verify the write through Trino
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-verify-the-deny-path" class="md-nav__link">
+    7. Verify the DENY path
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-5-exit-checklist" class="md-nav__link">
+    Phase 5 exit checklist
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stop-the-streaming-engines-before-the-next-phase" class="md-nav__link">
+    Stop the streaming engines before the next phase
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    Troubleshooting
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phase-6-kiok-livy-spark-iceberg-polaris/" class="md-nav__link">
+        Phase 6 — kiok native livy task + Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phase-7-kiok-dag-trino-ontul-via-gateway/" class="md-nav__link">
+        Phase 7 — kiok DAG (trino-gw + ontul)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="phase-5-kafka-flink-iceberg-streaming-with-ontul-rbac">Phase 5 — Kafka → Flink → Iceberg streaming (with Ontul RBAC)</h1>
+<p>The last four phases were batch — Trino ran SQL on Iceberg tables, Spark wrote them in batches, and Phase 4 maintained them on a schedule. Phase 5 closes the loop with <strong>continuous ingestion</strong>: a Flink streaming job reads JSON events from a Kafka topic, projects + flattens them, and writes the result into an Iceberg table — committing a new snapshot every checkpoint. Ontul RBAC gates the write the same way it gates Trino SELECT in Phase 1 and Spark INSERT in Phase 2, but with one caveat that matters for streaming engines: <strong>Flink authz is table-level only</strong> (Allow / Deny on <code>data:Select</code> / <code>data:Insert</code>), not row- or column-level. The reason is in the <a href="../../features/iam/#engine-coverage">authz scope memo</a>.</p>
+<p>By the end of Phase 5 you will have:</p>
+<ol>
+<li>A 1-broker Apache <strong>Kafka</strong> cluster (<strong>KRaft</strong> mode, one controller) installed by chango.</li>
+<li>A Confluent <strong>Schema Registry</strong> running alongside that broker (optional; this tutorial uses plain JSON to keep the surface small).</li>
+<li>A 1+1 Apache <strong>Flink</strong> standalone session cluster with the <code>chango-flink-authz</code> plugin wired in.</li>
+<li>A <strong>streaming job</strong> (Flink Java uberjar) that consumes from <code>orders.raw</code>, parses each JSON record, and <code>INSERT</code>s into <code>iceberg.streaming.orders</code> via the same Polaris REST catalog the earlier phases used.</li>
+<li>Ontul <strong>RBAC</strong>: a <code>flink-streamer</code> user in a <code>flink-writers</code> group with one policy allowing <code>data:Insert</code> on the streaming namespace. A job whose Iceberg sink is wrapped with <code>ChangoAuthzTableLoader</code> is refused for any other user with a <code>SecurityException</code>.</li>
+</ol>
+<h2 id="topology">Topology</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Count</th>
+<th>Host</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kafka KRaft controller</td>
+<td>1</td>
+<td>n1</td>
+</tr>
+<tr>
+<td>Kafka Broker</td>
+<td>1</td>
+<td>n2</td>
+</tr>
+<tr>
+<td>(optional) Schema Registry</td>
+<td>1</td>
+<td>n2</td>
+</tr>
+<tr>
+<td>Flink JobManager</td>
+<td>1</td>
+<td>n1</td>
+</tr>
+<tr>
+<td>Flink TaskManager</td>
+<td>1</td>
+<td>n2</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Production layouts run 3 KRaft controllers, ≥3 brokers, ≥2 JobManagers (HA), and many TaskManagers. The single-broker / single-TM layout below is the verification-grade minimum that still exercises every authz + Iceberg-sink code path.</p>
+</blockquote>
+<h2 id="pre-stop-the-heavies-single-host-lab">Pre-stop the heavies (single-host lab)</h2>
+<p>Free what Phase 2/3/4 left running before adding two more JVM-heavy clusters:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/kiok/kiok-main/stop<span class="w">  </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/spark/spark-main/stop<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/trino/trino-main/stop<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
+</code></pre></div>
+<p>Keep ShannonStore, Polaris, PostgreSQL, Ontul, and the Trino Gateway up — Phase 5 read-back uses Trino, but the cluster only needs to be flipped on briefly at the end.</p>
+<h2 id="variables-carried-over">Variables carried over</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">BASE</span><span class="o">=</span>http://&lt;master-host&gt;:8080
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">TOK</span><span class="o">=</span>&lt;chango<span class="w"> </span>admin<span class="w"> </span>token&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">N1</span><span class="o">=</span>nm-chango-n1-19998
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nv">N2</span><span class="o">=</span>nm-chango-n2-19998
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Ontul (Phase 0)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nv">ONTUL_HOST</span><span class="o">=</span>&lt;chango-n1&gt;
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nv">ONTUL_PORT</span><span class="o">=</span>&lt;ontul-master<span class="w"> </span>adminPort&gt;
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nv">ONTUL</span><span class="o">=</span>http://<span class="nv">$ONTUL_HOST</span>:<span class="nv">$ONTUL_PORT</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nv">ONTUL_TOK</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$ONTUL</span>/admin/auth/login<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;:&quot;admin&quot;,&quot;password&quot;:&quot;&lt;ontul-admin-pw&gt;&quot;}&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span>.accessToken<span class="k">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># ShannonStore (Phase 0)</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nv">SS_AK</span><span class="o">=</span>&lt;access<span class="w"> </span>key&gt;
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="nv">SS_SK</span><span class="o">=</span>&lt;secret<span class="w"> </span>key&gt;
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nv">SS_ENDPOINT</span><span class="o">=</span>http://chango-n2.chango.private:8080
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># Polaris (Phase 1)</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="nv">POLARIS_REST</span><span class="o">=</span>http://chango-n2.chango.private:8180/api/catalog
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="nv">CLIENT_SECRET</span><span class="o">=</span>&lt;polaris-root<span class="w"> </span>client<span class="w"> </span>secret&gt;
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="nv">POLARIS_CRED</span><span class="o">=</span><span class="s2">&quot;polaris-root:</span><span class="nv">$CLIENT_SECRET</span><span class="s2">&quot;</span>
+</code></pre></div>
+<h2 id="1-install-kafka-kraft-mode">1. Install Kafka (KRaft mode)</h2>
+<h3 id="via-the-chango-admin-ui">Via the chango admin UI</h3>
+<ol>
+<li>In the sidebar's <strong>Streaming</strong> group click <strong>Kafka</strong>.</li>
+<li>Click <strong>Install new Kafka cluster</strong>:<ul>
+<li><strong>Cluster ID</strong> — <code>kafka-main</code></li>
+<li><strong>Controller Nodes (KRaft)</strong> — <code>chango-n1</code> (an odd count: 1, 3, 5)</li>
+<li><strong>Broker nodes</strong> — <code>chango-n2</code></li>
+<li><strong>Schema Registry nodes</strong> — <code>chango-n2</code> (leave empty if you don't want SR for this tutorial)</li>
+</ul>
+</li>
+<li>Click <strong>Install</strong> then <strong>Start</strong>. The card flips to <code>RUNNING</code> within ~30 seconds — controller + broker + (optional) SR all come up together.</li>
+</ol>
+<h3 id="via-rest">Via REST</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$BASE</span>/admin/api/kafka<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">&quot;{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="s2">    \&quot;clusterId\&quot;:           \&quot;kafka-main\&quot;,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="s2">    \&quot;controllerNodes\&quot;:     [\&quot;</span><span class="nv">$N1</span><span class="s2">\&quot;],</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s2">    \&quot;brokerNodes\&quot;:         [\&quot;</span><span class="nv">$N2</span><span class="s2">\&quot;],</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s2">    \&quot;schemaRegistryNodes\&quot;: [\&quot;</span><span class="nv">$N2</span><span class="s2">\&quot;]</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s2">  }&quot;</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/kafka/kafka-main/start
+</code></pre></div>
+<p>Pin the broker bootstrap endpoint — every Kafka client (the Flink job, the test producer, the console consumer) uses it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">BROKER_HOST</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sS<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/kafka<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">              </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">&#39;.[] | select(.clusterId==&quot;kafka-main&quot;) | .instances[]</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="s1">                     | select(.role==&quot;broker&quot;) | .host&#39;</span><span class="k">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nv">BROKER_PORT</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sS<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/kafka<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">              </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">&#39;.[] | select(.clusterId==&quot;kafka-main&quot;) | .instances[]</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="s1">                     | select(.role==&quot;broker&quot;) | .config.clientPort // &quot;9092&quot;&#39;</span><span class="k">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nv">BOOTSTRAP</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$BROKER_HOST</span><span class="s2">:</span><span class="nv">$BROKER_PORT</span><span class="s2">&quot;</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Kafka bootstrap: </span><span class="nv">$BOOTSTRAP</span><span class="s2">&quot;</span>
+</code></pre></div>
+<blockquote>
+<p><strong>Plaintext listener.</strong> Vanilla Apache Kafka in chango's bundle runs <code>PLAINTEXT</code> (no TLS, no SASL) — that is enough for an in-VPC verification setup. For production, install the Kafka cluster on the same node as the chango master only after pinning a SASL config; the chango installer accepts SASL JAAS as part of <code>KafkaConfigRequest</code>.</p>
+</blockquote>
+<h3 id="11-create-the-source-topic">1.1 Create the source topic</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>kafka<span class="w"> </span>/opt/components/kafka-main-broker-1/bin/kafka-topics.sh<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--bootstrap-server<span class="w"> </span><span class="nv">$BOOTSTRAP</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--create<span class="w"> </span>--topic<span class="w"> </span>orders.raw<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--partitions<span class="w"> </span><span class="m">3</span><span class="w"> </span>--replication-factor<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Created topic orders.raw.</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>sudo<span class="w"> </span>-u<span class="w"> </span>kafka<span class="w"> </span>/opt/components/kafka-main-broker-1/bin/kafka-topics.sh<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--bootstrap-server<span class="w"> </span><span class="nv">$BOOTSTRAP</span><span class="w"> </span>--list
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># __consumer_offsets</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># orders.raw</span>
+</code></pre></div>
+<h3 id="12-produce-a-handful-of-json-events">1.2 Produce a handful of JSON events</h3>
+<p>A 3-line producer is enough to verify the Flink job picks up records right away. Use the kafka CLI on the broker host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ssh<span class="w"> </span>chango-n2<span class="w"> </span><span class="s1">&#39;sudo -u kafka bash -lc &quot;</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="s1">cat &lt;&lt;EOF | /opt/components/kafka-main-broker-1/bin/kafka-console-producer.sh \</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="s1">    --bootstrap-server &#39;</span><span class="nv">$BOOTSTRAP</span><span class="s1">&#39; --topic orders.raw</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="s1">{\&quot;order_id\&quot;:1001,\&quot;customer_id\&quot;:42,\&quot;country\&quot;:\&quot;KR\&quot;,\&quot;total\&quot;:12.50,\&quot;ts\&quot;:\&quot;2026-05-25T09:00:00Z\&quot;}</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="s1">{\&quot;order_id\&quot;:1002,\&quot;customer_id\&quot;:17,\&quot;country\&quot;:\&quot;JP\&quot;,\&quot;total\&quot;:33.00,\&quot;ts\&quot;:\&quot;2026-05-25T09:01:30Z\&quot;}</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="s1">{\&quot;order_id\&quot;:1003,\&quot;customer_id\&quot;:42,\&quot;country\&quot;:\&quot;KR\&quot;,\&quot;total\&quot;:58.20,\&quot;ts\&quot;:\&quot;2026-05-25T09:03:10Z\&quot;}</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="s1">EOF</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="s1">&quot;&#39;</span>
+</code></pre></div>
+<p>The records sit on <code>orders.raw</code> until a consumer drains them. The Flink job in §3 will be that consumer.</p>
+<h2 id="2-install-flink-with-ontul-authz">2. Install Flink with Ontul authz</h2>
+<h3 id="21-mint-an-ontul-service-token-for-chango-flink-authz">2.1 Mint an Ontul service token for chango-flink-authz</h3>
+<p><code>chango-flink-authz</code> is a library the job calls, not a cluster-side hook. When a wrapped Iceberg table is opened, it calls Ontul's <code>POST /v1/api/authz/check-batch</code> with <code>Authorization: Token &lt;OTOK&gt;</code>. Any valid OTOK works; this tutorial issues one for a dedicated service user:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$ONTUL</span>/admin/iam/users<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$ONTUL_TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;:&quot;flink-system&quot;,&quot;password&quot;:&quot;&lt;flink-system-pw&gt;&quot;}&#39;</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nv">FLINK_OTOK</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$ONTUL</span>/admin/iam/keys<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$ONTUL_TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;:&quot;flink-system&quot;}&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span>.token<span class="k">)</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$FLINK_OTOK</span><span class="s2">&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>~/chango-secrets/ontul-otok-flink
+</code></pre></div>
+<p>The token only authenticates the check call. The user whose policies are evaluated is the <code>user</code> the job passes in <code>OntulAuthzConfig</code> (§3.1) — not the token's owner and not the OS user that runs <code>flink run</code>.</p>
+<h3 id="22-install-the-flink-cluster">2.2 Install the Flink cluster</h3>
+<h4 id="via-the-chango-admin-ui_1">Via the chango admin UI</h4>
+<ol>
+<li>In the sidebar's <strong>Lakehouse Engines</strong> group click <strong>Flink</strong>.</li>
+<li>Click <strong>Install new Flink cluster</strong>:<ul>
+<li><strong>Cluster ID</strong> — <code>flink-main</code></li>
+<li><strong>JobManager nodes</strong> — <code>chango-n1</code></li>
+<li><strong>TaskManager nodes</strong> — <code>chango-n2</code></li>
+<li><strong>Ontul Authz Endpoint (optional)</strong> — <code>http://chango-n1.chango.private:18080</code> (the Ontul master adminPort).</li>
+<li><strong>Ontul Authz Token (optional)</strong> — paste <code>$FLINK_OTOK</code>.</li>
+</ul>
+</li>
+<li>Click <strong>Install</strong> then <strong>Start</strong>. The cluster card flips to <code>RUNNING</code> within ~30 seconds.</li>
+</ol>
+<h4 id="via-rest_1">Via REST</h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$BASE</span>/admin/api/flink<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">&quot;{</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="s2">    \&quot;clusterId\&quot;:            \&quot;flink-main\&quot;,</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="s2">    \&quot;jobmanagerNodes\&quot;:      [\&quot;</span><span class="nv">$N1</span><span class="s2">\&quot;],</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="s2">    \&quot;taskmanagerNodes\&quot;:     [\&quot;</span><span class="nv">$N2</span><span class="s2">\&quot;],</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="s2">    \&quot;ontulAuthzEndpoint\&quot;:   \&quot;http://chango-n1.chango.private:18080\&quot;,</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="s2">    \&quot;ontulAuthzToken\&quot;:      \&quot;</span><span class="nv">$FLINK_OTOK</span><span class="s2">\&quot;</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="s2">  }&quot;</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/flink/flink-main/start
+</code></pre></div>
+<p>The chango installer auto-wires:</p>
+<ul>
+<li>The <code>chango-flink-authz</code> jar into <code>lib/</code> on every JobManager + TaskManager, so jobs compile against it with <code>provided</code> scope.</li>
+<li>The endpoint and token under <code>chango.authz.*</code> in <code>conf/config.yaml</code>. The plugin does <strong>not</strong> read these keys — the job passes the endpoint, token and user itself (§3.1).</li>
+<li>Flink 2.2 JVM <code>--add-opens</code> defaults for Java 17.</li>
+<li>A <code>conf/config.yaml</code> that binds rest + RPC on <code>0.0.0.0</code> and advertises the FQHN — UI Proxy auto-discovers the JobManager UI via the cluster registry.</li>
+</ul>
+<p>Pin the JobManager REST endpoint — the Flink CLI uses it to submit jobs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">JM_HOST</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sS<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/flink<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">          </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">&#39;.[] | select(.clusterId==&quot;flink-main&quot;) | .instances[]</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="s1">                 | select(.role==&quot;jobmanager&quot;) | .host&#39;</span><span class="k">)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nv">JM_PORT</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sS<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/flink<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">          </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">&#39;.[] | select(.clusterId==&quot;flink-main&quot;) | .instances[]</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="s1">                 | select(.role==&quot;jobmanager&quot;) | .config.restPort&#39;</span><span class="k">)</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="nv">JM_REST</span><span class="o">=</span>http://<span class="nv">$JM_HOST</span>:<span class="nv">$JM_PORT</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;JobManager REST: </span><span class="nv">$JM_REST</span><span class="s2">&quot;</span>
+</code></pre></div>
+<h3 id="23-reach-the-jobmanager-ui-through-the-ui-proxy">2.3 Reach the JobManager UI through the UI Proxy</h3>
+<p>Phase 3 hooked the UI Proxy auto-registration into the Flink service, so the JobManager web UI now appears at <code>http://&lt;ui-proxy-host&gt;:&lt;ui-proxy-port&gt;/</code> once you log in once with an Ontul user. See <a href="../../features/ui-proxy/">UI Proxy</a> for the full SSO flow.</p>
+<h2 id="3-build-the-flink-kafka-iceberg-job">3. Build the Flink Kafka → Iceberg job</h2>
+<p>A small Java uberjar — uses the <strong>Flink SQL <code>kafka</code> connector + JSON format</strong> to consume the topic, registers the Polaris-backed Iceberg catalog as a Flink SQL catalog, and runs a streaming <code>INSERT INTO iceberg.streaming.orders SELECT ... FROM kafka_orders</code>. Flink commits a new Iceberg snapshot every checkpoint interval (10 s here).</p>
+<blockquote>
+<p><strong>Why Flink SQL instead of DataStream + <code>createTemporaryView(DataStream&lt;RowData&gt;, Schema)</code></strong> — Flink's <code>createTemporaryView</code> cannot derive a typed schema from a <code>DataStream&lt;RowData&gt;</code> when the upstream operator is a raw <code>MapFunction&lt;String, RowData&gt;</code> (it sees the field as a generic <code>f0</code>). The SQL <code>kafka</code> connector with <code>format='json'</code> handles the deserialization <em>and</em> schema declaration in one place, eliminating the issue.</p>
+</blockquote>
+<p><code>pom.xml</code>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nt">&lt;dependencies&gt;</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">&lt;dependency&gt;</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="nt">&lt;groupId&gt;</span>org.apache.flink<span class="nt">&lt;/groupId&gt;</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>flink-streaming-java<span class="nt">&lt;/artifactId&gt;</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span><span class="nt">&lt;version&gt;</span>2.2.2<span class="nt">&lt;/version&gt;</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="nt">&lt;scope&gt;</span>provided<span class="nt">&lt;/scope&gt;</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span><span class="nt">&lt;/dependency&gt;</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">  </span><span class="nt">&lt;dependency&gt;</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="nt">&lt;groupId&gt;</span>org.apache.flink<span class="nt">&lt;/groupId&gt;</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>flink-table-api-java-bridge<span class="nt">&lt;/artifactId&gt;</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span><span class="nt">&lt;version&gt;</span>2.2.2<span class="nt">&lt;/version&gt;</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">    </span><span class="nt">&lt;scope&gt;</span>provided<span class="nt">&lt;/scope&gt;</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">  </span><span class="nt">&lt;/dependency&gt;</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="w">  </span><span class="nt">&lt;dependency&gt;</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="w">    </span><span class="nt">&lt;groupId&gt;</span>org.apache.flink<span class="nt">&lt;/groupId&gt;</span>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>flink-table-planner-loader<span class="nt">&lt;/artifactId&gt;</span>
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="w">    </span><span class="nt">&lt;version&gt;</span>2.2.2<span class="nt">&lt;/version&gt;</span>
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="w">    </span><span class="nt">&lt;scope&gt;</span>provided<span class="nt">&lt;/scope&gt;</span>
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="w">  </span><span class="nt">&lt;/dependency&gt;</span>
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="w">  </span><span class="nt">&lt;dependency&gt;</span>
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="w">    </span><span class="nt">&lt;groupId&gt;</span>org.apache.flink<span class="nt">&lt;/groupId&gt;</span>
+<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>flink-table-runtime<span class="nt">&lt;/artifactId&gt;</span>
+<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a><span class="w">    </span><span class="nt">&lt;version&gt;</span>2.2.2<span class="nt">&lt;/version&gt;</span>
+<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a><span class="w">    </span><span class="nt">&lt;scope&gt;</span>provided<span class="nt">&lt;/scope&gt;</span>
+<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a><span class="w">  </span><span class="nt">&lt;/dependency&gt;</span>
+<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a><span class="w">  </span><span class="nt">&lt;dependency&gt;</span>
+<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a><span class="w">    </span><span class="nt">&lt;groupId&gt;</span>org.apache.flink<span class="nt">&lt;/groupId&gt;</span>
+<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a><span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>flink-connector-kafka<span class="nt">&lt;/artifactId&gt;</span>
+<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a><span class="w">    </span><span class="nt">&lt;version&gt;</span>5.1.0-2.2<span class="nt">&lt;/version&gt;</span>
+<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a><span class="w">    </span><span class="nt">&lt;scope&gt;</span>provided<span class="nt">&lt;/scope&gt;</span>
+<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a><span class="w">  </span><span class="nt">&lt;/dependency&gt;</span>
+<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a><span class="w">  </span><span class="nt">&lt;dependency&gt;</span>
+<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a><span class="w">    </span><span class="nt">&lt;groupId&gt;</span>org.apache.iceberg<span class="nt">&lt;/groupId&gt;</span>
+<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a><span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>iceberg-flink-runtime-2.2<span class="nt">&lt;/artifactId&gt;</span>
+<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a><span class="w">    </span><span class="nt">&lt;version&gt;</span>1.12.0<span class="nt">&lt;/version&gt;</span>
+<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a><span class="w">    </span><span class="nt">&lt;scope&gt;</span>provided<span class="nt">&lt;/scope&gt;</span>
+<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a><span class="w">  </span><span class="nt">&lt;/dependency&gt;</span>
+<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a><span class="w">  </span><span class="nt">&lt;dependency&gt;</span>
+<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a><span class="w">    </span><span class="nt">&lt;groupId&gt;</span>org.apache.iceberg<span class="nt">&lt;/groupId&gt;</span>
+<a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a><span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>iceberg-aws-bundle<span class="nt">&lt;/artifactId&gt;</span>
+<a id="__codelineno-9-41" name="__codelineno-9-41" href="#__codelineno-9-41"></a><span class="w">    </span><span class="nt">&lt;version&gt;</span>1.12.0<span class="nt">&lt;/version&gt;</span>
+<a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a><span class="w">    </span><span class="nt">&lt;scope&gt;</span>provided<span class="nt">&lt;/scope&gt;</span>
+<a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a><span class="w">  </span><span class="nt">&lt;/dependency&gt;</span>
+<a id="__codelineno-9-44" name="__codelineno-9-44" href="#__codelineno-9-44"></a><span class="w">  </span><span class="nt">&lt;dependency&gt;</span>
+<a id="__codelineno-9-45" name="__codelineno-9-45" href="#__codelineno-9-45"></a><span class="w">    </span><span class="nt">&lt;groupId&gt;</span>com.fasterxml.jackson.core<span class="nt">&lt;/groupId&gt;</span>
+<a id="__codelineno-9-46" name="__codelineno-9-46" href="#__codelineno-9-46"></a><span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>jackson-databind<span class="nt">&lt;/artifactId&gt;</span>
+<a id="__codelineno-9-47" name="__codelineno-9-47" href="#__codelineno-9-47"></a><span class="w">    </span><span class="nt">&lt;version&gt;</span>2.17.2<span class="nt">&lt;/version&gt;</span>
+<a id="__codelineno-9-48" name="__codelineno-9-48" href="#__codelineno-9-48"></a><span class="w">  </span><span class="nt">&lt;/dependency&gt;</span>
+<a id="__codelineno-9-49" name="__codelineno-9-49" href="#__codelineno-9-49"></a><span class="nt">&lt;/dependencies&gt;</span>
+</code></pre></div></p>
+<p><code>OrdersStream.java</code>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">package</span><span class="w"> </span><span class="nn">com.chango.test</span><span class="p">;</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.apache.flink.streaming.api.environment.StreamExecutionEnvironment</span><span class="p">;</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.apache.flink.table.api.EnvironmentSettings</span><span class="p">;</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.apache.flink.table.api.bridge.java.StreamTableEnvironment</span><span class="p">;</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">OrdersStream</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">bootstrap</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">req</span><span class="p">(</span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;--bootstrap&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">topic</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">req</span><span class="p">(</span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;--topic&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">restUri</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">req</span><span class="p">(</span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;--polaris-rest&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">credential</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">req</span><span class="p">(</span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;--polaris-cred&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">warehouse</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">req</span><span class="p">(</span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;--warehouse&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">s3Endpoint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">req</span><span class="p">(</span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;--s3-endpoint&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">s3Ak</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="n">req</span><span class="p">(</span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;--s3-ak&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">s3Sk</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="n">req</span><span class="p">(</span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;--s3-sk&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="w">        </span><span class="n">StreamExecutionEnvironment</span><span class="w"> </span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StreamExecutionEnvironment</span><span class="p">.</span><span class="na">getExecutionEnvironment</span><span class="p">();</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="w">        </span><span class="n">env</span><span class="p">.</span><span class="na">enableCheckpointing</span><span class="p">(</span><span class="mi">10_000</span><span class="p">);</span><span class="w"> </span><span class="c1">// Iceberg sink commits on every checkpoint</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="w">        </span><span class="n">StreamTableEnvironment</span><span class="w"> </span><span class="n">tEnv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StreamTableEnvironment</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">env</span><span class="p">,</span>
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="w">                </span><span class="n">EnvironmentSettings</span><span class="p">.</span><span class="na">newInstance</span><span class="p">().</span><span class="na">inStreamingMode</span><span class="p">().</span><span class="na">build</span><span class="p">());</span>
+<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a>
+<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="w">        </span><span class="c1">// Polaris REST Iceberg catalog — STS off, static S3 keys.</span>
+<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="w">        </span><span class="n">tEnv</span><span class="p">.</span><span class="na">executeSql</span><span class="p">(</span>
+<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="w">            </span><span class="s">&quot;CREATE CATALOG iceberg WITH (&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="w">            </span><span class="s">&quot;  &#39;type&#39;=&#39;iceberg&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a><span class="w">            </span><span class="s">&quot;  &#39;catalog-type&#39;=&#39;rest&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a><span class="w">            </span><span class="s">&quot;  &#39;uri&#39;=&#39;&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">restUri</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a><span class="w">            </span><span class="s">&quot;  &#39;warehouse&#39;=&#39;&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">warehouse</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a><span class="w">            </span><span class="s">&quot;  &#39;credential&#39;=&#39;&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">credential</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a><span class="w">            </span><span class="s">&quot;  &#39;scope&#39;=&#39;PRINCIPAL_ROLE:ALL&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a><span class="w">            </span><span class="s">&quot;  &#39;header.X-Iceberg-Access-Delegation&#39;=&#39;&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a><span class="w">            </span><span class="s">&quot;  &#39;io-impl&#39;=&#39;org.apache.iceberg.aws.s3.S3FileIO&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-35" name="__codelineno-10-35" href="#__codelineno-10-35"></a><span class="w">            </span><span class="s">&quot;  &#39;s3.endpoint&#39;=&#39;&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">s3Endpoint</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-36" name="__codelineno-10-36" href="#__codelineno-10-36"></a><span class="w">            </span><span class="s">&quot;  &#39;s3.access-key-id&#39;=&#39;&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">s3Ak</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-37" name="__codelineno-10-37" href="#__codelineno-10-37"></a><span class="w">            </span><span class="s">&quot;  &#39;s3.secret-access-key&#39;=&#39;&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">s3Sk</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-38" name="__codelineno-10-38" href="#__codelineno-10-38"></a><span class="w">            </span><span class="s">&quot;  &#39;s3.path-style-access&#39;=&#39;true&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-39" name="__codelineno-10-39" href="#__codelineno-10-39"></a><span class="w">            </span><span class="s">&quot;  &#39;s3.region&#39;=&#39;us-east-1&#39;&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-40" name="__codelineno-10-40" href="#__codelineno-10-40"></a><span class="w">            </span><span class="s">&quot;)&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-41" name="__codelineno-10-41" href="#__codelineno-10-41"></a><span class="w">        </span><span class="n">tEnv</span><span class="p">.</span><span class="na">executeSql</span><span class="p">(</span><span class="s">&quot;USE CATALOG iceberg&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-42" name="__codelineno-10-42" href="#__codelineno-10-42"></a><span class="w">        </span><span class="n">tEnv</span><span class="p">.</span><span class="na">executeSql</span><span class="p">(</span><span class="s">&quot;CREATE DATABASE IF NOT EXISTS streaming&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-43" name="__codelineno-10-43" href="#__codelineno-10-43"></a><span class="w">        </span><span class="n">tEnv</span><span class="p">.</span><span class="na">executeSql</span><span class="p">(</span>
+<a id="__codelineno-10-44" name="__codelineno-10-44" href="#__codelineno-10-44"></a><span class="w">            </span><span class="s">&quot;CREATE TABLE IF NOT EXISTS iceberg.streaming.orders (&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-45" name="__codelineno-10-45" href="#__codelineno-10-45"></a><span class="w">            </span><span class="s">&quot;  order_id    BIGINT,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-46" name="__codelineno-10-46" href="#__codelineno-10-46"></a><span class="w">            </span><span class="s">&quot;  customer_id BIGINT,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-47" name="__codelineno-10-47" href="#__codelineno-10-47"></a><span class="w">            </span><span class="s">&quot;  country     STRING,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-48" name="__codelineno-10-48" href="#__codelineno-10-48"></a><span class="w">            </span><span class="s">&quot;  total       DECIMAL(12,2),&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-49" name="__codelineno-10-49" href="#__codelineno-10-49"></a><span class="w">            </span><span class="s">&quot;  ts          TIMESTAMP_LTZ(6)&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-50" name="__codelineno-10-50" href="#__codelineno-10-50"></a><span class="w">            </span><span class="s">&quot;) PARTITIONED BY (country)&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-51" name="__codelineno-10-51" href="#__codelineno-10-51"></a>
+<a id="__codelineno-10-52" name="__codelineno-10-52" href="#__codelineno-10-52"></a><span class="w">        </span><span class="c1">// Kafka source — Flink SQL connector handles JSON deserialization</span>
+<a id="__codelineno-10-53" name="__codelineno-10-53" href="#__codelineno-10-53"></a><span class="w">        </span><span class="c1">// AND schema declaration in one place. No DataStream&lt;RowData&gt; +</span>
+<a id="__codelineno-10-54" name="__codelineno-10-54" href="#__codelineno-10-54"></a><span class="w">        </span><span class="c1">// createTemporaryView dance, no schema-inference traps.</span>
+<a id="__codelineno-10-55" name="__codelineno-10-55" href="#__codelineno-10-55"></a><span class="w">        </span><span class="n">tEnv</span><span class="p">.</span><span class="na">executeSql</span><span class="p">(</span>
+<a id="__codelineno-10-56" name="__codelineno-10-56" href="#__codelineno-10-56"></a><span class="w">            </span><span class="s">&quot;CREATE TEMPORARY TABLE kafka_orders (&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-57" name="__codelineno-10-57" href="#__codelineno-10-57"></a><span class="w">            </span><span class="s">&quot;  order_id    BIGINT,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-58" name="__codelineno-10-58" href="#__codelineno-10-58"></a><span class="w">            </span><span class="s">&quot;  customer_id BIGINT,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-59" name="__codelineno-10-59" href="#__codelineno-10-59"></a><span class="w">            </span><span class="s">&quot;  country     STRING,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-60" name="__codelineno-10-60" href="#__codelineno-10-60"></a><span class="w">            </span><span class="s">&quot;  total       DECIMAL(12,2),&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-61" name="__codelineno-10-61" href="#__codelineno-10-61"></a><span class="w">            </span><span class="s">&quot;  ts          TIMESTAMP_LTZ(6)&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-62" name="__codelineno-10-62" href="#__codelineno-10-62"></a><span class="w">            </span><span class="s">&quot;) WITH (&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-63" name="__codelineno-10-63" href="#__codelineno-10-63"></a><span class="w">            </span><span class="s">&quot;  &#39;connector&#39;=&#39;kafka&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-64" name="__codelineno-10-64" href="#__codelineno-10-64"></a><span class="w">            </span><span class="s">&quot;  &#39;topic&#39;=&#39;&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">topic</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-65" name="__codelineno-10-65" href="#__codelineno-10-65"></a><span class="w">            </span><span class="s">&quot;  &#39;properties.bootstrap.servers&#39;=&#39;&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">bootstrap</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-66" name="__codelineno-10-66" href="#__codelineno-10-66"></a><span class="w">            </span><span class="s">&quot;  &#39;properties.group.id&#39;=&#39;orders-stream&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-67" name="__codelineno-10-67" href="#__codelineno-10-67"></a><span class="w">            </span><span class="s">&quot;  &#39;scan.startup.mode&#39;=&#39;earliest-offset&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-68" name="__codelineno-10-68" href="#__codelineno-10-68"></a><span class="w">            </span><span class="s">&quot;  &#39;format&#39;=&#39;json&#39;,&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-69" name="__codelineno-10-69" href="#__codelineno-10-69"></a><span class="w">            </span><span class="s">&quot;  &#39;json.timestamp-format.standard&#39;=&#39;ISO-8601&#39;&quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-70" name="__codelineno-10-70" href="#__codelineno-10-70"></a><span class="w">            </span><span class="s">&quot;)&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-71" name="__codelineno-10-71" href="#__codelineno-10-71"></a>
+<a id="__codelineno-10-72" name="__codelineno-10-72" href="#__codelineno-10-72"></a><span class="w">        </span><span class="c1">// Streaming INSERT — Flink submits the job graph and returns; the</span>
+<a id="__codelineno-10-73" name="__codelineno-10-73" href="#__codelineno-10-73"></a><span class="w">        </span><span class="c1">// JobManager keeps the consumer running and commits Iceberg snapshots</span>
+<a id="__codelineno-10-74" name="__codelineno-10-74" href="#__codelineno-10-74"></a><span class="w">        </span><span class="c1">// on every 10 s checkpoint.</span>
+<a id="__codelineno-10-75" name="__codelineno-10-75" href="#__codelineno-10-75"></a><span class="w">        </span><span class="n">tEnv</span><span class="p">.</span><span class="na">executeSql</span><span class="p">(</span>
+<a id="__codelineno-10-76" name="__codelineno-10-76" href="#__codelineno-10-76"></a><span class="w">            </span><span class="s">&quot;INSERT INTO iceberg.streaming.orders &quot;</span><span class="w"> </span><span class="o">+</span>
+<a id="__codelineno-10-77" name="__codelineno-10-77" href="#__codelineno-10-77"></a><span class="w">            </span><span class="s">&quot;SELECT order_id, customer_id, country, total, ts FROM kafka_orders&quot;</span><span class="p">);</span>
+<a id="__codelineno-10-78" name="__codelineno-10-78" href="#__codelineno-10-78"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-10-79" name="__codelineno-10-79" href="#__codelineno-10-79"></a>
+<a id="__codelineno-10-80" name="__codelineno-10-80" href="#__codelineno-10-80"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">req</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">key</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-81" name="__codelineno-10-81" href="#__codelineno-10-81"></a><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">args</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<a id="__codelineno-10-82" name="__codelineno-10-82" href="#__codelineno-10-82"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">args</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">key</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">args</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<a id="__codelineno-10-83" name="__codelineno-10-83" href="#__codelineno-10-83"></a><span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">&quot;missing &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">key</span><span class="p">);</span>
+<a id="__codelineno-10-84" name="__codelineno-10-84" href="#__codelineno-10-84"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-10-85" name="__codelineno-10-85" href="#__codelineno-10-85"></a><span class="p">}</span>
+</code></pre></div></p>
+<blockquote>
+<p><strong>This SQL <code>INSERT</code> is not authorization-checked.</strong> <code>chango-flink-authz</code> only acts on an Iceberg <code>TableLoader</code> that the job wraps with <code>ChangoAuthzTableLoader</code>. Flink SQL / Table API writes (<code>executeSql("INSERT ...")</code>) and unwrapped loaders reach the table without any Ontul check. Use §3 to see the pipeline work; use §3.1 for a write that Ontul RBAC gates.</p>
+</blockquote>
+<p>Build the uberjar (Maven shade) the same way Phase 2 does — <code>mvn package</code> yields <code>target/orders-stream-1.0.0.jar</code>.</p>
+<h3 id="31-authorized-write-wrap-the-iceberg-sink">3.1 Authorized write: wrap the Iceberg sink</h3>
+<p>For an authorized write, write through the DataStream <code>FlinkSink</code> and hand it a <code>TableLoader</code> wrapped by <code>ChangoAuthzTableLoader</code>:</p>
+<ul>
+<li><code>ChangoAuthzTableLoader.forSink(base, "&lt;catalog alias&gt;", TableIdentifier, OntulAuthzConfig)</code> checks <code>data:Insert</code>; <code>forSource(...)</code> checks <code>data:Select</code>.</li>
+<li>The resource is <code>data:table:&lt;catalog alias&gt;.&lt;schema&gt;.&lt;table&gt;</code>. Use the catalog name the query engines use (<code>iceberg</code> here) so the same policy matches.</li>
+<li>The check runs once when the table is opened (once per loader instance on each TaskManager, and in <code>main()</code> if the job opens the table there).</li>
+<li><code>new OntulAuthzConfig(ontulUrl, ontulToken, user, timeoutMs, failOpen)</code> — the Ontul master admin URL, the service OTOK from §2.1, and the user whose policies are evaluated. <code>failOpen=false</code> denies when Ontul cannot be reached.</li>
+</ul>
+<p>Add the plugin to <code>pom.xml</code> with <code>provided</code> scope (the jar is already in Flink's <code>lib/</code>; install <code>&lt;flink&gt;/lib/chango-flink-authz-3.1.0.jar</code> into the local Maven repository with <code>mvn install:install-file</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nt">&lt;dependency&gt;</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nt">&lt;groupId&gt;</span>com.cloudcheflabs.chango<span class="nt">&lt;/groupId&gt;</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span><span class="nt">&lt;artifactId&gt;</span>chango-flink-authz<span class="nt">&lt;/artifactId&gt;</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span><span class="nt">&lt;version&gt;</span>3.1.0<span class="nt">&lt;/version&gt;</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">  </span><span class="nt">&lt;scope&gt;</span>provided<span class="nt">&lt;/scope&gt;</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="nt">&lt;/dependency&gt;</span>
+</code></pre></div>
+<p>Sink wiring in <code>OrdersStreamAuthz.java</code> (main class <code>com.chango.test.OrdersStreamAuthz</code>; the Kafka source and JSON → <code>RowData</code> mapping are ordinary DataStream code):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.apache.iceberg.catalog.TableIdentifier</span><span class="p">;</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.apache.iceberg.flink.CatalogLoader</span><span class="p">;</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.apache.iceberg.flink.TableLoader</span><span class="p">;</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.apache.iceberg.flink.sink.FlinkSink</span><span class="p">;</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="kn">import</span><span class="w"> </span><span class="nn">com.cloudcheflabs.chango.flink.authz.ChangoAuthzTableLoader</span><span class="p">;</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="kn">import</span><span class="w"> </span><span class="nn">com.cloudcheflabs.chango.flink.authz.OntulAuthzConfig</span><span class="p">;</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1">// props: the same REST catalog settings as the CREATE CATALOG in §3</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1">// (uri, warehouse, credential, scope, io-impl, s3.*).</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="n">CatalogLoader</span><span class="w"> </span><span class="n">catalogLoader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CatalogLoader</span><span class="p">.</span><span class="na">custom</span><span class="p">(</span><span class="s">&quot;iceberg&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">props</span><span class="p">,</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">        </span><span class="k">new</span><span class="w"> </span><span class="n">org</span><span class="p">.</span><span class="na">apache</span><span class="p">.</span><span class="na">hadoop</span><span class="p">.</span><span class="na">conf</span><span class="p">.</span><span class="na">Configuration</span><span class="p">(),</span><span class="w"> </span><span class="s">&quot;org.apache.iceberg.rest.RESTCatalog&quot;</span><span class="p">);</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="n">TableIdentifier</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TableIdentifier</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;streaming&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;orders&quot;</span><span class="p">);</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="n">OntulAuthzConfig</span><span class="w"> </span><span class="n">authz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">OntulAuthzConfig</span><span class="p">(</span>
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="w">        </span><span class="n">req</span><span class="p">(</span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;--authz-url&quot;</span><span class="p">),</span><span class="w">     </span><span class="c1">// http://&lt;ontul-master&gt;:&lt;adminPort&gt;</span>
+<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="w">        </span><span class="n">req</span><span class="p">(</span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;--authz-token&quot;</span><span class="p">),</span><span class="w">   </span><span class="c1">// service OTOK (§2.1)</span>
+<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="w">        </span><span class="n">req</span><span class="p">(</span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;--authz-user&quot;</span><span class="p">),</span><span class="w">    </span><span class="c1">// user whose policies are evaluated</span>
+<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="w">        </span><span class="mi">5000</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">);</span><span class="w">                 </span><span class="c1">// timeout ms, fail closed</span>
+<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>
+<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a><span class="n">TableLoader</span><span class="w"> </span><span class="n">sinkLoader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChangoAuthzTableLoader</span><span class="p">.</span><span class="na">forSink</span><span class="p">(</span>
+<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="w">        </span><span class="n">TableLoader</span><span class="p">.</span><span class="na">fromCatalog</span><span class="p">(</span><span class="n">catalogLoader</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">),</span><span class="w"> </span><span class="s">&quot;iceberg&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">authz</span><span class="p">);</span>
+<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>
+<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a><span class="c1">// Optional: open the table in main() so a denied user fails at submission</span>
+<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a><span class="c1">// instead of on the TaskManager.</span>
+<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">TableLoader</span><span class="w"> </span><span class="n">probe</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChangoAuthzTableLoader</span><span class="p">.</span><span class="na">forSink</span><span class="p">(</span>
+<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a><span class="w">        </span><span class="n">TableLoader</span><span class="p">.</span><span class="na">fromCatalog</span><span class="p">(</span><span class="n">catalogLoader</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">),</span><span class="w"> </span><span class="s">&quot;iceberg&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">authz</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a><span class="w">    </span><span class="n">probe</span><span class="p">.</span><span class="na">open</span><span class="p">();</span>
+<a id="__codelineno-12-28" name="__codelineno-12-28" href="#__codelineno-12-28"></a><span class="p">}</span>
+<a id="__codelineno-12-29" name="__codelineno-12-29" href="#__codelineno-12-29"></a>
+<a id="__codelineno-12-30" name="__codelineno-12-30" href="#__codelineno-12-30"></a><span class="n">FlinkSink</span><span class="p">.</span><span class="na">forRowData</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="w">          </span><span class="c1">// DataStream&lt;RowData&gt; parsed from orders.raw</span>
+<a id="__codelineno-12-31" name="__codelineno-12-31" href="#__codelineno-12-31"></a><span class="w">        </span><span class="p">.</span><span class="na">tableLoader</span><span class="p">(</span><span class="n">sinkLoader</span><span class="p">)</span>
+<a id="__codelineno-12-32" name="__codelineno-12-32" href="#__codelineno-12-32"></a><span class="w">        </span><span class="p">.</span><span class="na">append</span><span class="p">();</span>
+<a id="__codelineno-12-33" name="__codelineno-12-33" href="#__codelineno-12-33"></a><span class="n">env</span><span class="p">.</span><span class="na">execute</span><span class="p">(</span><span class="s">&quot;orders-stream-authz&quot;</span><span class="p">);</span>
+</code></pre></div>
+<p>The plugin uses Flink's shaded Jackson (<code>org.apache.flink.shaded.jackson2...</code>), which Flink's <code>lib/</code> provides; the job needs no extra Jackson for it.</p>
+<p>A complete reference job — Kafka source, JSON → <code>RowData</code> against the table schema, upsert / write-parallelism options and the <code>--authz-url --authz-token --authz-user</code> arguments — is <code>example/flink/src/main/java/com/example/stream/IcebergSinkJob.java</code> in the chango examples (<code>example/flink/submit.py</code> passes <code>AUTHZ_USER</code> / <code>AUTHZ_TOKEN</code>).</p>
+<h2 id="4-wire-ontul-rbac-for-the-streaming-write">4. Wire Ontul RBAC for the streaming write</h2>
+<h3 id="41-create-the-user-group">4.1 Create the user + group</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Create the operator who will submit the job.</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$ONTUL</span>/admin/iam/users<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$ONTUL_TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;:&quot;flink-streamer&quot;,&quot;password&quot;:&quot;Stream2026Pw!&quot;}&#39;</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="c1"># Create the group that will hold the policy.</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$ONTUL</span>/admin/iam/groups<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$ONTUL_TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;groupName&quot;:&quot;flink-writers&quot;}&#39;</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$ONTUL</span>/admin/iam/add-user-to-group<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$ONTUL_TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;:&quot;flink-streamer&quot;,&quot;groupName&quot;:&quot;flink-writers&quot;}&#39;</span>
+</code></pre></div>
+<h3 id="42-attach-a-policy-that-allows-insert-on-the-streaming-namespace">4.2 Attach a policy that allows INSERT on the streaming namespace</h3>
+<p>A wrapped sink loader checks <code>data:Insert</code> and a wrapped source loader <code>data:Select</code>, on <code>data:table:&lt;catalog&gt;.&lt;schema&gt;.&lt;table&gt;</code>. The §3.1 job reads from Kafka (not gated by Ontul) and writes to <code>iceberg.streaming.orders</code> (gated). The policy below also allows <code>data:Create</code> / <code>data:CreateSchema</code> for engines that create the table (Trino, Spark); the Flink sink itself only asks for <code>data:Insert</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>/tmp/iceberg-streaming-write.json<span class="w"> </span><span class="s">&lt;&lt;&#39;EOF&#39;</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="s">{</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="s">  &quot;name&quot;: &quot;iceberg-streaming-write&quot;,</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="s">  &quot;document&quot;: {</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="s">    &quot;Version&quot;: &quot;2024-01-01&quot;,</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="s">    &quot;Statement&quot;: [</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="s">      {</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="s">        &quot;Sid&quot;:      &quot;StreamingInsert&quot;,</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="s">        &quot;Effect&quot;:   &quot;Allow&quot;,</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="s">        &quot;Action&quot;:   [&quot;data:Insert&quot;, &quot;data:Select&quot;, &quot;data:Create&quot;],</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="s">        &quot;Resource&quot;: &quot;data:table:iceberg.streaming.*&quot;</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="s">      },</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="s">      {</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="s">        &quot;Sid&quot;:      &quot;StreamingSchemaDdl&quot;,</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="s">        &quot;Effect&quot;:   &quot;Allow&quot;,</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="s">        &quot;Action&quot;:   [&quot;data:CreateSchema&quot;],</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="s">        &quot;Resource&quot;: &quot;data:schema:iceberg.streaming&quot;</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="s">      }</span>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="s">    ]</span>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="s">  }</span>
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="s">}</span>
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a><span class="s">EOF</span>
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>
+<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$ONTUL</span>/admin/iam/policies<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$ONTUL_TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a><span class="w">  </span>--data<span class="w"> </span>@/tmp/iceberg-streaming-write.json
+<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a>
+<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$ONTUL</span>/admin/iam/attach-group-policy<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-29" name="__codelineno-14-29" href="#__codelineno-14-29"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$ONTUL_TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-30" name="__codelineno-14-30" href="#__codelineno-14-30"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;groupName&quot;:&quot;flink-writers&quot;,&quot;policyName&quot;:&quot;iceberg-streaming-write&quot;}&#39;</span>
+</code></pre></div>
+<blockquote>
+<p><strong>No row-filter / column-mask for Flink.</strong> The same <code>Condition</code> / <code>Columns</code> fields Phase 1 used for Trino are ignored by <code>chango-flink-authz</code> — the engine's table API does not expose a plan rewrite hook the plugin can use without re-implementing Calcite. The deliberate scope decision is recorded in <a href="../../features/iam/#engine-coverage">the engine-coverage memo</a>; for fine-grained policy on streaming reads you must filter at the source side (e.g. a topic-per-tenant + ACL).</p>
+</blockquote>
+<h2 id="5-submit-the-streaming-job">5. Submit the streaming job</h2>
+<p>Run from any host that has the Flink CLI binary — chango Flink's JobManager install dir ships one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>ssh<span class="w"> </span>chango-n1<span class="w"> </span><span class="s1">&#39;sudo -u flink env JAVA_HOME=/opt/java-17 \</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="s1">    PATH=/opt/java-17/bin:/usr/bin \</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="s1">  /opt/components/flink-main-jobmanager-1/bin/flink run \</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="s1">    --jobmanager &#39;</span><span class="nv">$JM_HOST</span>:<span class="nv">$JM_PORT</span><span class="s1">&#39; \</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="s1">    --detached \</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="s1">    --class com.chango.test.OrdersStream \</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="s1">    /tmp/orders-stream-1.0.0.jar \</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="s1">      --bootstrap     &#39;</span><span class="nv">$BOOTSTRAP</span><span class="s1">&#39; \</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="s1">      --topic         orders.raw \</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="s1">      --polaris-rest  &#39;</span><span class="nv">$POLARIS_REST</span><span class="s1">&#39; \</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="s1">      --polaris-cred  &#39;</span><span class="nv">$POLARIS_CRED</span><span class="s1">&#39; \</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="s1">      --warehouse     lakehouse \</span>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="s1">      --s3-endpoint   &#39;</span><span class="nv">$SS_ENDPOINT</span><span class="s1">&#39; \</span>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="s1">      --s3-ak         &#39;</span><span class="nv">$SS_AK</span><span class="s1">&#39; \</span>
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a><span class="s1">      --s3-sk         &#39;</span><span class="nv">$SS_SK</span><span class="s1">&#39;</span>
+<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a><span class="s1">&#39;</span>
+<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="c1"># Job has been submitted with JobID 86fa5e3b…</span>
+</code></pre></div>
+<p>This submits the §3 SQL job (no authorization check). For the §3.1 job, pass <code>--class com.chango.test.OrdersStreamAuthz</code> and add the three authz arguments:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="w">      </span>--authz-url<span class="w">    </span>http://<span class="nv">$ONTUL_HOST</span>:<span class="nv">$ONTUL_PORT</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">      </span>--authz-token<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$FLINK_OTOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">      </span>--authz-user<span class="w">   </span>flink-streamer
+</code></pre></div>
+<p>The job parses the three test records from §1.2, transforms them, and writes them into <code>iceberg.streaming.orders</code>. Because checkpointing is set to 10 s, the <strong>first Iceberg commit lands ~10 s after job start</strong>. Subsequent records from the same Kafka topic land in the next commit.</p>
+<h3 id="51-monitor">5.1 Monitor</h3>
+<p>JobManager UI (through UI Proxy):
+- <strong>Running Jobs</strong> — the job's bar shows <code>RUNNING</code> with non-zero <code>Records Received</code>.
+- <strong>Checkpoints</strong> — successive completed checkpoints with byte counts.
+- <strong>TaskManagers</strong> — slot usage on the worker.</p>
+<p>Logs from CLI:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>ssh<span class="w"> </span>chango-n2<span class="w"> </span><span class="s1">&#39;sudo journalctl -u flink-main-taskmanager-1 --since &quot;5 min ago&quot;&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">&#39;Committed|orders.raw|ontul&#39;</span>
+</code></pre></div></p>
+<p>Look for two key lines:</p>
+<ul>
+<li><code>iceberg.streaming.orders ← committed snapshot &lt;id&gt;</code> (Iceberg sink commit).</li>
+<li><code>chango-flink-authz: data:Insert data:table:iceberg.streaming.orders authorized for user flink-streamer</code> (plugin authz log, §3.1 job only).</li>
+</ul>
+<h2 id="6-verify-the-write-through-trino">6. Verify the write through Trino</h2>
+<p>Flip Trino back on briefly and read the same Iceberg table:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/trino/trino-main/start
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># (wait until READY)</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>trino<span class="w"> </span>--server<span class="w"> </span><span class="nv">$COORD_HOST</span>:<span class="nv">$COORD_PORT</span><span class="w"> </span>--user<span class="w"> </span>admin<span class="w"> </span>--catalog<span class="w"> </span>iceberg<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="w">  </span>--execute<span class="w"> </span><span class="s1">&#39;SELECT order_id, country, total FROM streaming.orders ORDER BY order_id&#39;</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># count = 3</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1">#</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="c1"># country | c | s</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="c1"># --------+---+-------</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># JP      | 1 | 33.00</span>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="c1"># KR      | 2 | 70.70</span>
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="c1">#</span>
+<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="c1"># order_id | customer_id | country | total</span>
+<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a><span class="c1"># ---------+-------------+---------+-------</span>
+<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a><span class="c1">#     1001 |          42 | KR      | 12.50</span>
+<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a><span class="c1">#     1002 |          17 | JP      | 33.00</span>
+<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="c1">#     1003 |          42 | KR      | 58.20</span>
+</code></pre></div>
+<p>Three rows — one per Kafka message, partitioned by country, ready for ad-hoc SQL.</p>
+<p>Run the producer from §1.2 again with <code>order_id</code> values <code>1004 / 1005</code>, wait one checkpoint, and re-query — the new rows appear. The job stays up.</p>
+<h2 id="7-verify-the-deny-path">7. Verify the DENY path</h2>
+<p>Submit the §3.1 job (wrapped sink) with a user that lacks the <code>iceberg-streaming-write</code> policy:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$ONTUL</span>/admin/iam/users<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$ONTUL_TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;:&quot;flink-nobody&quot;,&quot;password&quot;:&quot;Pw2026!&quot;}&#39;</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>ssh<span class="w"> </span>chango-n1<span class="w"> </span><span class="s1">&#39;sudo -u flink bash -lc &quot;</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="s1">/opt/components/flink-main-jobmanager-1/bin/flink run --jobmanager &#39;</span><span class="nv">$JM_HOST</span>:<span class="nv">$JM_PORT</span><span class="s1">&#39; \</span>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="s1">  --class com.chango.test.OrdersStreamAuthz \</span>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="s1">  /tmp/orders-stream-1.0.0.jar \</span>
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="s1">    --bootstrap     &#39;</span><span class="nv">$BOOTSTRAP</span><span class="s1">&#39; \</span>
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="s1">    --topic         orders.raw \</span>
+<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a><span class="s1">    --polaris-rest  &#39;</span><span class="nv">$POLARIS_REST</span><span class="s1">&#39; \</span>
+<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a><span class="s1">    --polaris-cred  &#39;</span><span class="nv">$POLARIS_CRED</span><span class="s1">&#39; \</span>
+<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a><span class="s1">    --warehouse     lakehouse \</span>
+<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a><span class="s1">    --s3-endpoint   &#39;</span><span class="nv">$SS_ENDPOINT</span><span class="s1">&#39; \</span>
+<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a><span class="s1">    --s3-ak         &#39;</span><span class="nv">$SS_AK</span><span class="s1">&#39; \</span>
+<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a><span class="s1">    --s3-sk         &#39;</span><span class="nv">$SS_SK</span><span class="s1">&#39; \</span>
+<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a><span class="s1">    --authz-url     http://&#39;</span><span class="nv">$ONTUL_HOST</span>:<span class="nv">$ONTUL_PORT</span><span class="s1">&#39; \</span>
+<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a><span class="s1">    --authz-token   &#39;</span><span class="nv">$FLINK_OTOK</span><span class="s1">&#39; \</span>
+<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a><span class="s1">    --authz-user    flink-nobody</span>
+<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a><span class="s1">&quot;&#39;</span>
+</code></pre></div>
+<p>The check runs when the table is opened. Because the §3.1 job opens the sink table in <code>main()</code>, the submission itself fails and no job is started; the last <code>Caused by</code> is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>java.lang.SecurityException: user &#39;flink-nobody&#39; is not allowed to data:Insert data:table:iceberg.streaming.orders (decision=ABSTAIN)
+</code></pre></div>
+<p>Submitted through the JobManager REST API (<code>POST /jars/&lt;id&gt;/run</code>), the same failure returns HTTP 400 with this line as the last <code>Caused by</code>. Without the <code>main()</code> probe, the job is accepted and fails on the TaskManager when the sink opens the table. Either way no data is appended. Whether an unreachable Ontul denies or allows is the job's choice — the <code>failOpen</code> argument of <code>OntulAuthzConfig</code> (<code>false</code> in §3.1).</p>
+<p>Submitting the §3 SQL job instead succeeds for any user: it is not checked.</p>
+<h2 id="phase-5-exit-checklist">Phase 5 exit checklist</h2>
+<ul>
+<li>[ ] <code>curl /admin/api/kafka/kafka-main | jq .status</code> returns <code>RUNNING</code>; <code>kafka-topics.sh --list</code> shows <code>orders.raw</code>.</li>
+<li>[ ] <code>curl /admin/api/flink/flink-main | jq .status</code> returns <code>RUNNING</code>; JobManager UI reachable through UI Proxy.</li>
+<li>[ ] <code>flink-streamer</code> job stays <code>RUNNING</code> after submission; TaskManager log shows <code>committed snapshot &lt;id&gt;</code>.</li>
+<li>[ ] Trino <code>SELECT … FROM iceberg.streaming.orders</code> returns the three test rows; producing a fourth record adds it within one checkpoint.</li>
+<li>[ ] The §3.1 job with <code>--authz-user flink-nobody</code> fails with <code>SecurityException: user 'flink-nobody' is not allowed to data:Insert …</code> and no rows appear in the table.</li>
+<li>[ ] Ontul <strong>Iceberg Maintenance</strong> page (Phase 4) lists <code>iceberg.streaming.orders</code> as a candidate — the 6-hour cycle will now run <code>expire_snapshots</code> + <code>rewrite_data_files</code> against this streaming output too.</li>
+</ul>
+<h2 id="stop-the-streaming-engines-before-the-next-phase">Stop the streaming engines before the next phase</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/flink/flink-main/stop
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/kafka/kafka-main/stop
+</code></pre></div>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li>
+<p><strong><code>Neither a 'Main-Class', nor a 'program-class' entry was found in the jar file</code></strong> — Maven Shade did not write a <code>Main-Class</code> into the uberjar's manifest. Two fixes work; pick one:</p>
+<ul>
+<li>Pass <code>--class com.chango.test.OrdersStream</code> to <code>flink run</code> (recommended — keeps the jar reusable across entry points).</li>
+<li>
+<p>Add a <code>ManifestResourceTransformer</code> to the shade plugin config in <code>pom.xml</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="nt">&lt;configuration&gt;</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">  </span><span class="nt">&lt;transformers&gt;</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="w">    </span><span class="nt">&lt;transformer</span><span class="w"> </span><span class="na">implementation=</span><span class="s">&quot;org.apache.maven.plugins.shade.resource.ManifestResourceTransformer&quot;</span><span class="nt">&gt;</span>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="w">      </span><span class="nt">&lt;mainClass&gt;</span>com.chango.test.OrdersStream<span class="nt">&lt;/mainClass&gt;</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="w">    </span><span class="nt">&lt;/transformer&gt;</span>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="w">  </span><span class="nt">&lt;/transformers&gt;</span>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="nt">&lt;/configuration&gt;</span>
+</code></pre></div>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Iceberg sink throws <code>java.lang.ClassNotFoundException: org.apache.hadoop.conf.Configuration</code></strong> — chango Flink's <code>lib/</code> ships <code>iceberg-flink-runtime</code> and <code>iceberg-aws-bundle</code> but <strong>not</strong> <code>hadoop-client-runtime</code> / <code>hadoop-client-api</code>. <code>iceberg-flink-runtime</code> requires hadoop's <code>Configuration</code> class at runtime. Until the chango installer emits them by default, copy the two jars from a chango Spark install (which already has them) into Flink's <code>lib/</code> on every JobManager + TaskManager host and restart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="k">for</span><span class="w"> </span>INST<span class="w"> </span><span class="k">in</span><span class="w"> </span>jobmanager<span class="w"> </span>taskmanager<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="w">  </span>sudo<span class="w"> </span>cp<span class="w"> </span>/opt/components/spark-livy-master-1/jars/hadoop-client-runtime-3.3.4.jar<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="w">          </span>/opt/components/flink-main-<span class="nv">$INST</span>-1/lib/
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="w">  </span>sudo<span class="w"> </span>cp<span class="w"> </span>/opt/components/spark-livy-master-1/jars/hadoop-client-api-3.3.4.jar<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="w">          </span>/opt/components/flink-main-<span class="nv">$INST</span>-1/lib/
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="w">  </span>sudo<span class="w"> </span>chown<span class="w"> </span>flink:flink<span class="w"> </span>/opt/components/flink-main-<span class="nv">$INST</span>-1/lib/hadoop-client-*.jar
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="k">done</span>
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="c1"># restart flink-main via chango admin</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong><code>createTemporaryView(rows, Schema)</code> fails with <code>Unable to find a field named 'order_id' in the physical data type derived from the given type information</code> (available fields: <code>[f0]</code>)</strong> — <code>DataStream&lt;RowData&gt;</code> produced by a raw <code>MapFunction&lt;String, RowData&gt;</code> does not carry field-name type information; Flink 1.19's <code>SchemaTranslator</code> then refuses the declared schema. The recipe in §3 sidesteps this entirely by reading the topic through the SQL <code>kafka</code> connector with <code>format='json'</code> — the connector deserializes AND declares the schema in one place.</p>
+</li>
+<li>
+<p><strong>JobManager UI shows <code>0 TaskManagers</code></strong> — TaskManager couldn't reach the JobManager's RPC port. Check <code>/admin/api/flink/flink-main | jq '.instances[].host'</code> resolves on the TaskManager host (through your DNS or the <code>/etc/hosts</code> entries prepared on every node); the chango installer sets <code>jobmanager.rpc.address</code> to the JM's FQHN.</p>
+</li>
+<li><strong>Iceberg sink throws <code>Failed to refresh token …</code></strong> — the <code>--polaris-cred</code> value (<code>client_id:client_secret</code>) is wrong. The credential comes from <code>GET /admin/api/polaris/polaris-main/credentials</code> and must be re-fetched after a Polaris re-install.</li>
+<li><strong><code>SecurityException … is not allowed to data:Insert</code> for a user you intended to allow</strong> — the resource in the message must match the policy: the catalog alias passed to <code>forSink</code> (<code>iceberg</code>) plus the table identifier. Check the user is in the group and the group has the policy attached (<code>GET /admin/iam/policies</code>).</li>
+<li><strong><code>ClassNotFoundException</code> for <code>com.fasterxml.jackson...</code> from <code>chango-flink-authz</code></strong> — an older plugin jar that used unshaded Jackson, which Flink's <code>lib/</code> does not contain. The current jar uses Flink's shaded Jackson; replace the jar in <code>lib/</code> with the current release.</li>
+<li><strong>A user without a policy can still write</strong> — the write did not go through a wrapped loader (SQL <code>INSERT</code>, Table API, or a plain <code>TableLoader</code>). Only <code>ChangoAuthzTableLoader</code> is checked.</li>
+<li><strong>First snapshot never lands</strong> — either checkpointing didn't fire (TM log shows no <code>Triggering checkpoint</code>) or the Iceberg sink couldn't reach S3 (look for <code>S3 endpoint</code> errors). Verify <code>--s3-endpoint</code> reaches ShannonStore from the TM host; the chango admin's Network panel for <code>shannon-main</code> lists the live S3 endpoint.</li>
+<li><strong>Denial says <code>decision=ABSTAIN</code> even though I attached a policy</strong> — the policy didn't deserialize (PascalCase field-name pitfall from Phase 1 §5.2.1 applies to every Ontul policy). Re-read the policy via <code>GET /admin/iam/policies</code> and confirm <code>Statement</code> is populated.</li>
+</ul>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var tab,labels=set.querySelector(".tabbed-labels");for(tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+            Back to top
+          </button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © <script>document.write(new Date().getFullYear())</script> Cloud Chef Labs, Inc. All rights reserved. <a href="mailto:admin@cloudchef-labs.com">admin@cloudchef-labs.com</a>
+
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "navigation.top", "search.suggest", "search.highlight", "content.tabs.link", "content.code.annotation", "content.code.copy", "header.autohide"], "search": "../../assets/javascripts/workers/search.74e28a9f.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "3.1.0", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.220ee61c.min.js"></script>
+      
+    
+  </body>
+</html>

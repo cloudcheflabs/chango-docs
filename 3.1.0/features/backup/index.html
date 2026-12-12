@@ -1,0 +1,2320 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://cloudcheflabs.github.io/chango-private-docs/3.1.0/features/backup/">
+      
+      
+        <link rel="prev" href="../logging/">
+      
+      
+        <link rel="next" href="../postgres-backup/">
+      
+      <link rel="icon" href="../../images/logo/chango-logo.png">
+      <meta name="generator" content="mkdocs-1.5.1, mkdocs-material-9.1.21">
+    
+    
+      
+        <title>Backup & Restore - Chango</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.eebd395e.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ecc896b0.min.css">
+      
+      
+
+    
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple">
+  
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&"object"==typeof palette.color)for(var key of Object.keys(palette.color))document.body.setAttribute("data-md-color-"+key,palette.color[key])</script>
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#backup-restore" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Chango" class="md-header__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Chango
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Backup & Restore
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+            
+              <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6zm0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4zM7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </label>
+            
+          
+            
+            
+            
+            <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="lime"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+            
+              <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3Z"/></svg>
+              </label>
+            
+          
+        </form>
+      
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../.." class="md-tabs__link">
+      Home
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  <li class="md-tabs__item">
+    <a href="../../release-notes/" class="md-tabs__link">
+      Release Notes 3.1.0
+    </a>
+  </li>
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../architecture/architecture/" class="md-tabs__link">
+        Architecture
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        Installation
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../control-plane/" class="md-tabs__link md-tabs__link--active">
+        Features
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../components/catalog/" class="md-tabs__link">
+        Components
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../operations/cluster-operations/" class="md-tabs__link">
+        Operations
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/" class="md-tabs__link">
+        API Reference
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+
+
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../tutorials/" class="md-tabs__link">
+        Tutorials
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Chango" class="md-nav__button md-logo" aria-label="Chango" data-md-component="logo">
+      
+  <img src="../../images/logo/chango-logo.png" alt="logo">
+
+    </a>
+    Chango
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        Home
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-notes/" class="md-nav__link">
+        Release Notes 3.1.0
+      </a>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          Architecture
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_3">
+          <span class="md-nav__icon md-icon"></span>
+          Architecture
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/architecture/" class="md-nav__link">
+        Chango Architecture
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/component-lifecycle/" class="md-nav__link">
+        Component Lifecycle
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/internal-protocol/" class="md-nav__link">
+        Internal Protocol
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+          Installation
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_4">
+          <span class="md-nav__icon md-icon"></span>
+          Installation
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/node-preparation/" class="md-nav__link">
+        Node Preparation
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/manual/" class="md-nav__link">
+        Manual Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/automated/" class="md-nav__link">
+        Automated Install (Ansible)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/bill-of-materials/" class="md-nav__link">
+        Checksums & Bill of Materials
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/getting-started/" class="md-nav__link">
+        Getting Started
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+    
+  
+  
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+      
+      
+      
+        <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          Features
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+        <label class="md-nav__title" for="__nav_5">
+          <span class="md-nav__icon md-icon"></span>
+          Features
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../topology/" class="md-nav__link">
+        Cluster Topology
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sticky-leader/" class="md-nav__link">
+        Sticky Leader Election
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../leader-forward/" class="md-nav__link">
+        Leader Forwarding
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cluster-readiness/" class="md-nav__link">
+        Cluster Readiness
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../iam/" class="md-nav__link">
+        Identity & Access Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sso/" class="md-nav__link">
+        Single Sign-On (OIDC/SAML/LDAP)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lineage-audit/" class="md-nav__link">
+        Data Lineage & Audit
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../role-based-access/" class="md-nav__link">
+        Role-Based Access (Stage 1)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../admin-password-recovery/" class="md-nav__link">
+        Admin Password Recovery
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kms/" class="md-nav__link">
+        Encryption & Key Management
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../product-master-keys/" class="md-nav__link">
+        Product Master Keys
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trust-store/" class="md-nav__link">
+        Trust Store (private CA)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../port-allocator/" class="md-nav__link">
+        Port Allocator
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gateway-routing/" class="md-nav__link">
+        Trino Gateway Routing
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kafka-connect/" class="md-nav__link">
+        Kafka Connect & Topics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monitoring/" class="md-nav__link">
+        Monitoring & Metrics
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logging/" class="md-nav__link">
+        Logging
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+    
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          Backup & Restore
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        Backup & Restore
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-in-a-backup" class="md-nav__link">
+    What is in a backup
+  </a>
+  
+    <nav class="md-nav" aria-label="What is in a backup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#manifestjson" class="md-nav__link">
+    manifest.json
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-not-in-a-backup" class="md-nav__link">
+    What is NOT in a backup
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    Configuration
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#server-side-encryption-is-an-explicit-choice" class="md-nav__link">
+    Server-side encryption is an explicit choice
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retention" class="md-nav__link">
+    Retention
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#triggering-a-backup" class="md-nav__link">
+    Triggering a backup
+  </a>
+  
+    <nav class="md-nav" aria-label="Triggering a backup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#admin-ui" class="md-nav__link">
+    Admin UI
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rest-api" class="md-nav__link">
+    REST API
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#saving-tests-the-destination" class="md-nav__link">
+    Saving tests the destination
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-history" class="md-nav__link">
+    Run history
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#archives-in-the-bucket" class="md-nav__link">
+    Archives in the bucket
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#https-with-a-private-ca" class="md-nav__link">
+    HTTPS with a private CA
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#schedule" class="md-nav__link">
+    Schedule
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inspecting-archives" class="md-nav__link">
+    Inspecting archives
+  </a>
+  
+    <nav class="md-nav" aria-label="Inspecting archives">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#which-key-does-this-archive-need" class="md-nav__link">
+    Which key does this archive need?
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restoring" class="md-nav__link">
+    Restoring
+  </a>
+  
+    <nav class="md-nav" aria-label="Restoring">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#manual-equivalent" class="md-nav__link">
+    Manual equivalent
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#restoring-node-managers" class="md-nav__link">
+    Restoring node managers
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#component-data" class="md-nav__link">
+    Component data
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backup-hygiene" class="md-nav__link">
+    Backup hygiene
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../postgres-backup/" class="md-nav__link">
+        PostgreSQL Backup & Restore
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patch-system/" class="md-nav__link">
+        Patch System
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../license/" class="md-nav__link">
+        License Manager
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config-runtime-only/" class="md-nav__link">
+        Config Change Gate
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          Components
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_6">
+          <span class="md-nav__icon md-icon"></span>
+          Components
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/catalog/" class="md-nav__link">
+        Catalog
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/versions/" class="md-nav__link">
+        Versions
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+          Operations
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_7">
+          <span class="md-nav__icon md-icon"></span>
+          Operations
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/cluster-operations/" class="md-nav__link">
+        Cluster Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/component-operations/" class="md-nav__link">
+        Component Operations
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/nginx-proxy/" class="md-nav__link">
+        Nginx Reverse Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/configuration/" class="md-nav__link">
+        Configuration Reference
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/jvm-tuning/" class="md-nav__link">
+        JVM & Heap Tuning
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/upgrade/" class="md-nav__link">
+        Upgrade
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/cli/" class="md-nav__link">
+        Command Line (changoctl)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+          API Reference
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_8">
+          <span class="md-nav__icon md-icon"></span>
+          API Reference
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/control-plane/" class="md-nav__link">
+        Control Plane
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/components/" class="md-nav__link">
+        Component Instances
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/security/" class="md-nav__link">
+        Security
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/patch-backup/" class="md-nav__link">
+        Patches & Backup
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/postgres/" class="md-nav__link">
+        PostgreSQL
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/polaris/" class="md-nav__link">
+        Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ontul/" class="md-nav__link">
+        Ontul
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino/" class="md-nav__link">
+        Trino
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/trino-gateway/" class="md-nav__link">
+        Trino Gateway
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/spark/" class="md-nav__link">
+        Spark
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/flink/" class="md-nav__link">
+        Flink
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kafka/" class="md-nav__link">
+        Kafka
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/schema-registry/" class="md-nav__link">
+        Schema Registry
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kiok/" class="md-nav__link">
+        Kiok
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ui-proxy/" class="md-nav__link">
+        UI Proxy
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/mium/" class="md-nav__link">
+        Mium
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/neorunbase/" class="md-nav__link">
+        NeoRunBase
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/itdastream/" class="md-nav__link">
+        ItdaStream
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/shannonstore/" class="md-nav__link">
+        ShannonStore
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+      
+      
+      
+
+  
+  
+  
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+      
+      
+      
+      <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+      
+      
+      
+        <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+          Tutorials
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+        <label class="md-nav__title" for="__nav_9">
+          <span class="md-nav__icon md-icon"></span>
+          Tutorials
+        </label>
+        <ul class="md-nav__list" data-md-scrollfix>
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        Overview
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-0-foundation/" class="md-nav__link">
+        Phase 0 — Foundation Install
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-1-trino-iceberg-rbac/" class="md-nav__link">
+        Phase 1 — Trino + Iceberg + RBAC
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2-spark-iceberg/" class="md-nav__link">
+        Phase 2 — Spark + Iceberg
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-2b-spark-via-livy/" class="md-nav__link">
+        Phase 2b — Spark via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3-kiok-spark/" class="md-nav__link">
+        Phase 3 — kiok DAG (SSH to Spark master)
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-3b-kiok-via-livy/" class="md-nav__link">
+        Phase 3b — kiok DAG via Livy REST
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-4-iceberg-maintenance/" class="md-nav__link">
+        Phase 4 — Iceberg table maintenance
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-5-kafka-flink-iceberg/" class="md-nav__link">
+        Phase 5 — Kafka + Flink + Iceberg streaming
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-6-kiok-livy-spark-iceberg-polaris/" class="md-nav__link">
+        Phase 6 — kiok native livy task + Polaris
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/phase-7-kiok-dag-trino-ontul-via-gateway/" class="md-nav__link">
+        Phase 7 — kiok DAG (trino-gw + ontul)
+      </a>
+    </li>
+  
+
+            
+          
+        </ul>
+      </nav>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="backup-restore">Backup &amp; Restore</h1>
+<p>Chango's control-plane state — KMS, IAM, component inventory — lives in three RocksDB stores on the master. The built-in <code>BackupService</code> packs all three (plus the patch library and a manifest) into a single <code>tar.gz</code> and uploads it to an S3-compatible target on demand or on a schedule. <code>chango-cli backup</code> is the operator side: list archives, check which master key one needs, and restore.</p>
+<h2 id="what-is-in-a-backup">What is in a backup</h2>
+<p>The archive stores <strong>absolute paths</strong>, so it extracts back over the same locations it came from.</p>
+<table>
+<thead>
+<tr>
+<th>Archive entry</th>
+<th>Default location</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KMS RocksDB</td>
+<td><code>&lt;base.data.dir&gt;/master/kms</code></td>
+<td>The keystore — versioned KEKs, sealed under the master key</td>
+</tr>
+<tr>
+<td>IAM RocksDB</td>
+<td><code>&lt;base.data.dir&gt;/master/iam</code></td>
+<td>Users, groups, policies, access keys</td>
+</tr>
+<tr>
+<td>Metadata RocksDB</td>
+<td><code>&lt;base.data.dir&gt;/master/metadata</code></td>
+<td>Component inventory, per-cluster settings (including managed product master keys), gateway topology, nginx state, <code>backup.s3.*</code> config, retired product keys</td>
+</tr>
+<tr>
+<td>Patch library</td>
+<td><code>&lt;base.data.dir&gt;/master/patches</code></td>
+<td>Every patch tarball uploaded via <code>POST /admin/api/patch/upload</code>, plus its parsed manifest. Included only if the directory exists</td>
+</tr>
+<tr>
+<td><code>manifest.json</code></td>
+<td>generated</td>
+<td>See below</td>
+</tr>
+</tbody>
+</table>
+<p>Including the patch library means a fresh-install restore can re-serve every previously-uploaded patch without the operator re-uploading from the build host. Followers catch up via PATCH_INDEX / PATCH_FETCH automatically — see <a href="../patch-system/#non-leader-catch-up-pr-5">Patch System</a>.</p>
+<h3 id="manifestjson">manifest.json</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;backupId&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;20260808T024859-59e9eb89&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;createdAt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-08-08T02:48:59.697788815Z&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&quot;hostname&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ip-172-31-4-142&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">&quot;changoVersion&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3.1.0&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">&quot;kmsRocksDbPath&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/opt/chango/data/master/kms&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">&quot;iamRocksDbPath&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/opt/chango/data/master/iam&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">&quot;metadataRocksDbPath&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/opt/chango/data/master/metadata&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">&quot;masterKeyEnv&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;CHANGO_MASTER_KEY&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nt">&quot;masterKeyFingerprint&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ea65f9199a78782a&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="nt">&quot;s3Endpoint&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;http://shannon-api:8081&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nt">&quot;s3Bucket&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;chango-backups&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="nt">&quot;s3Region&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;us-east-1&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="nt">&quot;s3ObjectPrefix&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;chango-backups/&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="nt">&quot;s3PathStyle&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;true&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span><span class="nt">&quot;patchesDir&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/opt/chango/data/master/patches&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span><span class="nt">&quot;patchesIncluded&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">}</span>
+</code></pre></div>
+<p>Two fields exist for reasons worth knowing:</p>
+<ul>
+<li><strong><code>masterKeyFingerprint</code></strong> — the non-secret fingerprint of the key that seals this archive. It is the only way to tell <em>which</em> key opens a given archive once a rotation has happened; without it a wrong-key restore is discovered only when the master refuses to start. See <a href="#which-key-does-this-archive-need">which key does this archive need</a>.</li>
+<li><strong>The <code>s3*</code> fields</strong> — restoring after a total loss means reaching S3 <em>before</em> the metadata store (which holds <code>backup.s3.*</code>) exists. The non-secret half of that config therefore travels inside the archive. Credentials deliberately do not.</li>
+</ul>
+<p>The RocksDB paths are recorded <strong>absolute</strong>, resolved the same way <code>tar</code> resolved them. Restore uses them to move the existing directories aside before extracting; a relative path would resolve against the restoring process's working directory, protect the wrong directory, and then extract on top of the real one.</p>
+<h2 id="what-is-not-in-a-backup">What is NOT in a backup</h2>
+<ul>
+<li><strong>The master key.</strong> Chango never persists it — it is an environment variable held in process memory. The operator stores it out-of-band and re-supplies it at restore time. Without it the archive is mathematically undecryptable. See <a href="../kms/#root-of-trust--the-master-key">KMS</a>.</li>
+<li>
+<p><strong>Per-component data</strong> — Iceberg files on ShannonStore, NeoRunBase tables, ItdaStream topics, Kafka logs, kiok workflow state. Chango's backup is the <em>control-plane</em> backup; each component backs up its own data.</p>
+<p>The exception is <strong>PostgreSQL</strong>, which chango does back up — see <a href="../postgres-backup/">PostgreSQL Backup &amp; Restore</a>. It is separate from this archive because the omission matters more there than elsewhere: Polaris keeps its metastore in a managed PostgreSQL, and that metastore is the only record of which Iceberg tables exist and where their metadata lives. It shares this page's <code>backup.s3.*</code> destination and differs only in object prefix.
+- <strong>Logs</strong> — <code>/var/log/chango</code> is operational and excluded.</p>
+</li>
+</ul>
+<h2 id="configuration">Configuration</h2>
+<p>All keys live in the metadata store (envelope-encrypted) and are set through the admin UI or <code>POST /admin/api/backup/config</code>. They are <strong>runtime config</strong>, not <code>chango.properties</code> entries — see <a href="../config-runtime-only/">Config Change Gate</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backup.s3.endpoint</code></td>
+<td>—</td>
+<td><code>https://s3.&lt;region&gt;.amazonaws.com</code>, <code>http://&lt;shannonstore-api&gt;:8081</code>, a MinIO URL, …</td>
+</tr>
+<tr>
+<td><code>backup.s3.region</code></td>
+<td><code>us-east-1</code></td>
+<td>SigV4 region; anything for non-AWS providers</td>
+</tr>
+<tr>
+<td><code>backup.s3.bucket</code></td>
+<td>—</td>
+<td>Must already exist</td>
+</tr>
+<tr>
+<td><code>backup.s3.object-prefix</code></td>
+<td><code>chango-backups/</code></td>
+<td>Key prefix inside the bucket. A trailing <code>/</code> is added when missing, so <code>chango-backups</code> and <code>chango-backups/</code> both produce <code>chango-backups/&lt;id&gt;.tar.gz</code></td>
+</tr>
+<tr>
+<td><code>backup.s3.path-style</code></td>
+<td><code>true</code></td>
+<td><code>false</code> for virtual-hosted addressing</td>
+</tr>
+<tr>
+<td><code>backup.s3.access-key</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>backup.s3.secret-key</code></td>
+<td>—</td>
+<td>Returned as <code>&lt;set&gt;</code> by <code>GET</code>, never echoed back</td>
+</tr>
+<tr>
+<td><code>backup.s3.sse</code></td>
+<td><code>AES256</code></td>
+<td>Server-side encryption to request; <code>none</code> disables it</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title"><code>AES256</code> fails on a store without a KMS</p>
+<p>The default asks the endpoint to encrypt at rest. Endpoints that do not
+implement it — MinIO with no KMS configured, several S3-compatible stores —
+reject the upload with <code>HTTP 501 NotImplemented</code>, and the console shows only
+a 500. Set it to <code>none</code> there; the archive is KMS envelope-encrypted by
+chango either way, so this is a second layer, not the only one.</p>
+</div>
+<p>| <code>backup.retention.days</code> | <code>0</code> | <code>0</code> keeps archives forever |
+| <code>backup.cron</code> | <em>(empty)</em> | 5-field UNIX cron; empty disables scheduled runs |</p>
+<p><code>GET /admin/api/backup/config</code> additionally returns two read-only values: <code>backup.cron.nextFireTime</code> and <code>backup.masterKeyFingerprint</code> (the key a restore of today's archives will need).</p>
+<h3 id="server-side-encryption-is-an-explicit-choice">Server-side encryption is an explicit choice</h3>
+<p>The archive is already envelope-encrypted by chango, so SSE is defence in depth rather than the primary control. It is still requested by default, because AWS S3 always supports it.</p>
+<p>Not every S3-compatible store does. <strong>MinIO without a configured KMS answers <code>501 NotImplemented</code></strong>, and the upload fails outright:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>PUT chango-backups/20260808T013432.tar.gz failed: HTTP 501 — this endpoint does not
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>implement server-side encryption (AES256). Either configure a KMS on it, or set
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>backup.s3.sse=none to upload without SSE (the archive is still KMS
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>envelope-encrypted by chango itself).
+</code></pre></div>
+<p>Chango does <strong>not</strong> silently retry without SSE. Quietly downgrading an encryption setting is exactly the kind of change that should never happen behind an operator's back, so the failure explains the trade-off and leaves the decision in config. Set <code>backup.s3.sse = none</code> for such endpoints; the <code>run</code> response echoes back which value was applied.</p>
+<h3 id="retention">Retention</h3>
+<p><code>backup.retention.days &gt; 0</code> deletes archives under the configured prefix that are older than the window. Pruning happens <strong>after</strong> a successful upload, never before, so a failed backup can never be the thing that deletes the last good archive. Objects whose <code>LastModified</code> the endpoint does not report are left alone rather than guessed at.</p>
+<div class="admonition warning">
+<p class="admonition-title">Keep product master keys at least as long as archives</p>
+<p>An archive is worthless without the key that opens it. <code>backup.retention.days</code> is therefore the floor for how long a deleted product cluster's master key stays retrievable — see <a href="../product-master-keys/#retention">Product master keys</a>.</p>
+</div>
+<h2 id="triggering-a-backup">Triggering a backup</h2>
+<h3 id="admin-ui">Admin UI</h3>
+<p><strong>Settings → Backup</strong> — fill in the S3 fields, retention, SSE and cron, then <strong>Save</strong>; <strong>Run backup now</strong> triggers one immediately. The page also shows the master-key fingerprint a restore will require. Destination config is persisted envelope-encrypted in the metadata store.</p>
+<h3 id="rest-api">REST API</h3>
+<p>Config is a <strong><code>POST</code> merge-update of flat keys</strong> — send only what you want to change:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="s1">    &quot;backup.s3.endpoint&quot;: &quot;http://shannon-api:8081&quot;,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="s1">    &quot;backup.s3.region&quot;: &quot;us-east-1&quot;,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s1">    &quot;backup.s3.bucket&quot;: &quot;chango-backups&quot;,</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s1">    &quot;backup.s3.object-prefix&quot;: &quot;prod/&quot;,</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s1">    &quot;backup.s3.path-style&quot;: &quot;true&quot;,</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s1">    &quot;backup.s3.access-key&quot;: &quot;...&quot;,</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s1">    &quot;backup.s3.secret-key&quot;: &quot;...&quot;,</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s1">    &quot;backup.s3.sse&quot;: &quot;AES256&quot;,</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s1">    &quot;backup.retention.days&quot;: &quot;30&quot;,</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s1">    &quot;backup.cron&quot;: &quot;0 2 * * *&quot;</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="s1">  }&#39;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/backup/config
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># → {&quot;status&quot;:&quot;ok&quot;}</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># or, when the saved settings cannot actually upload:</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># → {&quot;status&quot;:&quot;ok&quot;,&quot;warnings&quot;:[&quot;a test upload to s3://chango-backups/prod/.chango-preflight-1a2b3c4d failed: …&quot;,</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1">#                              &quot;this endpoint does not implement the server-side encryption you asked for — set backup.s3.sse=none …&quot;]}</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/backup/run
+</code></pre></div>
+<p><code>run</code> answers with:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">&quot;backupId&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;20260808T024859-59e9eb89&quot;</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">&quot;objectKey&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;prod/20260808T024859-59e9eb89.tar.gz&quot;</span><span class="p">,</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">&quot;sizeBytes&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">101864</span><span class="p">,</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">&quot;createdAt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-08-08T02:48:59.7Z&quot;</span><span class="p">,</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nt">&quot;masterKeyFingerprint&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ea65f9199a78782a&quot;</span><span class="p">,</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">&quot;serverSideEncryption&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;AES256&quot;</span><span class="p">,</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="nt">&quot;pruned&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">}</span>
+</code></pre></div>
+<p><code>POST /admin/api/backup/config</code> and <code>POST /admin/api/backup/run</code> are leader-only; an invalid cron is rejected with <code>400</code> at save time rather than silently never firing. Every <code>/admin/api/backup/*</code> route runs on the admin worker pool, off the HTTP event loop, because it waits on object storage.</p>
+<h3 id="saving-tests-the-destination">Saving tests the destination</h3>
+<p>After a save, the leader uploads a 2-byte probe object
+(<code>&lt;prefix&gt;.chango-preflight-&lt;8 hex&gt;</code>) with the saved settings and deletes it
+again. If that fails, the save <strong>still happens</strong> and the response carries
+<code>warnings</code> — the console shows them under the form. A <code>501</code> from the store adds
+a second line naming the cause and the fix: set <code>backup.s3.sse=none</code> (the archive
+is KMS envelope-encrypted by chango either way) or configure a KMS on the store,
+and <em>scheduled runs would fail the same way</em>. A probe that uploads but cannot be
+deleted is reported too — backups will work, but retention will not prune.</p>
+<p>The check is advisory on purpose: the store may legitimately be down right now,
+and refusing to record the operator's configuration because of that would be
+worse than a warning. The default <code>sse=AES256</code> against a MinIO without a KMS is
+the case it exists for — before it, the save looked fine and the first failure
+arrived at the cron hour on a master nobody was watching.</p>
+<h3 id="run-history">Run history</h3>
+<p>Every attempt — manual or scheduled — is recorded, success or failure:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$BASE</span>/admin/api/backup/runs
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">[</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="p">{</span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="s2">&quot;2026-10-27T19:13:00Z&quot;</span><span class="p">,</span><span class="nt">&quot;trigger&quot;</span><span class="p">:</span><span class="s2">&quot;cron&quot;</span><span class="p">,</span><span class="nt">&quot;outcome&quot;</span><span class="p">:</span><span class="s2">&quot;ok&quot;</span><span class="p">,</span><span class="nt">&quot;elapsedMs&quot;</span><span class="p">:</span><span class="mi">2140</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">   </span><span class="nt">&quot;backupId&quot;</span><span class="p">:</span><span class="s2">&quot;20261027T191300-…&quot;</span><span class="p">,</span><span class="nt">&quot;objectKey&quot;</span><span class="p">:</span><span class="s2">&quot;chango/20261027T191300-….tar.gz&quot;</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">   </span><span class="nt">&quot;sizeBytes&quot;</span><span class="p">:</span><span class="mi">1777090</span><span class="p">,</span><span class="nt">&quot;serverSideEncryption&quot;</span><span class="p">:</span><span class="s2">&quot;none&quot;</span><span class="p">,</span><span class="nt">&quot;prunedCount&quot;</span><span class="p">:</span><span class="mi">0</span><span class="p">},</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="p">{</span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="s2">&quot;2026-10-27T19:11:00Z&quot;</span><span class="p">,</span><span class="nt">&quot;trigger&quot;</span><span class="p">:</span><span class="s2">&quot;cron&quot;</span><span class="p">,</span><span class="nt">&quot;outcome&quot;</span><span class="p">:</span><span class="s2">&quot;failed&quot;</span><span class="p">,</span><span class="nt">&quot;elapsedMs&quot;</span><span class="p">:</span><span class="mi">310</span><span class="p">,</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">   </span><span class="nt">&quot;error&quot;</span><span class="p">:</span><span class="s2">&quot;PUT chango/… failed: HTTP 501 — this endpoint does not implement server-side encryption (AES256) …&quot;</span><span class="p">}</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">]</span>
+</code></pre></div>
+<p>Newest first, the last 50 attempts (<code>error</code> truncated to 600 characters). The
+history is kept in replicated config, so <code>GET /admin/api/backup/runs</code> answers the
+same on a follower as on the leader. Recording never hides the outcome: a failed
+<code>POST /admin/api/backup/run</code> still answers with the error.</p>
+<p><strong>Settings → Backup</strong> shows it as <strong>Recent runs</strong> — <em>When</em>, <em>Trigger</em>, <em>Outcome</em>,
+<em>Size</em>, <em>Took</em>, <em>Object / error</em>. When nothing has run yet the table says: <em>No
+backup has run yet. A scheduled run reports here — if the cron is set and this
+stays empty, the schedule is not firing.</em> Before this table, a failed scheduled
+run was one <code>WARN</code> line in the log of whichever master was leader that night.
+The table shows 10 runs per page.</p>
+<h3 id="archives-in-the-bucket">Archives in the bucket</h3>
+<p>The run history keeps the last 50 attempts; the bucket keeps every archive retention has not
+deleted — with <code>backup.retention.days</code> at its default <code>0</code>, an hourly cron writes 720 a month. The
+archives themselves are listed live from the store, newest first, one page at a time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOK</span><span class="s2">&quot;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BASE</span><span class="s2">/admin/api/backup/archives?limit=10&amp;offset=0&quot;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># {&quot;items&quot;:[{&quot;backupId&quot;:&quot;20261031T030000-1f2e3d4c&quot;,</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1">#            &quot;objectKey&quot;:&quot;chango-backups/20261031T030000-1f2e3d4c.tar.gz&quot;,</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1">#            &quot;sizeBytes&quot;:1777090,&quot;lastModified&quot;:&quot;2026-10-31T03:00:01Z&quot;}, …],</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1">#  &quot;total&quot;:214,&quot;offset&quot;:0,&quot;limit&quot;:10}</span>
+</code></pre></div>
+<p><code>limit</code> defaults to 10 and is capped at 200; a non-numeric value answers <code>400</code>, and a destination
+that is not configured yet answers <code>409</code>. <strong>Settings → Backup</strong> shows the same list as <strong>Archives in
+the bucket</strong> with <em>Prev</em> / <em>Next</em> — the place to pick the object key for <code>chango-cli backup restore</code>.</p>
+<h3 id="https-with-a-private-ca">HTTPS with a private CA</h3>
+<p>The backup upload is made by the control plane itself, not by a component. If
+the endpoint presents a certificate from a corporate CA, register that CA on
+<strong>Settings → Trust Store</strong> — it applies to the next call without a restart. A
+CA registered only on a component does not reach these calls. See
+<a href="../trust-store/">Trust Store</a>.</p>
+<h3 id="schedule">Schedule</h3>
+<table>
+<thead>
+<tr>
+<th>Cron</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0 2 * * *</code></td>
+<td>Daily at 02:00</td>
+</tr>
+<tr>
+<td><code>0 */6 * * *</code></td>
+<td>Every 6 hours</td>
+</tr>
+<tr>
+<td><code>0 3 * * 0</code></td>
+<td>Sundays at 03:00</td>
+</tr>
+</tbody>
+</table>
+<p>Every master arms the scheduler — the expression lives in replicated config — but <strong>only the leader actually runs the backup</strong>. A follower's metadata store trails the leader, so its archive would be slightly stale, and with retention enabled two masters would prune concurrently. Followers keep the schedule armed, so a new leader picks up the very next window. Leave <code>backup.cron</code> empty to disable scheduled runs; <strong>Run backup now</strong> still works.</p>
+<h2 id="inspecting-archives">Inspecting archives</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>$<span class="w"> </span>/opt/chango/bin/chango-cli.sh<span class="w"> </span>backup<span class="w"> </span>list
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>BACKUP-ID<span class="w">                                              </span>SIZE<span class="w">  </span>LAST-MODIFIED
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>20260808T024859-59e9eb89<span class="w">                             </span><span class="m">101864</span><span class="w">  </span><span class="m">2026</span>-08-08T02:48:59.6Z
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>20260808T013916-eb4600af<span class="w">                              </span><span class="m">73545</span><span class="w">  </span><span class="m">2026</span>-08-08T01:39:16.4Z
+</code></pre></div>
+<p>S3 coordinates are resolved in this order: command-line flags → <code>$CHANGO_BACKUP_S3_*</code> env vars → the running master's own config (read over the admin socket, which requires <code>$CHANGO_MASTER_KEY</code>). The last source is a convenience for <code>list</code> / <code>inspect</code>; <strong>restore cannot use it</strong>, because restore runs with the master stopped.</p>
+<h3 id="which-key-does-this-archive-need">Which key does this archive need?</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>$<span class="w"> </span>/opt/chango/bin/chango-cli.sh<span class="w"> </span>backup<span class="w"> </span>inspect<span class="w"> </span>--backup-id<span class="w"> </span>20260808T024859-59e9eb89
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>backupId<span class="w">        </span>:<span class="w"> </span>20260808T024859-59e9eb89
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>createdAt<span class="w">       </span>:<span class="w"> </span><span class="m">2026</span>-08-08T02:48:59.697788815Z
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>changoVersion<span class="w">   </span>:<span class="w"> </span><span class="m">3</span>.1.0
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>sizeBytes<span class="w">       </span>:<span class="w"> </span><span class="m">101864</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>kms<span class="w"> </span>dir<span class="w">         </span>:<span class="w"> </span>/opt/chango/data/master/kms
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>iam<span class="w"> </span>dir<span class="w">         </span>:<span class="w"> </span>/opt/chango/data/master/iam
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>metadata<span class="w"> </span>dir<span class="w">    </span>:<span class="w"> </span>/opt/chango/data/master/metadata
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>patches<span class="w"> </span>included:<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>requires<span class="w"> </span>master<span class="w"> </span>key<span class="w"> </span>fp<span class="w"> </span>:<span class="w"> </span>ea65f9199a78782a
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>this<span class="w"> </span>host<span class="w"> </span>holds<span class="w">        </span>:<span class="w"> </span>251b8c532ce30e9b
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>restorable<span class="w"> </span>here<span class="w">        </span>:<span class="w"> </span>NO
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>Supply<span class="w"> </span>that<span class="w"> </span>key<span class="w"> </span>as<span class="w"> </span><span class="nv">$CHANGO_MASTER_KEY</span><span class="w"> </span><span class="o">(</span>or<span class="w"> </span>add<span class="w"> </span>it<span class="w"> </span>to<span class="w"> </span><span class="nv">$CHANGO_MASTER_KEY_PREVIOUS</span><span class="o">)</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>before<span class="w"> </span>restoring.<span class="w"> </span>Without<span class="w"> </span>it<span class="w"> </span>this<span class="w"> </span>archive<span class="w"> </span>cannot<span class="w"> </span>be<span class="w"> </span>decrypted<span class="w"> </span>—
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>the<span class="w"> </span>key<span class="w"> </span>is<span class="w"> </span>deliberately<span class="w"> </span>never<span class="w"> </span>included<span class="w"> </span><span class="k">in</span><span class="w"> </span>the<span class="w"> </span>backup.
+</code></pre></div>
+<p><code>inspect</code> exits non-zero when the archive is not restorable on this host, so it can gate a restore in a script. Add the retired key to <code>$CHANGO_MASTER_KEY_PREVIOUS</code> and it flips to <code>YES</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>requires master key fp : ea65f9199a78782a
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>this host holds        : 251b8c532ce30e9b, ea65f9199a78782a
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>restorable here        : YES
+</code></pre></div>
+<p>This is what makes a master-key rotation safe for existing archives — see <a href="../kms/#rotating-the-master-key">Rotating the master key</a>.</p>
+<p>Archives written before fingerprints were recorded report <code>master key : NOT RECORDED</code> and can only be matched by their <code>createdAt</code> against your own key history.</p>
+<h2 id="restoring">Restoring</h2>
+<p>Restore replaces the master's own RocksDB directories, which cannot be swapped under a live process holding their <code>LOCK</code>s. It therefore runs from a separate process with the master <strong>stopped</strong> — which is also why it is not a REST call, and why the S3 credentials must come from flags or env rather than from the metadata store that is being restored.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CHANGO_MASTER_KEY</span><span class="o">=</span>&lt;the<span class="w"> </span>key<span class="w"> </span>that<span class="w"> </span>archive<span class="w"> </span>needs&gt;<span class="w">      </span><span class="c1"># check with `backup inspect`</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>chango<span class="w"> </span>/opt/chango/bin/stop-master.sh
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>sudo<span class="w"> </span>-u<span class="w"> </span>chango<span class="w"> </span>env<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span><span class="nv">JAVA_HOME</span><span class="o">=</span>/opt/java-17<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="nv">CHANGO_MASTER_KEY</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$CHANGO_MASTER_KEY</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span><span class="nv">CHANGO_BACKUP_S3_ENDPOINT</span><span class="o">=</span>http://shannon-api:8081<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span><span class="nv">CHANGO_BACKUP_S3_BUCKET</span><span class="o">=</span>chango-backups<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span><span class="nv">CHANGO_BACKUP_S3_ACCESS_KEY</span><span class="o">=</span>...<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span><span class="nv">CHANGO_BACKUP_S3_SECRET_KEY</span><span class="o">=</span>...<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">  </span>/opt/chango/bin/chango-cli.sh<span class="w"> </span>backup<span class="w"> </span>restore<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">      </span>--backup-id<span class="w"> </span>20260808T024859-59e9eb89<span class="w"> </span>--chown<span class="w"> </span>chango:chango<span class="w"> </span>--yes
+</code></pre></div>
+<p>What <code>restore</code> does, in order:</p>
+<ol>
+<li><strong>Refuses if a master is answering</strong> the admin socket, naming <code>stop-master.sh</code>.</li>
+<li><strong>Verifies the master key</strong> against the manifest fingerprint <em>before</em> touching any directory. A wrong key stops here with nothing changed.</li>
+<li><strong>Moves the existing directories aside</strong> to <code>&lt;dir&gt;.before-restore-&lt;epochMillis&gt;</code>. Extracting over them would leave stale SST files behind and corrupt the RocksDB.</li>
+<li><strong>Extracts</strong> the archive (<code>tar -xzf … -C /</code>), excluding the manifest entry — it is already parsed in memory, and it would otherwise land at <code>/</code>.</li>
+<li><strong>Rolls the directories back</strong> if extraction fails, so a failed restore never leaves the master with no KMS/IAM/metadata. If the rollback itself fails, it prints where the preserved copies are.</li>
+<li><strong><code>chown -R</code></strong> to the user given by <code>--chown</code> (tar restores as the invoking user).</li>
+<li><strong>Opens the restored keystore</strong> and reports <code>verified: restored keystore opens with the supplied master key</code>. This is the check that turns "the restore looked fine but the master will not start" into an error at restore time.</li>
+</ol>
+<p>Then start the master, re-passing the same <code>-D</code> arguments the cluster was first started with — chango does not persist them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>chango<span class="w"> </span>-E<span class="w"> </span>/opt/chango/bin/start-master.sh<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">    </span>-Dchango.zk.serverList<span class="o">=</span>host1:2181,host2:2181,host3:2181<span class="w"> </span>-Dchango.zk.rootPath<span class="o">=</span>/chango
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Multi-master: restore one node only</p>
+<p>Restore the node you want to be authoritative, then clear the <strong>other</strong> masters' KMS / IAM / metadata directories before starting them — they re-sync from the leader. Restoring several nodes independently gives you several divergent copies of the same cluster.</p>
+</div>
+<h3 id="manual-equivalent">Manual equivalent</h3>
+<p>If you cannot use the CLI (for example, an archive whose manifest predates absolute paths), the same steps by hand:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>chango<span class="w"> </span>/opt/chango/bin/stop-master.sh
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>sudo<span class="w"> </span>mv<span class="w"> </span>/opt/chango/data/master/kms<span class="o">{</span>,.old<span class="o">}</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>sudo<span class="w"> </span>mv<span class="w"> </span>/opt/chango/data/master/iam<span class="o">{</span>,.old<span class="o">}</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>sudo<span class="w"> </span>mv<span class="w"> </span>/opt/chango/data/metadata<span class="o">{</span>,.old<span class="o">}</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>sudo<span class="w"> </span>tar<span class="w"> </span>-xzf<span class="w"> </span>&lt;archive&gt;.tar.gz<span class="w"> </span>-C<span class="w"> </span>/<span class="w"> </span>--exclude<span class="o">=</span><span class="s1">&#39;chango-backup-manifest-*.json&#39;</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>chango:chango<span class="w"> </span>/opt/chango/data
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CHANGO_MASTER_KEY</span><span class="o">=</span>&lt;key<span class="w"> </span><span class="k">for</span><span class="w"> </span>that<span class="w"> </span>archive&gt;
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>sudo<span class="w"> </span>-u<span class="w"> </span>chango<span class="w"> </span>-E<span class="w"> </span>/opt/chango/bin/start-master.sh<span class="w"> </span>-Dchango.zk.serverList<span class="o">=</span>…<span class="w"> </span>-Dchango.zk.rootPath<span class="o">=</span>/chango
+</code></pre></div>
+<p>During a restore, drive the master by hand through <code>bin/start-master.sh</code> / <code>bin/stop-master.sh</code> with the master key in the environment. On an ansible install, stop the control node's boot-recovery from interfering for the duration: stop the platform with <code>stop.yml</code> (the heal timer leaves hosts stopped by <code>stop.yml</code> alone).</p>
+<h3 id="restoring-node-managers">Restoring node managers</h3>
+<p>NMs hold no authoritative state. Once the master is back, NMs still alive against the same ZooKeeper re-register automatically. Lost NMs can be reinstalled with <a href="../../installation/automated/#adding-a-node-manager-later-add-nodemanageryml"><code>add-nodemanager.yml</code></a> or the <a href="../../operations/cluster-operations/#add-another-node-manager">manual recipe</a>; the leader re-attaches component instances bound to that nodeId.</p>
+<h3 id="component-data">Component data</h3>
+<p>Restoring the master gives back the component <strong>inventory</strong> — which instance lives on which NM with which configuration — not component data. After the inventory is back and the clusters are visible in the admin UI, start each cluster again; the component process reads its own data from its still-present data dir. If a product's data dir was lost too, note that its master key is what decrypts it: see <a href="../product-master-keys/">Product master keys</a>.</p>
+<h2 id="backup-hygiene">Backup hygiene</h2>
+<ul>
+<li>Treat every archive as cluster-confidential. Chango-side encryption is intact, but the archive is everything an attacker needs to impersonate your control plane if they ever learn the master key.</li>
+<li><strong>Never store the master key in the same bucket as the archives.</strong> One compromise would otherwise hand over both halves.</li>
+<li>Keep retired master keys as long as the archives sealed under them. <code>backup inspect</code> tells you which fingerprint each archive needs.</li>
+<li>Test a restore. A backup you have never restored from is a backup you do not have — and <code>restore</code> now verifies the keystore actually opens, so a test restore gives a real answer.</li>
+</ul>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var tab,labels=set.querySelector(".tabbed-labels");for(tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+            Back to top
+          </button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © <script>document.write(new Date().getFullYear())</script> Cloud Chef Labs, Inc. All rights reserved. <a href="mailto:admin@cloudchef-labs.com">admin@cloudchef-labs.com</a>
+
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "navigation.top", "search.suggest", "search.highlight", "content.tabs.link", "content.code.annotation", "content.code.copy", "header.autohide"], "search": "../../assets/javascripts/workers/search.74e28a9f.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "3.1.0", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.220ee61c.min.js"></script>
+      
+    
+  </body>
+</html>
