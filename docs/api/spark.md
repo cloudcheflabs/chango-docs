@@ -10,7 +10,7 @@ Cluster routes of this component return the cluster record. Secret settings (pas
 {
   "clusterId": "spark-1",
   "componentType": "spark",
-  "version": "1.4.1",
+  "version": "4.1.4",
   "status": "RUNNING",
   "createdAt": 1795219200000,
   "lastUpdatedAt": 1795219260000,
@@ -70,8 +70,8 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/spark/install-defaults
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `clusterId` | string |  | Optional — auto-generated (spark-) when blank. |
-| `version` | string | `"3.5.8"` |  |
-| `packageFile` | string | `"spark/spark-3.5.8-bin-hadoop3.tgz"` | Package path under the master's components dir. |
+| `version` | string | `"4.1.4"` |  |
+| `packageFile` | string | `"spark/spark-4.1.4-bin-hadoop3.tgz"` | Package path under the master's components dir. |
 | `masterNodes` | list |  | One NM nodeId per Master instance. |
 | `workerNodes` | list |  | One NM nodeId per Worker instance. |
 | `historyServerNodes` | list |  | Optional — one NM nodeId per History Server instance. |
@@ -95,7 +95,7 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/spark/install-defaults
 | `logDir` | string |  | Absolute directory for the daemon logs AND the executor/job logs (SPARK_WORKER_DIR) — streaming jobs are the ones that fill a disk. |
 
 ```bash
-curl -s -X POST "https://node-1.example.com:8080/admin/api/spark" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "3.5.8", "packageFile": "spark/spark-3.5.8-bin-hadoop3.tgz", "installBaseDir": "/opt/components", "eventLogEnabled": false}'
+curl -s -X POST "https://node-1.example.com:8080/admin/api/spark" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "4.1.4", "packageFile": "spark/spark-4.1.4-bin-hadoop3.tgz", "installBaseDir": "/opt/components", "eventLogEnabled": false}'
 ```
 
 ## GET `/admin/api/spark/{id}` { #get-admin-api-spark-id }

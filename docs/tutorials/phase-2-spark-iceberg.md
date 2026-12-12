@@ -67,7 +67,7 @@ The chango installer auto-wires:
 
 - The `chango-spark-authz` extension (table-level allow/deny against Ontul IAM).
 - The Hadoop S3A connector jars (`hadoop-aws` + `aws-java-sdk-bundle`) so `spark.eventLog.dir=s3a://…` and `s3a://…` job artifacts work out of the box. Vanilla Spark does not include these.
-- The Iceberg Spark runtime jars (`iceberg-spark-runtime-3.5_2.12` + `iceberg-aws-bundle`) so Iceberg catalogs work without `--packages` (which is unusable in air-gapped environments) and without fat-jarring Iceberg into every Java uberjar.
+- The Iceberg Spark runtime jars (`iceberg-spark-runtime-4.1_2.13` + `iceberg-aws-bundle`) so Iceberg catalogs work without `--packages` (which is unusable in air-gapped environments) and without fat-jarring Iceberg into every Java uberjar.
 - JDK 17 `--add-opens` defaults on driver and executor so Spark Tungsten and Iceberg run cleanly on Java 17.
 
 Create the bucket Spark will spool event logs into:
@@ -89,20 +89,20 @@ Spark standalone runs cluster-mode drivers on workers, so the jar must be self-c
   <!-- chango Spark already ships all four jars in jars/ — provided keeps the uberjar lean. -->
   <dependency>
     <groupId>org.apache.spark</groupId>
-    <artifactId>spark-sql_2.12</artifactId>
-    <version>3.5.8</version>
+    <artifactId>spark-sql_2.13</artifactId>
+    <version>4.1.4</version>
     <scope>provided</scope>
   </dependency>
   <dependency>
     <groupId>org.apache.iceberg</groupId>
-    <artifactId>iceberg-spark-runtime-3.5_2.12</artifactId>
-    <version>1.6.1</version>
+    <artifactId>iceberg-spark-runtime-4.1_2.13</artifactId>
+    <version>1.12.0</version>
     <scope>provided</scope>
   </dependency>
   <dependency>
     <groupId>org.apache.iceberg</groupId>
     <artifactId>iceberg-aws-bundle</artifactId>
-    <version>1.6.1</version>
+    <version>1.12.0</version>
     <scope>provided</scope>
   </dependency>
   <!-- your business deps (not provided) — e.g. -->
@@ -308,7 +308,7 @@ What each line does:
 - `--py-files s3a://spark-jobs/utils.zip` — Spark downloads the zip once, adds it to `sys.path` on every executor + the driver. `from utils.helpers import foo` works.
 - `--archives s3a://spark-jobs/my-env.tar.gz#env` — Spark downloads + untars on every executor; the `#env` part is the symlink name so `./env/` exists in the working dir.
 - `spark.pyspark.python=./env/bin/python` — PySpark workers (executors) launch the python inside the unpacked env, so `import numpy` resolves.
-- `spark.pyspark.driver.python=python3` — driver uses the submitter's local python (in client mode the driver IS the submitter). The local python must `import pyspark` cleanly — usually a `pip install pyspark==3.5.8` venv on the submitter host.
+- `spark.pyspark.driver.python=python3` — driver uses the submitter's local python (in client mode the driver IS the submitter). The local python must `import pyspark` cleanly — usually a `pip install pyspark==4.1.4` venv on Python 3.10+ on the submitter host.
 - `s3a://spark-jobs/iceberg_job.py` — the main script. Spark fetches it before launching the driver.
 
 ### 3.3 Why no PySpark cluster mode here

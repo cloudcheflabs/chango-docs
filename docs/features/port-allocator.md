@@ -29,6 +29,7 @@ A **band** is a named (base, range) tuple for a specific role of a specific comp
 | `spark-master` / `spark-worker` | 8780 / 8880 | Spark. The history server and Livy allocate from `spark-master` too — see below |
 | `flink-jobmanager` / `flink-taskmanager` | 8980 / 9080 | Flink. Four and three consecutive ports per instance — see below |
 | `kafka-broker` | 9092 | Kafka brokers **and that cluster's Kafka Connect workers** |
+| `kafka-controller` | 9093 | Kafka KRaft controllers |
 | `schema-registry` | 8081 | Confluent Schema Registry |
 | `itdastream-broker` | 9092 | ItdaStream |
 | `ontul-zk-client` / `-peer` / `-leader` | 2181 / 2888 / 3888 | Ontul bundled ZK |
@@ -50,7 +51,7 @@ holds far more than the brokers on one host and a band per role would mean anoth
 firewall rule for every role added. Widening `chango.component.port.kafka-broker.range`
 widens it for Connect too.
 
-Every component that bundles its own ZooKeeper (Ontul, kiok, NeoRunBase, Kafka, ItdaStream, Mium, ShannonStore) has its own `-zk-client` / `-zk-peer` / `-zk-leader` bands at 2181 / 2888 / 3888. They share the same bases and are separated by host occupancy, not by band — see [host-awareness](#host-awareness) below.
+Every component that bundles its own ZooKeeper (Ontul, kiok, NeoRunBase, ItdaStream, Mium, ShannonStore) has its own `-zk-client` / `-zk-peer` / `-zk-leader` bands at 2181 / 2888 / 3888. They share the same bases and are separated by host occupancy, not by band — see [host-awareness](#host-awareness) below.
 
 Chango's own ports are fixed rather than allocated: `8080` (master admin + UI), `19999` (master internal), `19998` (node-manager internal), and `2181 / 2888 / 3888` for the control-plane ZK quorum.
 

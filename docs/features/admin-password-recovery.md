@@ -56,7 +56,7 @@ the master host. `JAVA_HOME` must point at Java 17, and `CHANGO_ADMIN_SOCKET`
 must be an absolute path to the live master's socket:
 
 ```bash
-export JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64
+export JAVA_HOME=/opt/java-17
 export CHANGO_ADMIN_SOCKET=/opt/chango/data/master/admin.sock
 cd /opt/chango
 bin/chango-cli.sh iam:reset-password

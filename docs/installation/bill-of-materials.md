@@ -11,17 +11,17 @@ An air-gapped installation arrives on physical media and has to clear the custom
 ## What the bundle contains
 
 ```
-chango-bundle-3.0.0.tar.gz               the media
-chango-bundle-3.0.0.tar.gz.sha256        ← its digest, deliberately OUTSIDE the archive
-chango-bundle-3.0.0/
-├── chango-3.0.0.tar.gz                  node-manager hosts (lean)
-├── chango-with-comps-3.0.0.tar.gz       master host (+ JDKs + components)
+chango-bundle-3.1.0.tar.gz               the media
+chango-bundle-3.1.0.tar.gz.sha256        ← its digest, deliberately OUTSIDE the archive
+chango-bundle-3.1.0/
+├── chango-3.1.0.tar.gz                  node-manager hosts (lean)
+├── chango-with-comps-3.1.0.tar.gz       master host (+ JDKs + components)
 ├── checksums.sha256                     the two tarballs above
 ├── component-inventory.tsv              products: version, digest, licence, source
 ├── component-inventory.json             the same list, CycloneDX
 └── sbom/
-    ├── chango-3.0.0-sbom.json           libraries inside chango's own jars
-    └── chango-3.0.0-sbom.xml
+    ├── chango-3.1.0-sbom.json           libraries inside chango's own jars
+    └── chango-3.1.0-sbom.xml
 ```
 
 ## Checksums, at three levels
@@ -40,11 +40,11 @@ The media digest sits **beside** the bundle, not inside it. A checksum stored wi
 
 ```bash
 # 1. the media, before opening it
-sha256sum -c chango-bundle-3.0.0.tar.gz.sha256
+sha256sum -c chango-bundle-3.1.0.tar.gz.sha256
 
 # 2. its contents
-tar -xzf chango-bundle-3.0.0.tar.gz
-cd chango-bundle-3.0.0
+tar -xzf chango-bundle-3.1.0.tar.gz
+cd chango-bundle-3.1.0
 sha256sum -c checksums.sha256
 
 # 3. what is in it
@@ -57,7 +57,7 @@ At the artifact boundary. Every file listed is one that *arrives as its own file
 
 Unpacking a product tarball to checksum the libraries inside it would add hundreds of rows without adding any assurance: the tarball's own digest already covers every byte in it. What lives inside is a question about *composition*, not *integrity*, and that is the bill of materials' job.
 
-A separately-shipped jar — `hadoop-aws-3.3.4.jar`, the Iceberg runtimes — is its own artifact and is listed. A jar inside `trino-server-479.tar.gz` is not.
+A separately-shipped jar — `hadoop-aws-3.4.2.jar`, the Iceberg runtimes — is its own artifact and is listed. A jar inside `trino-server-484.tar.gz` is not.
 
 ## Two bills of materials
 
@@ -101,7 +101,7 @@ One entry is worth flagging before a review rather than during one:
 
     It places no restriction on internal use of the kind chango deployments make. What it prohibits is offering the software itself as a service to third parties. If it is nonetheless a blocker, the component can be excluded from the bundle.
 
-Everything else falls into ordinary categories: Apache-2.0 for the Apache engines and the Iceberg / Hadoop / AWS SDK libraries, GPL-2.0-with-classpath-exception for the OpenLogic JDKs (and for the Microsoft Build of OpenJDK 17 / 25 that the `chango-3.0.0-fix-java4shell` fix bundle puts in their place — see [Versions](../components/versions.md#jdks)), PostgreSQL for PostgreSQL, GPL-3.0-or-later for ansible-core, MIT for SLF4J, and a Cloud Chef Labs commercial licence for the first-party products.
+Everything else falls into ordinary categories: Apache-2.0 for the Apache engines and the Iceberg / Hadoop / AWS SDK libraries, GPL-2.0-with-classpath-exception for the Microsoft Build of OpenJDK 17 / 25 (see [Versions](../components/versions.md#jdks)), PostgreSQL for PostgreSQL, GPL-3.0-or-later for ansible-core, MIT for SLF4J, and a Cloud Chef Labs commercial licence for the first-party products.
 
 ### What is deliberately absent
 
@@ -109,7 +109,7 @@ Support responsibility — who patches what, for how long, and how fast. That is
 
 ## Bundling a subset
 
-A deployment that installs part of the catalogue has no reason to carry all of it. The full bundle is over 10 GB; a ShannonStore-and-PostgreSQL deployment needs about a fifth of that.
+A deployment that installs part of the catalogue has no reason to carry all of it. The full bundle is about 7 GB compressed; a ShannonStore-and-PostgreSQL deployment needs about a fifth of that.
 
 Stage only the components you need under `components/`, then:
 
@@ -119,7 +119,7 @@ CHANGO_SKIP_DOWNLOAD=1 bash build-with-comps/build-with-comps.sh
 
 The bundle, the checksums and the inventory then describe exactly what is present — which is also what the customer is asked to approve.
 
-The installer's extraction check has to be told the same thing. It fails when a component directory extracts empty, which catches a truncated 10 GB extract but would otherwise reject a deliberate subset:
+The installer's extraction check has to be told the same thing. It fails when a component directory extracts empty, which catches a truncated multi-gigabyte extract but would otherwise reject a deliberate subset:
 
 ```yaml
 # inventory.yml
@@ -138,8 +138,8 @@ The check exists to catch a broken extraction, not to insist on the whole catalo
 
 Two things the SBOM is, and one it is not:
 
-- **It lists the runtime classpath only.** Build-only dependencies — the Spark, Flink and Hadoop APIs the authorization plugins compile against, test libraries — are not shipped and are not listed. Earlier 3.0.0 bundles listed every configuration (382 entries), which made libraries that were never in the package, such as log4j 1.2 and Jetty 9.4, look as if they were.
-- **It is regenerated on every package.** Earlier 3.0.0 bundles could carry an SBOM gradle had considered up to date — the task's inputs are the dependency configurations, not chango's own jars — so its hashes for chango's jars matched no jar in the bundle. The hash check above is what prevents that now.
+- **It lists the runtime classpath only.** Build-only dependencies — the Spark, Flink and Hadoop APIs the authorization plugins compile against, test libraries — are not shipped and are not listed. Early 3.0.0 bundles listed every configuration (382 entries), which made libraries that were never in the package, such as log4j 1.2 and Jetty 9.4, look as if they were.
+- **It is regenerated on every package.** Early 3.0.0 bundles could carry an SBOM gradle had considered up to date — the task's inputs are the dependency configurations, not chango's own jars — so its hashes for chango's jars matched no jar in the bundle. The hash check above is what prevents that now.
 - **It covers chango's own jars, not the products in `components/`.** Spark, Trino, Ontul and the rest are listed at the product level in `component-inventory`; the libraries inside each product are that product's, and its own release notes and advisories are the place to look.
 
 Regenerating it by hand:

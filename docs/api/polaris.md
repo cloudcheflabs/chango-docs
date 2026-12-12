@@ -10,7 +10,7 @@ Cluster routes of this component return the cluster record. Secret settings (pas
 {
   "clusterId": "polaris-1",
   "componentType": "polaris",
-  "version": "1.4.1",
+  "version": "1.9.1",
   "status": "RUNNING",
   "createdAt": 1795219200000,
   "lastUpdatedAt": 1795219260000,
@@ -27,7 +27,11 @@ Cluster routes of this component return the cluster record. Secret settings (pas
       stored values, else use this platform's Ontul cluster; `ontulAuthzCatalogMap`
       (`lakehouse=iceberg,…`) maps Polaris catalog names to the catalog names IAM policies use — blank
       derives it from the query engine's catalogs. The servers restart one at a time. The extension
-      itself is installed as a Polaris patch (`server/` directory).
+      is part of the bundled Polaris build; it is off until enabled here.
+    - Credential vending (STS): `POST /admin/api/polaris/{id}/config` with `stsEnabled`, `stsRoleArn`,
+      `stsEndpoint` (blank = the S3 endpoint) and `stsDurationSeconds` (900–43200, default 3600) sets the
+      cluster default for catalogs created afterwards; new installs default to on. A catalog overrides
+      it with the `sts.enabled` property (`POST …/catalogs/{catalog}/config`).
     - Catalogs carry no S3 credentials; the servers use their own (`s3-credentials`). For catalogs
       created by an earlier version, `POST …/catalogs/{catalog}/remove-s3-keys` removes the keys from
       the catalog and from every table and view in it. Engines started before that keep the old
@@ -93,8 +97,8 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/polaris/install-defaul
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `clusterId` | string |  | Optional — auto-generated (polaris-) when blank. |
-| `version` | string | `"1.4.1"` |  |
-| `packageFile` | string | `"polaris/polaris-bin-1.4.1.tgz"` | Package path under the master's components dir. |
+| `version` | string | `"1.9.1"` |  |
+| `packageFile` | string | `"polaris/polaris-bin-1.9.1.tgz"` | Package path under the master's components dir. |
 | `serverNodes` | list |  | One NM nodeId per Polaris server instance. |
 | `pgInstanceId` | string | `""` | Optional — id of a chango-installed PostgreSQL instance. |
 | `pgHost` | string |  | PostgreSQL metastore — the database must already exist. |
@@ -106,13 +110,18 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/polaris/install-defaul
 | `s3AccessKey` | string | `""` |  |
 | `s3SecretKey` | string | `""` |  |
 | `s3Region` | string | `"us-east-1"` |  |
+| `stsEnabled` | bool | `true` | Credential vending (STS). |
+| `stsRoleArn` | string | `"arn:aws:iam::000000000000:role/polaris"` | Role the catalog server assumes. |
+| `stsEndpoint` | string | `""` | STS endpoint. |
+| `stsExternalId` | string | `""` | Optional external id for the role's trust policy. |
+| `stsDurationSeconds` | int | `3600` | Lifetime of a vended key, seconds (Polaris STORAGE_CREDENTIAL_DURATION_SECONDS). |
 | `installBaseDir` | string | `"/opt/components"` | Base directory on each NM host under which instance install dirs are created. |
 | `serverJvm` | object:JvmConfig |  | Optional JVM tuning for the Polaris server role. |
 | `properties` | map |  | Optional Polaris -D system-property overrides applied after install — Polaris does not have a properties file; everything is delivered through POLARIS_JAVA_OPTS, so properties entries render as -Dkey=value on every serv… |
 | `logDir` | string |  | Absolute directory for the catalog server's log. |
 
 ```bash
-curl -s -X POST "https://node-1.example.com:8080/admin/api/polaris" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "1.4.1", "packageFile": "polaris/polaris-bin-1.4.1.tgz", "pgPort": 5432, "pgDatabase": "postgres"}'
+curl -s -X POST "https://node-1.example.com:8080/admin/api/polaris" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "1.9.1", "packageFile": "polaris/polaris-bin-1.9.1.tgz", "pgPort": 5432, "pgDatabase": "postgres"}'
 ```
 
 ## GET `/admin/api/polaris/{id}` { #get-admin-api-polaris-id }
@@ -210,6 +219,11 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/polaris/<id>/config" -
 | `ontulAuthzEndpoint` | string |  |  |
 | `ontulAuthzToken` | string |  |  |
 | `ontulAuthzCatalogMap` | string |  | Polaris catalog → catalog name used in IAM policies, lakehouse=iceberg,…. |
+| `stsEnabled` | bool |  | Credential vending (STS) cluster setting — sent alone (Configure → STS). |
+| `stsRoleArn` | string |  |  |
+| `stsEndpoint` | string |  |  |
+| `stsExternalId` | string |  |  |
+| `stsDurationSeconds` | int |  |  |
 
 ```bash
 curl -s -X POST "https://node-1.example.com:8080/admin/api/polaris/<id>/config" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"extraOpts": "<value>", "logDir": "<value>"}'
@@ -325,11 +339,15 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/polaris/<id>/catalogs"
 | `s3Endpoint` | string | `""` | S3 endpoint URL, e.g. http://host:8080. |
 | `s3PathStyleAccess` | bool | `true` | S3 path-style access (true for ShannonStore / MinIO / most S3-compatible stores). |
 | `defaultBaseLocation` | string | `""` | Optional explicit base location. |
-| `tableFormatVersion` | string | `"2"` | Iceberg table format version this catalog hands to clients that do not ask for one — written as table-default.format-version. |
+| `tableFormatVersion` | string | `"3"` | Iceberg table format version this catalog hands to clients that do not ask for one — written as table-default.format-version. |
 | `dropWithPurge` | bool | `true` | Whether DROP TABLE may delete the table's data files — written as the catalog property polaris.config.drop-with-purge.enabled. |
+| `stsEnabled` | bool |  | Credential vending (STS). |
+| `stsRoleArn` | string | `""` | Role the catalog server assumes. |
+| `stsEndpoint` | string | `""` | STS endpoint. |
+| `stsExternalId` | string | `""` | Optional external id for the role's trust policy. |
 
 ```bash
-curl -s -X POST "https://node-1.example.com:8080/admin/api/polaris/<id>/catalogs" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"s3PathStyleAccess": true, "tableFormatVersion": "2", "dropWithPurge": true}'
+curl -s -X POST "https://node-1.example.com:8080/admin/api/polaris/<id>/catalogs" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"s3PathStyleAccess": true, "tableFormatVersion": "3", "dropWithPurge": true}'
 ```
 
 ## POST `/admin/api/polaris/{id}/catalogs/{catalog}/config` { #post-admin-api-polaris-id-catalogs-catalog-config }

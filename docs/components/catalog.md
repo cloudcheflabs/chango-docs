@@ -36,9 +36,9 @@ Kafka-compatible streaming broker with S3 tiered storage — hot data on local d
 - Wire-compatible with existing Kafka clients.
 
 ### Kafka (bundled open source)
-Vanilla Apache Kafka for teams that want the upstream broker rather than ItdaStream. Provisioner shape: ZK + broker + Schema Registry + **Kafka Connect**.
+Vanilla Apache Kafka 4.2 in **KRaft** mode for teams that want the upstream broker rather than ItdaStream. Provisioner shape: KRaft controllers + brokers + Schema Registry + **Kafka Connect** — no ZooKeeper.
 
-Connect is a role of the Kafka cluster rather than a component of its own — one Connect cluster per Kafka cluster, with its plugins managed from the console and Debezium 2.6.2.Final bundled for air-gapped installs. Topics are listed, created and deleted from the same page. See [Kafka Connect & Topics](../features/kafka-connect.md).
+Connect is a role of the Kafka cluster rather than a component of its own — one Connect cluster per Kafka cluster, with its plugins managed from the console and Debezium 3.5.2.Final bundled for air-gapped installs. Topics are listed, created and deleted from the same page. See [Kafka Connect & Topics](../features/kafka-connect.md).
 
 ### Schema Registry (bundled open source)
 Confluent Schema Registry, used by both ItdaStream and Kafka clusters.
@@ -76,19 +76,41 @@ Apache Polaris — the Iceberg REST catalog used by Spark, Trino, and Flink to d
 - Configurable per cluster: PG instance pick · catalog body schema · fallback S3 credentials (Configure → **S3 Credentials**).
 - Single server role; scale by running multiple Polaris instances against the same metastore.
 
-**Credential vending is deliberately off.** Every catalog is created with
-`stsUnavailable: true`, so Polaris never calls `AssumeRole` to mint short-lived
-credentials for an engine. It cannot: the object stores chango installs against —
-ShannonStore, MinIO — have no STS endpoint, and a Polaris that tries to vend
-against them fails the request rather than falling back. With vending off, Polaris
-uses the static key directly and engines authenticate with their own configured
-credentials.
+**Credential vending (STS) is on by default for new installs.** A client that
+asks for it (`X-Iceberg-Access-Delegation: vended-credentials`) gets a temporary
+S3 key scoped to the table's location, which Polaris obtains from the object
+store with `AssumeRole` using the server's own S3 key. Clients that bring a fixed
+key keep working either way, so three set-ups are supported side by side:
 
-**Each catalog carries its own S3 credentials**, written as `table-default.s3.*`
-properties on the catalog. That is what lets one Polaris cluster serve catalogs on
-different object stores — a ShannonStore catalog and a MinIO catalog side by side.
-The cluster-level key in the *S3 Credentials* tab is only the fallback for a catalog
-that does not set its own.
+| Polaris STS | Client credentials |
+|---|---|
+| on | fixed access / secret key (the platform engines' default) |
+| on | vended, temporary key per table — no key in the client |
+| off (`Object storage has no STS`) | fixed access / secret key |
+
+Turn it off at install time only for an object store without STS. After install,
+`Configure` → **`STS`** sets the default for catalogs created afterwards; an
+existing catalog is changed from `Catalogs` → edit → `Credential vending (STS)`
+(`Cluster default` / `On` / `Off`). The bundled ShannonStore provides STS and
+applies the session policy that narrows the key to the table path.
+
+**Catalogs carry no S3 keys.** The servers use their own key (Configure →
+**S3 Credentials**); tables created through a catalog therefore carry no key in
+their properties either.
+
+**The IAM authorization extension.** The bundled Polaris build can check
+requests made with user tokens (Spark and Flink jobs, external engines such as
+DuckDB or PyIceberg) against Ontul IAM policies — the same policies and actions
+as the query engine. Commits are judged by what they do to the data: append →
+`data:Insert`, delete → `data:Delete`, overwrite / row update → `data:Insert` +
+`data:Delete`, file rewrite (compaction) → `data:AlterTable`. It is off after
+install; turn it on with `Configure` → **`Ontul Authz`** → **`Enable Ontul Authz & Restart`**.
+The cluster table's `Ontul Authz` column shows the state, and the page warns
+`Ontul Authz is off` while Ontul is running and a cluster has it off.
+
+**Table format.** New catalogs hand Iceberg format version 3 to clients that do
+not ask for one (`Table Format Version`, default `3`); explicit versions and
+existing tables are left as they are.
 
 **Per-catalog principals, and where to read them.** Creating a catalog also
 creates a principal scoped to it, recorded as
@@ -157,7 +179,7 @@ verified regardless of how the calls answered.
 ## Query / Compute (open source)
 
 ### Spark
-Apache Spark, standalone mode. Chango ships a small first-party plugin (`chango-spark-authz`) that authorizes Spark SQL queries against Ontul IAM at table level.
+Apache Spark 4.1, standalone mode, on Java 17. Chango ships a small first-party plugin (`chango-spark-authz`) that authorizes Spark SQL queries, DDL and Iceberg `CALL` procedures against Ontul IAM at table level.
 
 - Topology: Master + Worker.
 - Optional: ontul authz wiring, cluster-wide S3 credentials (Configure → **S3 Credentials**), S3-backed event log (history server).
@@ -171,10 +193,10 @@ no history server still needs a key to fetch a cluster-mode driver's uberjar.
 Apache Livy, the REST front end for Spark job submission — used by the kiok tutorials to launch Spark work without an SSH hop to the Spark master.
 
 - Installed alongside a Spark cluster rather than as its own component type.
-- Runs on **Java 11**: Livy 0.8 was built against Java 8/11 and breaks on the Java 17 module system. That is why the bundle carries three JDKs.
+- Built from the Apache Livy main line for Spark 4.1 / Scala 2.13, and runs on **Java 17** like Spark. PySpark sessions use Python 3.11.
 
 ### Trino
-Trino distributed SQL. Chango ships a `SystemAccessControl` plugin (`chango-trino-authz`) that enforces Ontul IAM policies on every query — table allow / deny, column masking, row filters.
+Trino distributed SQL. Chango ships a `SystemAccessControl` plugin (`chango-trino-authz`) that enforces Ontul IAM policies on every query — table allow / deny, column masking, row filters — and on DDL, table procedures (`ALTER TABLE … EXECUTE`) and `CALL` procedures.
 
 - Topology: Coordinator + Worker.
 - Optional: fault-tolerant exchange manager on ShannonStore S3, PostgreSQL-backed resource groups, ontul authz.
@@ -199,11 +221,14 @@ Ontul-authenticated reverse proxy in front of component web UIs (Spark Master, T
 
 The first-party components are eligible for the [Patch System](../features/patch-system.md) — `chango-pack patch` builds an air-gapped jar / UI tarball; the admin UI's Settings → Patches page applies it across every host. Patches never touch `conf/` or component data.
 
-| Component | Patch v1 | Notes |
+| Component | Patch | Notes |
 |---|---|---|
-| Ontul, kiok, ShannonStore, NeoRunBase, ItdaStream, Mium | yes | `jar`, `ui`, `both` types supported. |
-| Chango itself | v2 (on `branch-3.0.0` only) | 3-phase fan-out via detached helper, sticky-leader reclaims after restart. |
-| Trino, Spark, Flink, Kafka (broker / registry / Connect), Postgres, Polaris, Trino Gateway, UI Proxy | no | Upgrade via blue / green — see [Upgrade](../operations/upgrade.md). Connect *plugins* are a separate matter: they are replaced from the console at any time, see [Kafka Connect & Topics](../features/kafka-connect.md). |
+| Ontul, Kiok, ShannonStore, NeoRunBase, ItdaStream, Mium | yes | `jar`, `ui`, `both` types supported; `Rolling` or `Parallel` restart. |
+| Chango itself | yes | Node managers → follower masters → leader; a UI-only patch restarts nothing. |
+| Trino Gateway, UI Proxy | yes | Chango's own code running as a managed component. |
+| Polaris | yes | The whole `server/` directory (chango's authorization extension). |
+| Trino | plugin only | `plugin/chango-trino-authz/` — the engine's own `lib/` is not patched. |
+| Spark, Flink, Kafka (broker / registry / Connect), Postgres | no | Upgrade via blue / green — see [Upgrade](../operations/upgrade.md). Connect *plugins* are replaced from the console at any time, see [Kafka Connect & Topics](../features/kafka-connect.md). |
 
 ## What chango does NOT do
 

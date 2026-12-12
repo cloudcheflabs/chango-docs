@@ -1,28 +1,37 @@
 # Upgrade
 
-Chango supports two upgrade paths, both online:
+Chango supports these upgrade paths:
 
 | Path | When to use | Touches |
 |---|---|---|
-| **Patch system** (recommended for jar / UI hotfixes) | First-party component (Ontul, kiok, ShannonStore, NeoRunBase, ItdaStream, Mium) — same major version, swap jars and / or admin UI in place. Also patches chango itself on `branch-3.0.0`. | `lib/*.jar` + `admin-ui/dist/**` only. Never `conf/`, never RocksDB. |
-| **Blue / green** (described below) | Major-version upgrade, or any component chango doesn't own the lifecycle of (Trino, Spark, Flink, Kafka, Postgres, Polaris, Trino Gateway, …). | Brand-new install dirs alongside the old cluster. |
+| **New bundle — reinstall** | Moving between platform releases, e.g. **3.0.0 → 3.1.0** (below) | Everything — a new installation |
+| **Patch system** (recommended for jar / UI fixes within a release) | Chango itself, the first-party components (Ontul, Kiok, ShannonStore, NeoRunBase, ItdaStream, Mium, Trino Gateway, UI Proxy), the Polaris server, and the Trino authorization plugin — same version line, swap jars and / or admin UI in place. | `lib/*.jar`, `admin-ui/dist/**`, `plugin/<name>/*.jar`; Polaris: its `server/` directory. Never `conf/`, never RocksDB. |
+| **Blue / green** (described below) | A different version of an open-source engine (Trino, Spark, Flink, Kafka, PostgreSQL, …). | Brand-new install dirs alongside the old cluster. |
 
-Every component chango manages can be upgraded independently — install a fresh cluster of the new version alongside the old one, migrate workloads, then delete the old cluster. Component upgrades do not require taking the platform down.
+## 3.0.0 → 3.1.0
 
-## Patch system (recommended for first-party hotfixes)
+3.1.0 is a **new bundle installed fresh** — it is not applied as a patch on a running 3.0.0 cluster. The component line changes underneath (Spark 3.5 → 4.1, Flink 1.19 → 2.2, Kafka 3.7 on ZooKeeper → 4.2 on KRaft, Polaris 1.4 → 1.9, JDK 11 removed — see [Versions](../components/versions.md)), and the platform's internal ports only accept requests encrypted with the cluster key, so 3.0.0 and 3.1.0 nodes cannot run side by side in one cluster.
 
-For a same-major-version upgrade of a first-party component, the patch system is the supported path. The operator builds an air-gapped tarball with `chango-pack patch`, uploads it via the admin UI's Settings → Patches page, and clicks **Apply** — the leader fans out per-host backup + swap + restart with one-click rollback.
+1. **Request reissued license tokens.** 3.1.0 verifies license tokens with a new key; tokens issued for 3.0.x are refused. Ask Cloud Chef Labs for 3.1.0 tokens for ShannonStore, NeoRunBase, ItdaStream and Mium before the move ([License Manager](../features/license.md)).
+2. **Keep your data where it is.** Iceberg tables live in object storage and the catalog's metadata in PostgreSQL. Take a platform backup and PostgreSQL backups on the 3.0.0 cluster ([Backup & Restore](../features/backup.md), [PostgreSQL Backup & Restore](../features/postgres-backup.md)) and keep the 3.0.0 master key.
+3. **Install 3.1.0** from the new bundle — [Automated Install](../installation/automated.md) — and the components you use, pointing the catalog and engines at the same object storage and buckets.
+4. **Check client builds.** Jobs compiled against Spark 3.5 / Scala 2.12 or Flink 1.19 are rebuilt against Spark 4.1.4 / Scala 2.13 and Flink 2.2.2 with the Iceberg 1.12 runtimes, and PySpark needs Python 3.10 or newer.
+5. Existing Iceberg tables keep their format version; tables created through a 3.1.0 catalog default to v3.
+
+## Patch system (recommended for fixes within a release)
+
+The operator builds an air-gapped tarball with `chango-pack patch`, uploads it on the admin UI's settings icon → **`Patches`** page, and applies it from the **`Patch Library`** with **`Apply…`** — the leader fans out per-host backup + swap + restart, with rollback from the same screen. `Restart Mode` is **`Rolling`** (one host at a time, the component keeps serving) or `Parallel` (every host at once, a short interruption).
 
 ```bash
 /opt/chango/bin/chango-pack patch \
     --component ontul \
-    --version   3.0.0-fix-1 \
+    --version   1.1.0 \
     --type      jar \
     --jars      /path/to/ontul/lib \
-    --out       dist/ontul-patch-3.0.0-fix-1.tgz
+    --out       dist/ontul-patch-1.1.0.tgz
 ```
 
-The patch contract is strictly jar / UI — configuration files and RocksDB state are never touched. Patches v1 covers Ontul, kiok, ShannonStore, NeoRunBase, ItdaStream, Mium; patches v2 (on `branch-3.0.0` only) additionally covers chango itself.
+The patch contract is strictly jar / UI — configuration files and RocksDB state are never touched. Patches are recorded on the cluster and replayed on nodes added by a later scale-out. A patch of chango itself restarts node managers, then follower masters, then the leader; a UI-only patch restarts nothing.
 
 See [Patch System](../features/patch-system.md) for the full surface, including the rollback flow and the `.bak/<patchId>/` layout.
 
@@ -30,17 +39,17 @@ See [Patch System](../features/patch-system.md) for the full surface, including 
 
 Components don't support in-place version upgrades — chango installs each component cluster as an immutable set of instance dirs (`/opt/components/<instanceId>/...`). The supported flow is to bring up a fresh cluster of the new version alongside the old one and cut over.
 
-Example — upgrading Trino from 479 to 480:
+Example — moving Trino from 484 to a later release (here 485):
 
 1. **Stage the new tarball** on the master host:
 
    ```bash
    # On master
-   sudo cp /path/to/trino-server-480.tar.gz /opt/chango/components/trino/
-   sudo chown chango:chango /opt/chango/components/trino/trino-server-480.tar.gz
+   sudo cp /path/to/trino-server-485.tar.gz /opt/chango/components/trino/
+   sudo chown chango:chango /opt/chango/components/trino/trino-server-485.tar.gz
    ```
 
-2. **Install the new cluster** from the admin UI, picking version 480 and a new cluster id (`trino-green`). Wire it up the same way as the old one — same exchange manager, same resource-group PG, same Ontul authz token. The new cluster picks fresh ports automatically (PortAllocator).
+2. **Install the new cluster** from the admin UI, picking version 485 and a new cluster id (`trino-green`). Wire it up the same way as the old one — same exchange manager, same resource-group PG, same Ontul authz token. The new cluster picks fresh ports automatically (PortAllocator).
 
 3. **Cut over** clients to the new cluster. If the Trino Gateway is in front, change the gateway's routing target; otherwise point JDBC / spark-sql at the new coordinator URL.
 
@@ -54,29 +63,16 @@ A rolling upgrade of a JVM cluster (Trino, Spark, …) requires careful coordina
 
 ## Upgrade a chango plugin (authz)
 
-The first-party `chango-trino-authz` / `chango-spark-authz` / `chango-flink-authz` plugin JARs ship with the engine package. To upgrade a plugin in place on an existing cluster:
+The first-party authorization plugins ship in the bundle under the master's `components/<engine>-authz/` and are placed into each engine instance when its cluster is installed.
 
-1. Drop the new plugin JAR into the master's `components/<engine>-authz/` directory.
-2. Use the engine's Configure panel ("Ontul Authz" tab) to trigger a config update — chango re-stages the new JAR on every instance and restarts the cluster.
+- **Trino** — `chango-trino-authz` lives under the engine's `plugin/` directory, so a component patch carries it: `chango-pack patch --component trino --type jar --plugin chango-trino-authz=<dir>`. Also copy the new jar into the bundle's `components/trino-authz/`, so clusters installed later get it too.
+- **Spark and Flink** — `chango-spark-authz` and `chango-flink-authz` sit next to the engine's own jars. A new plugin jar arrives with a chango release in `components/spark-authz/` / `components/flink-authz/` and is placed by the next install of that engine cluster.
 
-If you need to roll back a plugin, drop the older JAR in place and trigger the same flow.
+## JDKs
 
-## Upgrade JDKs
+The JDKs live at `/opt/java-17` and `/opt/java-25` — paths without a version number, which `conf/chango.properties` (`chango.nodemanager.component.java.homes`), the ansible start tasks and every component's start command point at. A JDK update replaces the **contents** of these directories and keeps the paths, so no configuration changes. Stop every JVM that uses the JDK first (components, then `stop.yml`), replace, then start again. Certificates registered through the Trust Store live in the JDK's own `cacerts` (`chango-*` aliases) — register them again from the Trust Store screen after the replacement. Check the result on the running process, not the directory name:
 
-The chango install ships its own JDKs under `/opt/openlogic-openjdk-*`. To install a newer JDK:
-
-1. Add the new JDK tarball to `ansible/roles/java<version>/files/` and bump the role's `java_version` variable.
-2. Re-run the install playbook — the role installs the new JDK alongside existing ones.
-3. Restart any component cluster that should use the new JDK (the engine's `javaVersion` in its install request controls which JDK its launcher picks).
-
-### Replace the bundled JDK in place (fix bundle) {#replace-the-bundled-jdk-in-place-fix-bundle}
-
-The [`chango-3.0.0-fix-java4shell`](https://github.com/cloudcheflabs/chango-pack/releases/tag/chango-3.0.0-fix-java4shell) fix bundle (CVE-2026-114938) replaces the bundled OpenLogic JDK 17.0.7 / 25.0.3 with Microsoft Build of OpenJDK 17.0.21.1 / 25.0.5.1 **in the same directories**, so no configuration changes.
-
-- `jdk-swap.sh swap | rollback | status` — replace, restore, or show the current state.
-- `jdk-check.sh` — the actual Java version of each running process.
-- Every JVM must be stopped first: all components (including UI Proxy), then `stop.yml`. A leftover `java` process makes the swap refuse.
-- `chango-*` entries in the old `cacerts` are carried over to the new JDK.
-- JDK 11 (Spark, Livy) is not affected.
-
-After the swap the directory names still read `17.0.7` / `25.0.3`. Check versions with `jdk-check.sh` or `java -version`, not by the path.
+```bash
+/opt/java-17/bin/java -version
+sudo -u <run-as user> /opt/java-17/bin/jcmd <pid> VM.system_properties | grep java.runtime.version
+```

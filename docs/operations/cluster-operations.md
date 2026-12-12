@@ -1,12 +1,12 @@
 # Cluster Operations
 
-Day-2 operations for the chango cluster itself — the chango master, the bundled ZooKeeper, the node managers. After the initial ansible install, the operator drives every lifecycle action directly with the shell scripts under `/opt/chango/bin/`. Chango does not install systemd units and does not read any persistent key file at runtime.
+Day-2 operations for the chango cluster itself — the chango master, the bundled ZooKeeper, the node managers. After the initial ansible install, the operator drives lifecycle actions with the playbooks `start.yml`, `stop.yml` and `restart.yml` from the control node (or the shell scripts under `/opt/chango/bin/` on a manual install). After a reboot, the control node's boot-recovery unit brings the platform back and the leader master brings the components back — see [Reboot recovery](#reboot-recovery).
 
 ## The two things the operator always supplies
 
 Every chango startup needs two things, both supplied by the operator:
 
-1. **The cluster master key**, as an environment variable on the shell that launches the JVM. Same value across all hosts and across all restarts; keep it in your secret manager.
+1. **The cluster master key.** Same value across all hosts and across all restarts; keep it in your secret manager. On an ansible install the control node keeps it in `/opt/chango/conf/master.key` (`0600`) and the playbooks hand it to every host; with the shell scripts it is an environment variable on the shell that launches the JVM.
 2. **The shell script for the role you are starting**, run as the `chango` user.
 
 Without `CHANGO_MASTER_KEY` in the environment, `bin/start-master.sh` and `bin/start-node-manager.sh` will start the JVM but the KMS init will fail and the process will exit. With the wrong key, the same failure happens but a step later — the RocksDB stores cannot be decrypted.
@@ -69,22 +69,100 @@ sudo -u chango /opt/chango/bin/stop-node-manager.sh
 
 A node manager restart costs no component downtime — managed component processes (Trino, Spark, …) keep running, and the NM re-attaches to them by reading their pid files when it starts again.
 
-## After a host reboot
+## Reboot recovery
 
-chango does not install systemd units. That is a deliberate consequence of the
-operator holding the master key: a unit that starts the master at boot would
-need the key on disk. So after a reboot **nothing chango-managed is running**,
-and recovery is two steps in this order.
+On an ansible install (default `chango_systemd_enabled: true`) the cluster comes back after a reboot in two stages, with nothing to type:
 
-What *does* come back by itself: the mounts (every data mount carries `nofail`),
-`firewalld`, the air-gap egress rules (their own unit, not `nftables.service`),
-`nginx`, and MinIO when it is installed as a service.
+| Stage | Who | What |
+|---|---|---|
+| ① Platform | the **control node**'s systemd unit `chango-platform-boot` | runs `start.yml` from the ansible directory used for the install: ZooKeeper → masters → node managers on every host |
+| ② Components | the leader master, in-process | starts every cluster according to its recorded **desired state**, in dependency order, one at a time, waiting for `RUNNING` |
+
+- The **control node** is where `install.yml` ran (the first master, holding the unpacked bundle). The unit and the master key file (`/opt/chango/conf/master.key`) exist only there.
+- At boot the unit checks the key file, waits until every inventory host answers SSH (up to `chango_boot_wait_seconds`, 15 minutes), then runs `start.yml`; on failure it retries after `chango_boot_retry_interval` (2 minutes), `chango_boot_attempts` (3) times in all.
+- **When only another node reboots**, the control node's heal timer `chango-platform-heal.timer` (`chango_heal_enabled`, every `chango_heal_interval` = 5 minutes) runs `start.yml`; whatever is already running is skipped, so normally it does nothing. Once that node's node manager is back, the leader starts the instances on it.
+- **A host stopped on purpose with `stop.yml` stays stopped.** `stop.yml` records it in `.platform-stopped-hosts` in the control node's ansible directory, and neither the boot unit nor the heal timer starts it. `start.yml --limit <host>` starts it and takes it off the list. Stop platform processes with `stop.yml` — a process stopped with `bin/stop-*.sh` is not on the list and comes back a few minutes later.
+- **Desired state** = the last `Start` / `Stop` a person issued (screen, API, or a `Configure` restart). A cluster stopped on purpose stays stopped after a reboot.
+- Order (`chango.autostart.order`): relational DB → catalog → object storage → IAM engine → lakebase → query engine → gateway → messaging (controllers, brokers, registry, Connect) → streaming → distributed processing → stream processing → workflow → agent → UI proxy.
+- The leader waits for every node manager that hosts components (`chango.autostart.node.wait.ms`, 5 minutes). It does the same when leadership changes. If one cluster fails 3 times in a row within 30 minutes (`chango.autostart.max.attempts`, `chango.autostart.retry.window.ms`), autostart gives up on it and records `GAVE_UP`; `Start` (or `Stop`) on that cluster from the screen resets the count.
+
+**Check it.** On screen: the settings icon → **`Topology`** shows `Masters (n)` and `Node Managers (n)` matching the hosts, and each component's cluster table shows `RUNNING` (or `STOPPED` for what was stopped on purpose). On the hosts:
 
 ```bash
-# 1. control plane — from the control node, with the key in the environment
-cd <bundle>/ansible
-export CHANGO_MASTER_KEY=$(cat ~/.chango-master-key)
-ansible-playbook -i inventory.yml start.yml
+# control node
+sudo systemctl status chango-platform-boot --no-pager            # Active: active (exited)
+sudo journalctl -u chango-platform-boot -b --no-pager | grep chango-platform-boot
+#   chango-platform-boot: all inventory hosts answer ssh
+#   chango-platform-boot: platform started (attempt 1). …
+sudo journalctl -u chango-platform-heal --since '1 hour ago' --no-pager | grep chango-platform-heal
+
+# leader master — log path is chango_log_dir
+sudo grep 'autostart:' <chango_log_dir>/chango.log | tail -40
+#   autostart: all 3 node manager(s) hosting components are ready
+#   autostart: polaris/polaris-1 — starting cluster
+#   autostart: spark/spark-2 — SKIP_STOPPED (desired STOPPED)
+#   autostart: done in 184 s — started 9, failed 0, skipped 3
+
+curl -s $BASE/admin/api/autostart -H "Authorization: Bearer $TOK" | python3 -m json.tool
+#   lastPass.items[] — type · target · action · result
+#   recentNodeRecoveries[] · gaveUp[] · retrying[]
+```
+
+| `action` | Meaning |
+|---|---|
+| `START_CLUSTER` · `START_MEMBERS` | started (`result` is `started` / `failed`) |
+| `SKIP_STOPPED` | desired state is stopped — someone stopped it on purpose |
+| `SKIP_RUNNING` | already running |
+| `SKIP_BUSY` | someone was starting or stopping it at that moment |
+| `SKIP_NO_NODE` | its node is not back yet — started when the node manager rejoins |
+| `GAVE_UP` | repeated failures — `Start` (or `Stop`) it from the screen to re-enable |
+
+**If the control node's key file is gone**, the unit stops with the reason and does not retry (`Active: failed … status=78/CONFIG`, journal: `master key file /opt/chango/conf/master.key does not exist — the platform is not started automatically.`). Run `ansible-playbook -i inventory.yml start.yml` — it asks for the key — and the leader then starts the components.
+
+### Turning it off
+
+| Switch | Where | Effect |
+|---|---|---|
+| Boot recovery | `chango_systemd_enabled: false` in `group_vars/all/99-site.yml`, then `start.yml` | removes the unit and the heal timer from the control node |
+| Heal timer only | `chango_heal_enabled: false` (interval `chango_heal_interval`, e.g. `"10min"`), then `start.yml` | the boot unit stays; a node that reboots alone stays down until `start.yml --limit <host>` |
+| Standby copy | `chango_standby_copy: false` (target `chango_standby_host`, blank = the second master), then `start.yml` | the copy is no longer refreshed |
+| Component autostart | `chango.autostart.enabled = false` in each master's `conf/chango.properties` (or `chango_extra_properties`), then `restart.yml` | the platform comes up, components stay stopped |
+
+```bash
+sudo systemctl list-unit-files 'chango-*' --no-pager
+#   chango-platform-boot.service  enabled
+#   chango-platform-heal.service  static
+#   chango-platform-heal.timer    enabled
+```
+
+### When the control node is lost
+
+While the other hosts are up the platform keeps running: with two or more masters leadership moves to a survivor, and ZooKeeper keeps a majority. Roles spread over several nodes keep serving, and nginx fronts drop dead backends within 120 seconds. Instances that existed only on the lost node stop until it returns.
+
+If another node reboots in the meantime, start it from the **standby copy** that install and start keep on the second master (same path, marked by `.standby-copy`, no key file). Type the master key from your secret store:
+
+```bash
+# on the second master, as the install account, in the same path as on the control node
+cd <bundle>/chango-<version>/ansible
+cat .standby-copy
+ansible-playbook -i inventory.yml start.yml --limit 'node-2.example.com,node-3.example.com'
+#   master key file path [Enter = default]:          ← Enter
+#   or type the master key (Enter to use the file):  ← the key from your secret store
+```
+
+Put only live hosts in `--limit`, at least one master among them. When the control node returns, run `start.yml` there once — running processes are skipped and the standby copy is refreshed. If it never returns, make the standby host the new control node: delete `.standby-copy` there, recreate the key file (`/opt/chango/conf/master.key`, `0600`), and run `start.yml` — the unit and timer move there and the copy goes to the next master.
+
+!!! tip "Spread single-instance roles"
+    PostgreSQL, the Spark master, the Flink JobManager and the workflow master each run as one instance. Put them on different nodes, and run the roles that can scale (Polaris servers, Ontul masters, Kafka brokers, Trino workers) on two or more nodes, so losing one node does not stop them all.
+
+### Starting by hand
+
+With boot recovery off, on a manual install, or for a cluster autostart left as `failed` / `GAVE_UP`: bring up the platform, then the components in dependency order.
+
+```bash
+# 1. control plane — from the control node
+cd <bundle>/chango-<version>/ansible
+ansible-playbook -i inventory.yml start.yml -e master_key_path=/opt/chango/conf/master.key
 
 # 2. components — in dependency order
 for c in "components/pg-1" "polaris/polaris-1" "ontul/ontul-1"          "trino/trino-1" "trino/trino-2" "trino-gateway/tg-1"          "kafka/kafka-1" "spark/spark-1" "flink/flink-1"          "kiok/kiok-1" "ui-proxy/uiproxy-1"; do
@@ -93,38 +171,20 @@ done
 ```
 
 Order matters. Something started before what it depends on comes up and dies
-seconds later, and its status reads RUNNING for a while first.
+seconds later.
 
 `restart.yml` is `stop.yml` followed by `start.yml`, and it checks the master
-key **before** stopping anything. When you pass `-e master_key_path=…`, that
-path is read **on each master host**, and a path that exists only on the
-control node used to fail on the other masters after the stop had already run —
-both masters went down and only the one holding the file came back, with
-`failed=1` as the only trace in the recap. Now, if any master cannot read the
-file, the playbook stops with nothing stopped and suggests the default path the
-install writes on every master host, `-e master_key_path=/opt/chango/conf/master.key`.
-Without `-e`, `start.yml` prompts for the key as before.
+key **before** stopping anything. The path given with `-e master_key_path=…` is
+read **on the control node** (where the playbook runs) and handed to every host;
+if it cannot be read there, the playbook stops with nothing stopped and suggests
+the path the install writes, `-e master_key_path=/opt/chango/conf/master.key`.
+Without `-e`, `start.yml` prompts for the key.
 
-!!! warning "`RUNNING` right after a reboot can be a stale record"
-    The node managers re-report instance state after they start, and for a short
-    window the API still answers with what it knew before the reboot. Two or
-    three minutes in, that converges to `STOPPED` on its own. If you need the
-    answer immediately, count processes instead:
-
-    ```bash
-    ps -eo comm,args --no-headers | awk '$1=="java"' | grep -c /opt/components/
-    ```
-
-!!! note "Kafka brokers may need one retry — chango does it for you"
-    The brokers come back before ZooKeeper has expired their previous sessions,
-    and because ZooKeeper restarted too, the ephemeral `/brokers/ids/<id>` comes
-    back from its snapshot with no client left to disconnect it. Registration
-    fails with `NodeExistsException`, the broker logs a fatal and exits. The
-    condition clears itself once the old session times out, so chango waits and
-    starts the broker again — up to three attempts, deciding on whether the
-    listener *accepts* rather than on the recorded status. If it still fails
-    after that, the log names the instance and the broker's own `.out` file has
-    the reason.
+!!! note "`UNKNOWN` while a node manager is away"
+    When a node manager has not answered status checks for 120 seconds
+    (`chango.master.node.unknown.grace.ms`), its instances — and their clusters —
+    are shown as `UNKNOWN` instead of the last stored state, until it answers
+    again. This is display only; nothing is written.
 
 Check the inventory before you use it. A bundle ships several, and one that was
 copied from another environment will have the wrong addresses:
@@ -157,7 +217,7 @@ Node managers can be restarted in any order — the order does not affect cluste
 
 ## Add another node manager
 
-The bundle ships `ansible/add-nodemanager.yml` for this. It does the same `node-prep` + Java 11/17/25 + chango distribution + first-boot start as the initial install, but **never stages the master key on disk** — the playbook prompts you for it interactively and passes it through to first-boot start in memory only. The new host joins the cluster and registers in ZooKeeper; the admin UI sees it within seconds.
+The bundle ships `ansible/add-nodemanager.yml` for this. It does the same `node-prep` + Java 17/25 + nginx + Python 3.11 + chango distribution + first-boot start as the initial install, but **never stages the master key on disk** — the playbook prompts you for it interactively and passes it through to first-boot start in memory only. The new host joins the cluster and registers in ZooKeeper; the admin UI sees it within seconds.
 
 ### Recommended — `ansible add-nodemanager.yml`
 
@@ -178,7 +238,7 @@ That is it. The new NM is registered + ready when the playbook returns. Verify w
 If you cannot use ansible (air-gapped maintenance host with no controller, recovering one offline node, etc.):
 
 1. **Prepare the host** per [Node Preparation](../installation/node-preparation.md).
-2. **Install Java 11, 17, and 25** (11 for Spark/Livy workloads the NM will run, 17 for chango self + most components, 25 for Trino if this NM might host a Trino coordinator/worker).
+2. **Install Java 17 and 25** at `/opt/java-17` and `/opt/java-25` (17 for chango self and most components including Spark/Livy, 25 for Trino if this NM might host a Trino coordinator/worker), and Python 3.11 for PySpark — see [Manual Install](../installation/manual.md#2-install-java-17-and-java-25).
 3. **Copy the chango distribution** onto the new host (the same lean tarball used at install).
 4. **Create the `chango` user** and base directories:
 
@@ -206,7 +266,7 @@ If you cannot use ansible (air-gapped maintenance host with no controller, recov
 
 ## Add another chango master
 
-Multi-master mode is for control-plane HA. The bundle ships `ansible/add-master.yml` to do this end-to-end — it runs `node-prep` + Java 11/17/25 + chango install + first-boot start on the new host, prompts for the master key interactively (never writing it to disk on the new host), and is the recommended path. There is a manual fallback for environments where ansible is not an option.
+Multi-master mode is for control-plane HA. The bundle ships `ansible/add-master.yml` to do this end-to-end — it runs `node-prep` + Java 17/25 + chango install + first-boot start on the new host, prompts for the master key interactively (never writing it to disk on the new host), and is the recommended path. There is a manual fallback for environments where ansible is not an option.
 
 ### Recommended — `ansible add-master.yml`
 
@@ -227,11 +287,11 @@ The new master joins the live ZK quorum and shows up in the admin UI's **Cluster
 
 If you cannot use ansible:
 
-Same steps as the manual NM install above up through "Grant passwordless sudo" (which already covers Java 11, 17, and 25), then:
+Same steps as the manual NM install above up through "Grant passwordless sudo" (which already covers Java 17 and 25), then:
 
 ```bash
 export CHANGO_MASTER_KEY=<from your secret store>
-export JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64
+export JAVA_HOME=/opt/java-17
 
 # Start bundled ZooKeeper on the new host (extend the quorum — see "ZK quorum" below)
 sudo -u chango -E /opt/chango/bin/start-zk.sh \

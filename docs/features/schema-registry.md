@@ -16,7 +16,7 @@ the server can actually parse, and the console offers exactly that:
 | `JSON` | `kafka-json-schema-provider` |
 | `PROTOBUF` | `kafka-protobuf-provider` |
 
-All three ship with Confluent Community 7.7.1, so all three work out of the box
+All three ship with Confluent Community 8.2.0, so all three work out of the box
 with no extra install. Hardcoding a list instead would mean a type offered in
 the console that the server cannot handle — and the failure arrives at register
 time, as a 422 that reads like a malformed schema rather than an unsupported

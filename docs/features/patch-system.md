@@ -20,12 +20,13 @@ against it, and swapping one of those is not a patch — it is an upgrade.
 | Ontul · kiok · ItdaStream · ShannonStore · NeoRunBase · Mium | `lib/*.jar`, `admin-ui/**` |
 | chango itself | `lib/*.jar`, `admin-ui/**` — see [self-patch](#chango-self-patch) |
 | Trino Gateway · UI Proxy | `lib/*.jar` — chango wrote these; they ship as components |
-| Trino · Spark · Flink | **`plugin/<name>/*.jar` only** — the authorization plugin, never `lib/` |
+| Trino | **`plugin/<name>/*.jar` only** — the authorization plugin (`plugin/chango-trino-authz/`), never `lib/` |
+| Polaris | the whole **`server/`** directory — the bundled build with chango's authorization extension; the instance is stopped, the old directory kept as the backup, the new one put in place |
+| Spark · Flink | the authorization plugin jars sit next to the engine's own jars and are placed when the cluster is installed (from the master's `components/<engine>-authz/`) — see [Upgrade a chango plugin](../operations/upgrade.md#upgrade-a-chango-plugin-authz) |
 
-The engines are the interesting row. chango's authorization plugin runs
-*inside* Trino, Spark and Flink, so it has to be patchable — but their `lib/`
-holds the engine itself. So for those three the tool refuses `--jars`
-outright:
+The engines are the interesting rows. chango's authorization plugin runs
+*inside* the engine, but the engine's `lib/` holds the engine itself. So for the
+engines the tool refuses `--jars` outright:
 
 ```
 $ chango-pack patch --component trino --type jar --jars ./build/libs --out p.tgz
@@ -64,28 +65,28 @@ none — Trino refuses to start with
 # Java-only patch
 /opt/chango/bin/chango-pack patch \
     --component ontul \
-    --version   3.0.0-SNAPSHOT \
+    --version   1.1.0 \
     --type      jar \
     --jars      /path/to/ontul/lib \
-    --out       dist/ontul-patch-3.0.0-SNAPSHOT.tgz
+    --out       dist/ontul-patch-1.1.0.tgz
 
 # admin-UI-only hot patch (no restart needed)
 /opt/chango/bin/chango-pack patch \
     --component kiok \
-    --version   3.0.0 \
+    --version   1.1.0 \
     --type      ui \
     --admin-ui  /path/to/kiok/admin-ui/dist \
     --notes     "fix DAG status colors" \
-    --out       dist/kiok-patch-3.0.0-ui.tgz
+    --out       dist/kiok-patch-1.1.0-ui.tgz
 
 # combined jar + UI
 /opt/chango/bin/chango-pack patch \
     --component shannonstore \
-    --version   3.0.0 \
+    --version   1.1.0 \
     --type      both \
     --jars      /path/to/shannonstore/lib \
     --admin-ui  /path/to/shannonstore/admin-ui/dist \
-    --out       dist/shannonstore-patch-3.0.0.tgz
+    --out       dist/shannonstore-patch-1.1.0.tgz
 ```
 
 The output is a `tgz` whose layout is **strictly**:
@@ -133,7 +134,7 @@ TOK=$(curl -s $BASE/admin/api/auth/login \
 
 curl -X POST -H "Authorization: Bearer $TOK" \
      -H 'Content-Type: application/gzip' \
-     --data-binary @dist/ontul-patch-3.0.0-SNAPSHOT.tgz \
+     --data-binary @dist/ontul-patch-1.1.0.tgz \
      $BASE/admin/api/patch/upload
 ```
 
@@ -141,9 +142,9 @@ Response:
 
 ```json
 {
-  "patchId":   "ontul-3.0.0-SNAPSHOT-20260530-1f3a",
+  "patchId":   "ontul-1.1.0-20261212-1f3a",
   "component": "ontul",
-  "version":   "3.0.0-SNAPSHOT",
+  "version":   "1.1.0",
   "type":      "jar",
   "size":      18234567,
   "sha256":    "…",
@@ -157,7 +158,7 @@ Response:
 curl -X POST -H "Authorization: Bearer $TOK" \
      -H 'Content-Type: application/json' \
      -d '{"clusterId":"ontul-main","restartMode":"rolling"}' \
-     $BASE/admin/api/patch/ontul-3.0.0-SNAPSHOT-20260530-1f3a/apply
+     $BASE/admin/api/patch/ontul-1.1.0-20261212-1f3a/apply
 ```
 
 The leader resolves `(component, clusterId)` to the set of NMs that host an instance, then sends each NM a `PATCH_APPLY` (`OpCode 235`) carrying the manifest + a master-side `/raw` download URL + the explicit `instanceIds` to swap on that host (the NM has no `clusterId`/role context of its own). The NM:
@@ -173,7 +174,7 @@ The response aggregates per-host results:
 
 ```json
 {
-  "patchId":   "ontul-3.0.0-SNAPSHOT-20260530-1f3a",
+  "patchId":   "ontul-1.1.0-20261212-1f3a",
   "clusterId": "ontul-main",
   "status":    "applied",
   "hosts": [
@@ -266,9 +267,9 @@ Restoring the backup re-populates the patch library on the new master; followers
 
 Sidebar → **Settings → Patches** opens the cluster-wide patch console:
 
-- **Upload** — drag-and-drop dropzone. POSTs the raw `.tgz` body to `/admin/api/patch/upload` with the operator's bearer token. On success the new patch shows up at the top of the Library.
-- **Library** — every uploaded patch, newest first, grouped by component. Each row shows `version`, `type`, `size`, `sha256` (truncated, click to copy), `uploadedAt`, `notes`, and an **Apply** button that opens the Apply modal.
-- **Apply modal** — pick a cluster (autopopulated from the existing instances of the patch's component), pick `rolling` or `parallel`, confirm. The modal streams the leader's response and surfaces per-host status as it lands. Above the restart choice it shows the selected cluster's **installed version** and **patch level**, with every recorded patch id, and warns when this patch would be a downgrade or crosses a major version.
+- **`Upload Patch`** — click the area (`Drag a *.tar.gz patch here, or click to pick a file`) to pick a file, or drop one on it; `Uploaded — manifest preview` shows `component` · `version` · `type` · `files` · `sha256`. POSTs the raw `.tgz` body to `/admin/api/patch/upload` with the operator's bearer token. On success the new patch shows up at the top of the Library.
+- **`Patch Library`** — every uploaded patch, newest first, grouped by component. Each row shows `version`, `type`, `size`, `sha256` (truncated, click to copy), `uploadedAt`, `notes`, and an **`Apply…`** button that opens the `Apply Patch` drawer.
+- **`Apply Patch` drawer** — pick the `Target Cluster` (autopopulated from the existing clusters of the patch's component; a platform patch shows `This patches chango itself`), pick the `Restart Mode` — **`Rolling`** (one host at a time, the component keeps serving) or `Parallel` (every host at once, a short interruption) — and confirm. The modal streams the leader's response and surfaces per-host status as it lands. Above the restart choice it shows the selected cluster's **installed version** and **patch level**, with every recorded patch id, and warns when this patch would be a downgrade or crosses a major version.
 
 ### Patch History card on each component page
 
@@ -380,11 +381,11 @@ admin UI. The contract is identical:
 ```bash
 /opt/chango/bin/chango-pack patch \
     --component chango \
-    --version   3.0.0 \
+    --version   3.1.0 \
     --type      both \
     --jars      /path/to/chango/lib \
     --admin-ui  /path/to/chango/admin-ui/dist \
-    --out       dist/chango-patch-3.0.0.tgz
+    --out       dist/chango-patch-3.1.0.tgz
 ```
 
 A chango patch has to carry **four modules together** — `chango-common`,
@@ -442,7 +443,7 @@ version and the response says so:
 
 ```json
 {
-  "patchId": "chango-3.0.0-…",
+  "patchId": "chango-3.1.0-…",
   "component": "chango",
   "status": "self-patch-leader-held",
   "restarts": true,

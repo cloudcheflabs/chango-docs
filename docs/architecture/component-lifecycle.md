@@ -37,6 +37,8 @@ The component instance is now persisted in:
 
 The instance is **not** started yet — install only puts the bytes on disk.
 
+Before unpacking, the node manager checks the free space on the install volume: an install (or scale-out) needs about `chango.nodemanager.install.disk.factor` (2.5) × the package size. If it is short, the install stops with `not enough disk on <host>:<path> for <instance>: need about … have …`; a failed extract reports `No space left on device` when that is the cause, and an install directory created by the failed attempt is removed.
+
 ## Start
 
 ```
@@ -55,11 +57,19 @@ The instance is **not** started yet — install only puts the bytes on disk.
    |                      |                              |    sudo cat fallback for 0700 dirs)
    |                      |                              |
    |                      |                              |  inst.setPid(pid)
-   |                      |                              |  inst.setStatus(RUNNING)
+   |                      |                              |  (settle: process still alive
+   |                      |                              |   after start.settle.ms?
+   |                      |                              |   ready: a recorded port open
+   |                      |                              |   within start.ready.timeout.ms?)
+   |                      |                              |  inst.setStatus(RUNNING | ERROR)
    |                      |                              |
-   |                      |<-status RUNNING-------------|
+   |                      |<-status RUNNING / ERROR-----|
    |<-200 OK--------------|                              |
 ```
+
+A start is reported `RUNNING` only once the process has stayed alive for `chango.nodemanager.start.settle.ms` (6 s) and one of the instance's recorded ports accepts connections. A process that exits during that window, or opens no port within `chango.nodemanager.start.ready.timeout.ms` (90 s), is reported `ERROR` with the reason — for an exit, the last exception line of its start log; for a silent process, `did not start listening on [<ports>] within 90s (process … is still running)`. A process left running turns `RUNNING` as soon as a port opens. An instance that later dies on its own is recorded as `ERROR`, not `STOPPED`, so it is not mistaken for an operator stop.
+
+When a node manager stops answering, its instances show `UNKNOWN` after `chango.master.node.unknown.grace.ms` (120 s) until it answers again; a cluster's status is `ERROR` before `UNKNOWN` before the rest.
 
 Start is **idempotent** — calling start on an already-running instance returns success without re-running the start script.
 

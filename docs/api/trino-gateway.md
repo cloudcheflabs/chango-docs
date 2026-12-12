@@ -10,7 +10,7 @@ Cluster routes of this component return the cluster record. Secret settings (pas
 {
   "clusterId": "trino-gateway-1",
   "componentType": "trino-gateway",
-  "version": "1.4.1",
+  "version": "3.1.0",
   "status": "RUNNING",
   "createdAt": 1795219200000,
   "lastUpdatedAt": 1795219260000,

@@ -33,6 +33,7 @@ theme:
 
 nav:
   - "Home": index.md
+  - "Release Notes 3.1.0": release-notes.md
   - "Architecture":
       - "Chango Architecture": architecture/architecture.md
       - "Component Lifecycle": architecture/component-lifecycle.md
@@ -120,7 +121,7 @@ extra:
   generator: false
   version:
     provider: mike
-    default: 3.0.0
+    default: 3.1.0
 
 
 extra_css:

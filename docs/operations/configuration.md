@@ -43,6 +43,7 @@ The start scripts do **not** persist the `-D` arguments they were given. A maste
 | `chango.master.host` | `0.0.0.0` | |
 | `chango.master.admin.port` | `8080` | Admin UI + REST API |
 | `chango.master.internal.port` | `19999` | Internal NIO protocol |
+| `chango.master.node.unknown.grace.ms` | `120000` | A node manager that has not answered status checks for this long has its instances (and their clusters) shown as `UNKNOWN` until it answers again. Display only |
 | `chango.master.zk.client.port` | `2181` | Control-plane ZK. Also fed to the [port allocator](../features/port-allocator.md) so a component-bundled ZK on the same host does not get the same default |
 | `chango.master.zk.peer.port` | `2888` | |
 | `chango.master.zk.leader.port` | `3888` | |
@@ -71,8 +72,12 @@ The start scripts do **not** persist the `-D` arguments they were given. A maste
 | `chango.nodemanager.host` | `0.0.0.0` | |
 | `chango.nodemanager.internal.port` | `19998` | |
 | `chango.nodemanager.components.state.dir` | `./data/components` | Component metadata, staged packages, process logs |
-| `chango.nodemanager.component.java.homes` | *(three JDKs)* | `<version>:<home>` pairs. Spark and Livy get Java 11, most components Java 17, Trino Java 25 — see [Versions](../components/versions.md#jdks) |
+| `chango.nodemanager.component.java.homes` | `17:/opt/java-17,25:/opt/java-25` | `<version>:<home>` pairs. Most components (including Spark and Livy) get Java 17, Trino Java 25 — see [Versions](../components/versions.md#jdks). The ansible install writes it from `java17_install_dir`/`java17_dir_name` and `java25_install_dir`/`java25_dir_name` |
 | `chango.nodemanager.component.op.timeout.ms` | `120000` | A start command that does not exit within this window is treated as a foreground process and left running |
+| `chango.nodemanager.start.settle.ms` | `6000` | After a start command returns, how long the node manager watches the process. A component that exits on a bad setting is reported `ERROR` with the reason instead of `RUNNING` |
+| `chango.nodemanager.start.ready.timeout.ms` | `90000` | How long a start waits for one of the instance's recorded ports to open. If none opens, the instance is `ERROR` with the reason (the process is left running and turns `RUNNING` once a port opens). Kept at most `component.op.timeout.ms − 20000` so the reason reaches the screen |
+| `chango.nodemanager.install.disk.factor` | `2.5` | Free space an install or scale-out needs on the install volume, as a multiple of the package size. Below it the install stops before unpacking and says how much is missing, e.g. `not enough disk on <host>:/opt/components for <instance>: need about 1.3G (package 545M x 2.5), have 168M` |
+| `chango.spark.pyspark.python` | `/usr/bin/python3.11` | Python that Spark and Livy use for PySpark (`PYSPARK_PYTHON`) |
 | `chango.nodemanager.health.check.interval.ms` | `10000` | |
 | `chango.nodemanager.health.check.timeout.ms` | `5000` | |
 | `chango.nodemanager.health.max.consecutive.failures` | `3` | Failures before the node is marked unhealthy |
@@ -103,6 +108,8 @@ Master and a co-located node manager keep separate sub-trees so they do not cont
 | `chango.kms.pbkdf2.iterations` | `200000` | |
 | `chango.kms.encrypt.internal.protocol` | `true` | Encrypts internal-protocol payloads — which is what protects credentials in transit to a node manager |
 | `chango.kms.internal.protocol.key.id` | `internal-protocol` | |
+| `chango.kms.internal.protocol.require.encrypted` | `true` | The internal ports (master `19999`, node manager `19998`) process only requests encrypted with the cluster's internal-protocol key; plaintext or wrongly keyed requests are refused before they are handled (logged as `refused … request(s) without the cluster key`). Key exchange, health checks and the read-only startup sync are the exceptions. All nodes must run the same chango version. `false` restores plaintext acceptance with a startup warning |
+| `chango.internal.nio.max.frame.bytes` | `805306368` | Largest frame the internal ports accept; anything bigger, or anything that is not a chango frame (an HTTP request, for example), closes the connection. The largest legitimate frame is a follower catching up a patch, so keep it above the largest patch you upload |
 | `chango.kms.fetch.max.retries` | `60` | A starting node manager waits for the leader's keystore |
 | `chango.kms.fetch.retry.interval.ms` | `1000` | |
 
@@ -247,3 +254,20 @@ Static defaults for [PostgreSQL Backup & Restore](../features/postgres-backup.md
 | `chango.postgres.bin.dir` | `/usr/pgsql-16/bin` | Host fact — where `pg_dumpall` / `psql` live |
 | `chango.postgres.run.as.user` | `postgres` | Host fact — the OS user, and the local superuser |
 | `chango.postgres.backup.log.tail.lines` | `500` | Output lines retained from a run |
+
+## Autostart after reboot
+
+The leader master's component autostart ([Reboot recovery](cluster-operations.md#reboot-recovery)). Set in each master's `conf/chango.properties` (or ansible `chango_extra_properties`), then `restart.yml`.
+
+| Key | Default | Notes |
+|---|---|---|
+| `chango.autostart.enabled` | `true` | `false` — components are not started automatically; start each cluster from the screen |
+| `chango.autostart.initial.delay.ms` | `15000` | Wait after becoming leader and ready |
+| `chango.autostart.node.wait.ms` | `300000` | Upper bound for every node manager hosting components to register; late nodes are handled when they join |
+| `chango.autostart.cluster.wait.ms` | `300000` | Upper bound for one cluster to reach `RUNNING` before it is recorded as failed |
+| `chango.autostart.check.interval.ms` | `15000` | How often leadership and node-manager re-registration are checked |
+| `chango.autostart.max.attempts` | `3` | Consecutive failures of one cluster within the window before autostart gives up (`GAVE_UP`) |
+| `chango.autostart.retry.window.ms` | `1800000` | The window for counting consecutive failures |
+| `chango.autostart.order` | `postgresql,polaris,shannonstore,ontul,neorunbase,trino,trino-gateway,kafka,schema-registry,itdastream,spark,flink,kiok,mium,ui-proxy` | Component types in dependency order; types not listed start last, by name |
+
+The control node's boot unit and heal timer are ansible variables, not properties: `chango_systemd_enabled`, `chango_heal_enabled`, `chango_heal_interval` (`"5min"`), `chango_heal_first_delay` (`20min`), `chango_boot_wait_seconds` (`900`), `chango_boot_attempts` (`3`), `chango_boot_retry_interval` (`120`), `chango_standby_copy`, `chango_standby_host`.

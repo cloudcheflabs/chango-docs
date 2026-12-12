@@ -4,7 +4,7 @@ The last four phases were batch — Trino ran SQL on Iceberg tables, Spark wrote
 
 By the end of Phase 5 you will have:
 
-1. A 1-broker Apache **Kafka** cluster (with **ZooKeeper** mode) installed by chango.
+1. A 1-broker Apache **Kafka** cluster (**KRaft** mode, one controller) installed by chango.
 2. A Confluent **Schema Registry** running alongside that broker (optional; this tutorial uses plain JSON to keep the surface small).
 3. A 1+1 Apache **Flink** standalone session cluster with the `chango-flink-authz` plugin wired in.
 4. A **streaming job** (Flink Java uberjar) that consumes from `orders.raw`, parses each JSON record, and `INSERT`s into `iceberg.streaming.orders` via the same Polaris REST catalog the earlier phases used.
@@ -14,13 +14,13 @@ By the end of Phase 5 you will have:
 
 | Component | Count | Host |
 |---|---|---|
-| Kafka ZooKeeper | 1 | n1 |
+| Kafka KRaft controller | 1 | n1 |
 | Kafka Broker | 1 | n2 |
 | (optional) Schema Registry | 1 | n2 |
 | Flink JobManager | 1 | n1 |
 | Flink TaskManager | 1 | n2 |
 
-> Production layouts run a 3-node ZK ensemble, ≥3 brokers, ≥2 JobManagers (HA), and many TaskManagers. The single-broker / single-TM layout below is the verification-grade minimum that still exercises every authz + Iceberg-sink code path.
+> Production layouts run 3 KRaft controllers, ≥3 brokers, ≥2 JobManagers (HA), and many TaskManagers. The single-broker / single-TM layout below is the verification-grade minimum that still exercises every authz + Iceberg-sink code path.
 
 ## Pre-stop the heavies (single-host lab)
 
@@ -60,17 +60,17 @@ CLIENT_SECRET=<polaris-root client secret>
 POLARIS_CRED="polaris-root:$CLIENT_SECRET"
 ```
 
-## 1. Install Kafka (ZooKeeper mode)
+## 1. Install Kafka (KRaft mode)
 
 ### Via the chango admin UI
 
 1. In the sidebar's **Streaming** group click **Kafka**.
 2. Click **Install new Kafka cluster**:
     - **Cluster ID** — `kafka-main`
-    - **ZooKeeper nodes** — `chango-n1`
+    - **Controller Nodes (KRaft)** — `chango-n1` (an odd count: 1, 3, 5)
     - **Broker nodes** — `chango-n2`
     - **Schema Registry nodes** — `chango-n2` (leave empty if you don't want SR for this tutorial)
-3. Click **Install** then **Start**. The card flips to `RUNNING` within ~30 seconds — broker + ZK + (optional) SR all come up together.
+3. Click **Install** then **Start**. The card flips to `RUNNING` within ~30 seconds — controller + broker + (optional) SR all come up together.
 
 ### Via REST
 
@@ -78,7 +78,7 @@ POLARIS_CRED="polaris-root:$CLIENT_SECRET"
 curl -sS -X POST $BASE/admin/api/kafka \
   -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' -d "{
     \"clusterId\":           \"kafka-main\",
-    \"zkNodes\":             [\"$N1\"],
+    \"controllerNodes\":     [\"$N1\"],
     \"brokerNodes\":         [\"$N2\"],
     \"schemaRegistryNodes\": [\"$N2\"]
   }"
@@ -182,7 +182,7 @@ The chango installer auto-wires:
 
 - The `chango-flink-authz` jar into `lib/` on every JobManager + TaskManager, so jobs compile against it with `provided` scope.
 - The endpoint and token under `chango.authz.*` in `conf/config.yaml`. The plugin does **not** read these keys — the job passes the endpoint, token and user itself (§3.1).
-- Flink 1.19 JVM `--add-opens` defaults for Java 17.
+- Flink 2.2 JVM `--add-opens` defaults for Java 17.
 - A `conf/config.yaml` that binds rest + RPC on `0.0.0.0` and advertises the FQHN — UI Proxy auto-discovers the JobManager UI via the cluster registry.
 
 Pin the JobManager REST endpoint — the Flink CLI uses it to submit jobs:
@@ -206,7 +206,7 @@ Phase 3 hooked the UI Proxy auto-registration into the Flink service, so the Job
 
 A small Java uberjar — uses the **Flink SQL `kafka` connector + JSON format** to consume the topic, registers the Polaris-backed Iceberg catalog as a Flink SQL catalog, and runs a streaming `INSERT INTO iceberg.streaming.orders SELECT ... FROM kafka_orders`. Flink commits a new Iceberg snapshot every checkpoint interval (10 s here).
 
-> **Why Flink SQL instead of DataStream + `createTemporaryView(DataStream<RowData>, Schema)`** — Flink 1.19's `createTemporaryView` cannot derive a typed schema from a `DataStream<RowData>` when the upstream operator is a raw `MapFunction<String, RowData>` (it sees the field as a generic `f0`). The SQL `kafka` connector with `format='json'` handles the deserialization *and* schema declaration in one place, eliminating the issue. Live-verified on the AWS lab cluster.
+> **Why Flink SQL instead of DataStream + `createTemporaryView(DataStream<RowData>, Schema)`** — Flink's `createTemporaryView` cannot derive a typed schema from a `DataStream<RowData>` when the upstream operator is a raw `MapFunction<String, RowData>` (it sees the field as a generic `f0`). The SQL `kafka` connector with `format='json'` handles the deserialization *and* schema declaration in one place, eliminating the issue.
 
 `pom.xml`
 ```xml
@@ -214,43 +214,43 @@ A small Java uberjar — uses the **Flink SQL `kafka` connector + JSON format** 
   <dependency>
     <groupId>org.apache.flink</groupId>
     <artifactId>flink-streaming-java</artifactId>
-    <version>1.19.3</version>
+    <version>2.2.2</version>
     <scope>provided</scope>
   </dependency>
   <dependency>
     <groupId>org.apache.flink</groupId>
     <artifactId>flink-table-api-java-bridge</artifactId>
-    <version>1.19.3</version>
+    <version>2.2.2</version>
     <scope>provided</scope>
   </dependency>
   <dependency>
     <groupId>org.apache.flink</groupId>
     <artifactId>flink-table-planner-loader</artifactId>
-    <version>1.19.3</version>
+    <version>2.2.2</version>
     <scope>provided</scope>
   </dependency>
   <dependency>
     <groupId>org.apache.flink</groupId>
     <artifactId>flink-table-runtime</artifactId>
-    <version>1.19.3</version>
+    <version>2.2.2</version>
     <scope>provided</scope>
   </dependency>
   <dependency>
     <groupId>org.apache.flink</groupId>
     <artifactId>flink-connector-kafka</artifactId>
-    <version>3.2.0-1.19</version>
+    <version>5.1.0-2.2</version>
     <scope>provided</scope>
   </dependency>
   <dependency>
     <groupId>org.apache.iceberg</groupId>
-    <artifactId>iceberg-flink-runtime-1.19</artifactId>
-    <version>1.6.1</version>
+    <artifactId>iceberg-flink-runtime-2.2</artifactId>
+    <version>1.12.0</version>
     <scope>provided</scope>
   </dependency>
   <dependency>
     <groupId>org.apache.iceberg</groupId>
     <artifactId>iceberg-aws-bundle</artifactId>
-    <version>1.6.1</version>
+    <version>1.12.0</version>
     <scope>provided</scope>
   </dependency>
   <dependency>
@@ -363,13 +363,13 @@ For an authorized write, write through the DataStream `FlinkSink` and hand it a 
 - The check runs once when the table is opened (once per loader instance on each TaskManager, and in `main()` if the job opens the table there).
 - `new OntulAuthzConfig(ontulUrl, ontulToken, user, timeoutMs, failOpen)` — the Ontul master admin URL, the service OTOK from §2.1, and the user whose policies are evaluated. `failOpen=false` denies when Ontul cannot be reached.
 
-Add the plugin to `pom.xml` with `provided` scope (the jar is already in Flink's `lib/`; install `<flink>/lib/chango-flink-authz-3.0.0.jar` into the local Maven repository with `mvn install:install-file`):
+Add the plugin to `pom.xml` with `provided` scope (the jar is already in Flink's `lib/`; install `<flink>/lib/chango-flink-authz-3.1.0.jar` into the local Maven repository with `mvn install:install-file`):
 
 ```xml
 <dependency>
   <groupId>com.cloudcheflabs.chango</groupId>
   <artifactId>chango-flink-authz</artifactId>
-  <version>3.0.0</version>
+  <version>3.1.0</version>
   <scope>provided</scope>
 </dependency>
 ```
@@ -480,8 +480,8 @@ curl -sS -X POST $ONTUL/admin/iam/attach-group-policy \
 Run from any host that has the Flink CLI binary — chango Flink's JobManager install dir ships one:
 
 ```bash
-ssh chango-n1 'sudo -u flink env JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64 \
-    PATH=/opt/openlogic-openjdk-17.0.7+7-linux-x64/bin:/usr/bin \
+ssh chango-n1 'sudo -u flink env JAVA_HOME=/opt/java-17 \
+    PATH=/opt/java-17/bin:/usr/bin \
   /opt/components/flink-main-jobmanager-1/bin/flink run \
     --jobmanager '$JM_HOST:$JM_PORT' \
     --detached \

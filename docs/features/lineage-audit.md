@@ -147,7 +147,7 @@ Editing the Trino key is a normal [component configuration](../operations/compon
 
     The denied query contributes nothing to the graph — nothing was written.
 
-See [Ontul Audit Log](https://cloudcheflabs.github.io/ontul-docs/1.0.0/features/audit-log/) for the stored schema, retention, and the optional Iceberg tiering of the audit table, and [Ontul Data Lineage](https://cloudcheflabs.github.io/ontul-docs/1.0.0/features/data-lineage/) for the graph model the edges feed.
+See [Ontul Audit Log](https://cloudcheflabs.github.io/ontul-docs/1.1.0/features/audit-log/) for the stored schema, retention, and the optional Iceberg tiering of the audit table, and [Ontul Data Lineage](https://cloudcheflabs.github.io/ontul-docs/1.1.0/features/data-lineage/) for the graph model the edges feed.
 
 ## Troubleshooting
 

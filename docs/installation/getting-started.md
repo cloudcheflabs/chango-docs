@@ -66,14 +66,18 @@ curl -s -X POST -H "Authorization: Bearer $TOK" $BASE/admin/api/postgres/pg-1/st
 
 The component runs as a system user (`postgres`) and stores its data under `/opt/components/pg-1/data`. Chango remembers the superuser password and reuses it when another component (Polaris, NeoRunBase, …) asks for a chango-installed PG.
 
-## Install a lakehouse stack — Ontul + ShannonStore + Polaris + Trino
+## Install a lakehouse stack — ShannonStore + Polaris + Ontul + Trino
 
-For a minimum lakehouse stack, install these in order:
+For a minimum lakehouse stack, install these in order (after the PostgreSQL above):
 
-1. **Ontul** — IAM authority that the other components delegate authorization to.
-2. **ShannonStore** — S3-compatible object storage for Iceberg data and Trino exchange.
-3. **Polaris** — Iceberg REST catalog (uses the PostgreSQL you installed above).
-4. **Trino** — Distributed SQL with exchange manager (ShannonStore), resource groups (PostgreSQL), and authz (Ontul) wired in.
+1. **ShannonStore** — the bundled S3-compatible object storage, for Iceberg data, Trino exchange and backups. Skip it if you use an existing S3-compatible store.
+    - Left menu **`ShannonStore`** → **`Create Cluster`** → **`Install`** tab: `Cluster ID (optional)`, `Master Key (SHANNONSTORE_MASTER_KEY, min 32 chars)` (**`Generate`**, then keep the value safe), `EC Data Shards (k)` / `EC Parity Shards (m)` (default 4 / 2 — at least k+m data nodes), `ZooKeeper nodes` (3), `API Server nodes` (2–3), `Data nodes` (k+m or more; a node may be picked more than once) → **`Provision Cluster`** → **`Start`**.
+    - Row **`Nginx Proxy`** — puts a front proxy in front of the API servers. Its address (for example `http://node-1.example.com:19200`) is the S3 endpoint every other component uses.
+    - In ShannonStore's own admin screen, create the buckets and a user with an access key for the platform's components (not the root or admin key).
+    - No license is needed to start: ShannonStore runs a 30-day evaluation until a key is registered — see [License Manager](../features/license.md).
+2. **Polaris** — Iceberg REST catalog (uses the PostgreSQL you installed above and the S3 endpoint and key from step 1). Credential vending (STS) is on by default; tick `Object storage has no STS` only for a store without STS. See [Component Catalog — Polaris](../components/catalog.md).
+3. **Ontul** — IAM authority that the engines delegate authorization to. Install it before the engines: a query engine install that detects Ontul refuses to proceed without a token. Then turn on Polaris → `Configure` → **`Ontul Authz`** → **`Enable Ontul Authz & Restart`**, so catalog requests made with user tokens are checked against the same IAM policies.
+4. **Trino** — Distributed SQL with exchange manager (object storage), resource groups (PostgreSQL), and authz (Ontul) wired in.
 
 Each component has its own admin UI panel. The dependencies are auto-discovered:
 
@@ -97,7 +101,7 @@ Per-component logs live under `/opt/components/<instanceId>/logs/` (or the compo
 
 ## Day-2 lifecycle
 
-Stop, restart, add another master, add another node manager — all done by the operator running shell scripts directly on the host, not through systemctl. See [Cluster Operations](../operations/cluster-operations.md).
+Stop, restart, add another master, add another node manager — done by the operator with the ansible playbooks (`stop.yml`, `start.yml`, `restart.yml`, `add-nodemanager.yml`). After a reboot the platform and its components come back by themselves. See [Cluster Operations](../operations/cluster-operations.md).
 
 ## Admin UI tour
 

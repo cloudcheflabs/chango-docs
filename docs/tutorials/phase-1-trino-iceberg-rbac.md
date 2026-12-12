@@ -845,7 +845,7 @@ email                            | phone         | salary
 …
 ```
 
-The columns still exist with their original names + types; only the values are rewritten in the projection. Mask expressions can call any function Trino's expression engine knows (`CASE WHEN`, `MD5`, `ROUND`, `SUBSTR`, concat via `||`, etc.). See [Ontul IAM — Column Masking](https://cloudcheflabs.github.io/ontul-docs/1.0.0/features/iam/#column-masking) for the full mask-expression catalog and the user-context templating tokens (`${user.id}`, `${user.roles}`, `${user.attr.<key>}`).
+The columns still exist with their original names + types; only the values are rewritten in the projection. Mask expressions can call any function Trino's expression engine knows (`CASE WHEN`, `MD5`, `ROUND`, `SUBSTR`, concat via `||`, etc.). See [Ontul IAM — Column Masking](https://cloudcheflabs.github.io/ontul-docs/1.1.0/features/iam/#column-masking) for the full mask-expression catalog and the user-context templating tokens (`${user.id}`, `${user.roles}`, `${user.attr.<key>}`).
 
 **Precedence** (per Ontul docs and the chango plugin): `Deny > Mask > Allow`. A column listed in both a Deny statement and a Mask statement is NULL-masked — the SQL expression is dropped. Use Deny for "this column must not be reasoned about", Mask for "this column stays useful but the raw value is sensitive".
 
@@ -1023,7 +1023,7 @@ Three things to remember about this chain:
 | `iceberg` missing from `SHOW CATALOGS` | Is Polaris RUNNING, and was the `lakehouse` catalog created (see Phase 0 → 4.1)? Check `etc/catalog/iceberg.properties` on the Trino coordinator. |
 | `Access Denied` even as `admin` | Either `ontulAuthzToken` was not supplied at install time, or the OTOK has expired. Update Trino's config via the admin REST to refresh the token. |
 | Exchange errors (`Failed to upload …`) | Does the `s3://trino-exchange/` bucket exist on ShannonStore? Does the access key have write permission on it? |
-| MERGE fails with `Iceberg merge not enabled` | The connector option `iceberg.merge` is on by default in chango's Trino install. Older Trino versions (< 479) have MERGE limitations. |
+| MERGE fails with `Iceberg merge not enabled` | The connector option `iceberg.merge` is on by default in chango's Trino install. Use the bundled Trino 484. |
 
 ## Stop Trino before moving on
 

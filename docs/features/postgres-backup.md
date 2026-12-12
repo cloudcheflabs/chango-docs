@@ -49,6 +49,13 @@ The dump file itself stays `0600` for its whole life. It is written by `postgres
 
 `pg_dumpall` plain SQL, gzipped. One file per instance covering roles, tablespaces and every database.
 
+**Encrypted before upload — on by default.** With `Encrypt with platform KMS before upload` (`backup.postgres.encrypt`, default `true`; a configuration that never saved the value also counts as on) the node manager encrypts each dump with a fresh data key, wraps that key with the platform KMS, and puts the wrapped key in the file header. The object store's key alone cannot read it, so a store without server-side encryption still holds no plaintext dump. Encrypted archives end in `.sql.gz.enc`, begin with the 8 bytes `CHGOPGE1`, and show `KMS` in the `Encryption` column of the `Archives` table; with the option off they are `.sql.gz` (`NONE`). Restore recognises the format from the header, so archives taken before encryption restore as before.
+
+- To restore an encrypted archive on a **new** cluster, restore the platform metadata backup first — the KMS keystore travels in it.
+- Without the master key the encrypted archives cannot be opened.
+
+Screen: `PostgreSQL` → the instance row's **`Backup & Restore`** → **`Schedule`** tab → `Object prefix` · `Schedule (cron)` · `Retention (days)` · `Encrypt with platform KMS before upload` → **`Save`**.
+
 A `pg_dump -Fc` per database would restore faster in parallel, but it would silently drop the globals — and an instance backup that loses its roles restores into a database nobody can log into. The slower format is the one that actually restores.
 
 ## Where archives go
@@ -270,4 +277,4 @@ curl -s -X POST $BASE/admin/api/postgres/pg-main/restore \
 
 - **Point-in-time recovery.** These are logical dumps at an instant, not WAL archiving. Recovery granularity is the backup interval.
 - **Other components' data.** Iceberg files on ShannonStore, NeoRunBase tables, ItdaStream topics, Kafka logs, kiok workflow state — each component backs up its own. See [Backup & Restore](backup.md) for what the control-plane archive covers.
-- **The chango master key.** Unchanged from the control-plane backup: chango never persists it, and without it the master's archives cannot be opened. PostgreSQL archives are not sealed with it — they are protected by the object store's access control and whatever server-side encryption it offers.
+- **The chango master key.** Keep it with the control-plane backup's: without it neither the master's archives nor the KMS-encrypted PostgreSQL archives can be opened. Keep the backup bucket's access narrow as well — a dump holds every role and database.

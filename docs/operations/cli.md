@@ -145,8 +145,8 @@ Stop order: UI Proxy → workflow → Flink → Kafka → Spark → Trino Gatewa
 
 ```bash
 changoctl patch upload chango-patch.tgz
-changoctl patch apply chango-3.0.0-<sha12>                    # the platform's own patch
-changoctl patch apply polaris-1.4.1-<sha12> --cluster polaris-1
+changoctl patch apply chango-3.1.0-<sha12>                    # the platform's own patch
+changoctl patch apply polaris-1.9.1-<sha12> --cluster polaris-1
 changoctl patch history --component polaris --cluster polaris-1
 ```
 

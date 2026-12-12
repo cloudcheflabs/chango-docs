@@ -6,8 +6,8 @@ bundle. The same screen lists, creates and deletes **topics**.
 
 ## One Connect cluster per Kafka cluster
 
-Connect is a fourth role on an existing Kafka cluster, alongside `zookeeper`,
-`broker` and `registry`. It is not a separate component, and there is no second
+Connect is a fourth role on an existing Kafka cluster, alongside the KRaft
+`controller`, `broker` and `registry`. It is not a separate component, and there is no second
 Connect cluster to create.
 
 That is a design decision rather than a simplification. A Connect cluster is
@@ -68,13 +68,10 @@ so a worker added later gets it the same way it gets Debezium.
 The Confluent package stores most of those jars as **tar links** to a shared
 directory, and a few under names longer than the 100 bytes a plain tar header
 holds. Extraction follows the links and reads the long-name records (GNU and
-pax), so the plugin holds all 178 jars of `kafka-serde-tools` 7.7.1. Clusters
-installed before the 3.0.0 build of 2026-11-02 got only the 87 regular files —
-`avro` and `guava` among the missing — and every connector left on the default
-Avro converter failed its task with
-`NoClassDefFoundError: com/google/common/base/Ticker`. Clicking **Install bundled
-Debezium** once on such a cluster detects the incomplete converter and installs it
-again; restart the failed tasks afterwards.
+pax), so the plugin holds every jar of `kafka-serde-tools` 8.2.0. If a converter in the
+plugin store is incomplete (a connector on the default Avro converter fails its task
+with `NoClassDefFoundError`), clicking **Install bundled Debezium** once detects it
+and installs the converter again; restart the failed tasks afterwards.
 
 ## Plugins
 
@@ -127,13 +124,13 @@ The brokers are not involved; only the Connect workers restart.
 
 ### Bundled Debezium
 
-Debezium **2.6.2.Final** ships in the chango bundle, for MySQL, PostgreSQL,
+Debezium **3.5.2.Final** ships in the chango bundle, for MySQL, PostgreSQL,
 SQL Server, MongoDB and Oracle. One click installs it with no internet access — the
 deployments that most need change data capture are the air-gapped ones, and
 Confluent Hub is not reachable from them.
 
 The version is pinned to the one Ontul's flow embeds (`debezium-embedded
-2.6.2.Final`), so a CDC pipeline assembled through chango's Connect and one
+3.5.2.Final`), so a CDC pipeline assembled through chango's Connect and one
 assembled inside Ontul produce the same records. A different connector version
 would not fail; it would quietly change the envelope, which is worse.
 
@@ -149,10 +146,9 @@ curl -X POST "http://master:8080/admin/api/kafka/<id>/connect/plugins/default" \
 … -d '{"connectors":["postgres","mysql"]}'
 ```
 
-The Oracle connector carries its JDBC driver (`ojdbc8-21.11.0.0.jar`) and reads
-changes through LogMiner, its default. Preparing the source database is the DBA's
+The Oracle connector reads changes through LogMiner, its default. Preparing the source database is the DBA's
 work, not chango's — `ARCHIVELOG` mode, supplemental logging and a LogMiner user,
-as in Debezium 2.6's *Setting up Oracle*. Connect connects to the database when a
+as in the Debezium 3.5 Oracle connector's *Setting up Oracle*. Connect connects to the database when a
 connector is saved, so an unreachable one is refused with Connect's own reason
 (`Connector configuration is invalid … Unable to connect: Failed to resolve Oracle
 database version`) and no connector is created. A cluster whose Connect role was

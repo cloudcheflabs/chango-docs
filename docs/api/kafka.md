@@ -10,7 +10,7 @@ Cluster routes of this component return the cluster record. Secret settings (pas
 {
   "clusterId": "kafka-1",
   "componentType": "kafka",
-  "version": "1.4.1",
+  "version": "4.2.2",
   "status": "RUNNING",
   "createdAt": 1795219200000,
   "lastUpdatedAt": 1795219260000,
@@ -96,9 +96,9 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/kafka/install-defaults
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `clusterId` | string |  | Optional — auto-generated (kafka-) when blank. |
-| `version` | string | `"3.7.2"` |  |
-| `packageFile` | string | `"kafka/kafka_2.12-3.7.2.tgz"` | Package path under the master's components dir. |
-| `zkNodes` | list |  | One NM nodeId per ZooKeeper instance (count should be odd: 1, 3, 5, ...). |
+| `version` | string | `"4.2.2"` |  |
+| `packageFile` | string | `"kafka/kafka_2.13-4.2.2.tgz"` | Package path under the master's components dir. |
+| `controllerNodes` | list |  | One NM nodeId per dedicated KRaft controller (count must be odd: 1, 3, 5, ...). |
 | `brokerNodes` | list |  | One NM nodeId per Broker instance. |
 | `schemaRegistryNodes` | list |  | One NM nodeId per Schema Registry instance installed alongside the brokers and bound to this cluster's brokers. |
 | `installBaseDir` | string | `"/opt/components"` | Base directory on each NM host under which instance install dirs are created. |
@@ -109,7 +109,7 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/kafka/install-defaults
 | `dataDir` | string |  | Absolute root for broker topic data (log.dirs). |
 
 ```bash
-curl -s -X POST "https://node-1.example.com:8080/admin/api/kafka" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "3.7.2", "packageFile": "kafka/kafka_2.12-3.7.2.tgz", "installBaseDir": "/opt/components"}'
+curl -s -X POST "https://node-1.example.com:8080/admin/api/kafka" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "4.2.2", "packageFile": "kafka/kafka_2.13-4.2.2.tgz", "installBaseDir": "/opt/components"}'
 ```
 
 ## GET `/admin/api/kafka/{id}` { #get-admin-api-kafka-id }
@@ -221,13 +221,13 @@ curl -s -X POST "https://node-1.example.com:8080/admin/api/kafka/<id>/config" -H
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `zkNodes` | list |  | One NM nodeId per ZooKeeper instance to add (triggers an ensemble rebuild + restart). |
+| `controllerNodes` | list |  | Always rejected when non-empty — the KRaft controller quorum is fixed at install. |
 | `brokerNodes` | list |  | One NM nodeId per Broker instance to add. |
 | `schemaRegistryNodes` | list |  | One NM nodeId per Schema Registry instance to add (non-disruptive). |
 | `removeInstanceIds` | list |  | Scale-IN: instance ids to remove from the cluster (POST /admin/api/kafka/{id/unscale}). |
 
 ```bash
-curl -s -X POST "https://node-1.example.com:8080/admin/api/kafka/<id>/scale" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"zkNodes": "<value>", "brokerNodes": "<value>"}'
+curl -s -X POST "https://node-1.example.com:8080/admin/api/kafka/<id>/scale" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"controllerNodes": "<value>", "brokerNodes": "<value>"}'
 ```
 
 **Response:** The updated cluster record.
@@ -241,13 +241,13 @@ curl -s -X POST "https://node-1.example.com:8080/admin/api/kafka/<id>/scale" -H 
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `zkNodes` | list |  | One NM nodeId per ZooKeeper instance to add (triggers an ensemble rebuild + restart). |
+| `controllerNodes` | list |  | Always rejected when non-empty — the KRaft controller quorum is fixed at install. |
 | `brokerNodes` | list |  | One NM nodeId per Broker instance to add. |
 | `schemaRegistryNodes` | list |  | One NM nodeId per Schema Registry instance to add (non-disruptive). |
 | `removeInstanceIds` | list |  | Scale-IN: instance ids to remove from the cluster (POST /admin/api/kafka/{id/unscale}). |
 
 ```bash
-curl -s -X POST "https://node-1.example.com:8080/admin/api/kafka/<id>/unscale" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"zkNodes": "<value>", "brokerNodes": "<value>"}'
+curl -s -X POST "https://node-1.example.com:8080/admin/api/kafka/<id>/unscale" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"controllerNodes": "<value>", "brokerNodes": "<value>"}'
 ```
 
 **Response:** The updated cluster record.

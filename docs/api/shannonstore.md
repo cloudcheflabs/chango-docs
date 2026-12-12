@@ -10,7 +10,7 @@ Cluster routes of this component return the cluster record. Secret settings (pas
 {
   "clusterId": "shannonstore-1",
   "componentType": "shannonstore",
-  "version": "1.4.1",
+  "version": "1.1.0",
   "status": "RUNNING",
   "createdAt": 1795219200000,
   "lastUpdatedAt": 1795219260000,
@@ -69,8 +69,8 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/clusters/install-defau
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `clusterId` | string |  | Optional — auto-generated (shannonstore-) when blank. |
-| `version` | string | `"1.0.0"` |  |
-| `packageFile` | string | `"shannonstore/shannonstore-1.0.0.tar.gz"` | Package path under the master's components dir. |
+| `version` | string | `"1.1.0"` |  |
+| `packageFile` | string | `"shannonstore/shannonstore-1.1.0.tar.gz"` | Package path under the master's components dir. |
 | `masterKey` | string |  | SHANNONSTORE_MASTER_KEY value — required, identical across the cluster. |
 | `retiredKeyRef` | string |  | Reinstall with the retired key of a previously deleted cluster, named by that cluster's id. |
 | `zkNodes` | list |  | One NM nodeId per ZooKeeper instance (count should be odd: 1, 3, 5, ...). |
@@ -85,7 +85,7 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/clusters/install-defau
 | `logDir` | string |  | Absolute directory for the product's own logs; blank keeps the install-dir default. |
 
 ```bash
-curl -s -X POST "https://node-1.example.com:8080/admin/api/clusters" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "1.0.0", "packageFile": "shannonstore/shannonstore-1.0.0.tar.gz", "ecDataShards": 4, "ecParityShards": 2}'
+curl -s -X POST "https://node-1.example.com:8080/admin/api/clusters" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "1.1.0", "packageFile": "shannonstore/shannonstore-1.1.0.tar.gz", "ecDataShards": 4, "ecParityShards": 2}'
 ```
 
 ## GET `/admin/api/clusters/{id}` { #get-admin-api-clusters-id }

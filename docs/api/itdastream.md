@@ -10,7 +10,7 @@ Cluster routes of this component return the cluster record. Secret settings (pas
 {
   "clusterId": "itdastream-1",
   "componentType": "itdastream",
-  "version": "1.4.1",
+  "version": "1.1.0",
   "status": "RUNNING",
   "createdAt": 1795219200000,
   "lastUpdatedAt": 1795219260000,
@@ -70,8 +70,8 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/itdastream/install-def
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `clusterId` | string |  | Optional — auto-generated (itdastream-) when blank. |
-| `version` | string | `"1.0.0"` |  |
-| `packageFile` | string | `"itdastream/itdastream-1.0.0.tar.gz"` | Package path under the master's components dir. |
+| `version` | string | `"1.1.0"` |  |
+| `packageFile` | string | `"itdastream/itdastream-1.1.0.tar.gz"` | Package path under the master's components dir. |
 | `masterKey` | string |  | ITDASTREAM_MASTER_KEY value — required, identical across the cluster, >= 32 chars. |
 | `retiredKeyRef` | string |  | Reinstall with the retired key of a previously deleted cluster, named by that cluster's id. |
 | `zkNodes` | list |  | One NM nodeId per ZooKeeper instance (count should be odd: 1, 3, 5, ...). |
@@ -85,7 +85,7 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/itdastream/install-def
 | `logDir` | string |  | Absolute directory for the product's own logs. |
 
 ```bash
-curl -s -X POST "https://node-1.example.com:8080/admin/api/itdastream" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "1.0.0", "packageFile": "itdastream/itdastream-1.0.0.tar.gz", "installBaseDir": "/opt/components"}'
+curl -s -X POST "https://node-1.example.com:8080/admin/api/itdastream" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "1.1.0", "packageFile": "itdastream/itdastream-1.1.0.tar.gz", "installBaseDir": "/opt/components"}'
 ```
 
 ## GET `/admin/api/itdastream/{id}` { #get-admin-api-itdastream-id }

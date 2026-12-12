@@ -10,7 +10,7 @@ Cluster routes of this component return the cluster record. Secret settings (pas
 {
   "clusterId": "flink-1",
   "componentType": "flink",
-  "version": "1.4.1",
+  "version": "2.2.2",
   "status": "RUNNING",
   "createdAt": 1795219200000,
   "lastUpdatedAt": 1795219260000,
@@ -70,8 +70,8 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/flink/install-defaults
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `clusterId` | string |  | Optional — auto-generated (flink-) when blank. |
-| `version` | string | `"1.19.3"` |  |
-| `packageFile` | string | `"flink/flink-1.19.3-bin-scala_2.12.tgz"` | Package path under the master's components dir. |
+| `version` | string | `"2.2.2"` |  |
+| `packageFile` | string | `"flink/flink-2.2.2-bin-scala_2.12.tgz"` | Package path under the master's components dir. |
 | `jobmanagerNodes` | list |  | One NM nodeId per JobManager instance (the first is the cluster's primary). |
 | `taskmanagerNodes` | list |  | One NM nodeId per TaskManager instance. |
 | `installBaseDir` | string | `"/opt/components"` | Base directory on each NM host under which instance install dirs are created. |
@@ -83,7 +83,7 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/flink/install-defaults
 | `logDir` | string |  | Absolute directory for JobManager + TaskManager logs. |
 
 ```bash
-curl -s -X POST "https://node-1.example.com:8080/admin/api/flink" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "1.19.3", "packageFile": "flink/flink-1.19.3-bin-scala_2.12.tgz", "installBaseDir": "/opt/components"}'
+curl -s -X POST "https://node-1.example.com:8080/admin/api/flink" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "2.2.2", "packageFile": "flink/flink-2.2.2-bin-scala_2.12.tgz", "installBaseDir": "/opt/components"}'
 ```
 
 ## GET `/admin/api/flink/{id}` { #get-admin-api-flink-id }

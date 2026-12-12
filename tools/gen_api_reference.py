@@ -97,7 +97,11 @@ AREA_NOTES = {
                 "      stored values, else use this platform's Ontul cluster; `ontulAuthzCatalogMap`",
                 "      (`lakehouse=iceberg,…`) maps Polaris catalog names to the catalog names IAM policies use — blank",
                 "      derives it from the query engine's catalogs. The servers restart one at a time. The extension",
-                "      itself is installed as a Polaris patch (`server/` directory).",
+                "      is part of the bundled Polaris build; it is off until enabled here.",
+                "    - Credential vending (STS): `POST /admin/api/polaris/{id}/config` with `stsEnabled`, `stsRoleArn`,",
+                "      `stsEndpoint` (blank = the S3 endpoint) and `stsDurationSeconds` (900–43200, default 3600) sets the",
+                "      cluster default for catalogs created afterwards; new installs default to on. A catalog overrides",
+                "      it with the `sts.enabled` property (`POST …/catalogs/{catalog}/config`).",
                 "    - Catalogs carry no S3 credentials; the servers use their own (`s3-credentials`). For catalogs",
                 "      created by an earlier version, `POST …/catalogs/{catalog}/remove-s3-keys` removes the keys from",
                 "      the catalog and from every table and view in it. Engines started before that keep the old",
@@ -178,7 +182,25 @@ def body_section(r):
     return lines, "'" + json.dumps(ex, ensure_ascii=False) + "'"
 
 
-CLUSTER_RECORD = {"clusterId": "polaris-1", "componentType": "polaris", "version": "1.4.1",
+# Example version per component: the request class default (field catalog) where there is one,
+# else the platform version (first-party pieces versioned with the platform).
+REQ_CLASS = {"postgres": "PostgresInstallRequest", "polaris": "PolarisClusterRequest",
+             "ontul": "OntulClusterRequest", "trino": "TrinoClusterRequest",
+             "trino-gateway": "TrinoGatewayClusterRequest", "spark": "SparkClusterRequest",
+             "flink": "FlinkClusterRequest", "kafka": "KafkaClusterRequest",
+             "schema-registry": "SchemaRegistryClusterRequest", "kiok": "KiokClusterRequest",
+             "ui-proxy": "UiProxyClusterRequest", "mium": "MiumClusterRequest",
+             "neorunbase": "NeorunBaseClusterRequest", "itdastream": "ItdastreamClusterRequest",
+             "shannonstore": "ShannonStoreClusterRequest"}
+PLATFORM_VERSION = re.search(r"version\s*=\s*'([^']+)'", open(os.path.join(REPO, "build.gradle")).read()).group(1)
+
+
+def example_version(comp):
+    f = catalog.get(REQ_CLASS.get(comp, ""), {}).get("fields", {}).get("version", {})
+    return f.get("default") or PLATFORM_VERSION
+
+
+CLUSTER_RECORD = {"clusterId": "polaris-1", "componentType": "polaris", "version": "1.9.1",
                   "status": "RUNNING", "createdAt": 1795219200000, "lastUpdatedAt": 1795219260000,
                   "settings": {"realm": "polaris-1", "clientSecret": "***"}}
 
@@ -241,8 +263,8 @@ for a, rs in sorted(by_area.items()):
                 "Cluster routes of this component return the cluster record. Secret settings "
                 "(passwords, secret keys, tokens) are never returned — they read `***`; download "
                 "them with `GET /admin/api/credentials/download` (administrator).", "",
-                "```json", json.dumps(dict(CLUSTER_RECORD, componentType=a,
-                                           clusterId=a + "-1"), indent=2), "```", ""]
+                "```json", json.dumps(dict(CLUSTER_RECORD, componentType=a, clusterId=a + "-1",
+                                           version=example_version(a)), indent=2), "```", ""]
     out += AREA_NOTES.get(a, [])
     out += ["| Method | Path | Permission | changoctl |", "|---|---|---|---|"]
     for r in rs:

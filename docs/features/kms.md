@@ -54,7 +54,7 @@ GCM authentication tags guard against tampering: a wrong key or a flipped bit fa
 
 ## Root of trust — the master key
 
-The master key is supplied as an **environment variable** to `bin/start-master.sh` / `bin/start-node-manager.sh` and lives only in process memory. Chango never writes it to disk, and there is no systemd unit or sysconfig file involved — ansible deliberately creates neither.
+The master key is supplied as an **environment variable** to `bin/start-master.sh` / `bin/start-node-manager.sh` and lives only in process memory. On an ansible install the **control node** keeps one copy in `/opt/chango/conf/master.key` (`0600`); `start.yml`, `restart.yml` and the control node's boot-recovery unit read it there and pass it to every host. No other host stores the key. Set `chango_write_master_key_file: false` to keep no key file — the platform then needs the key typed at every start, including after a reboot.
 
 Ansible stages the key once at first install in `<install_dir>/.master-key-bootstrap` (mode 0600, root) purely so the operator can move it into a secret store and shred the file:
 

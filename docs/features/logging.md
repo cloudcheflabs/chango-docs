@@ -133,7 +133,7 @@ Both routes stream the tail via internal NIO from the relevant host (master or N
 ## What is *not* in chango logs
 
 - **Component data-plane logs** that the component does not write to the install dir. Trino's query history is in Trino's metastore. Spark application logs from a finished job live in the configured event log directory (typically on S3 / ShannonStore).
-- **System logs** (`dmesg`, the OS journal). Chango ships **no** systemd units — the master and NM are started by `bin/start-master.sh` / `bin/start-node-manager.sh`, which redirect stdout/stderr to `<chango.log.path>/master.out` and `nodemanager.out`. `journalctl -u chango-master` returns nothing; read those `.out` files (and `chango.log`) instead.
+- **System logs** (`dmesg`, the OS journal). The master and NM are started by `bin/start-master.sh` / `bin/start-node-manager.sh`, which redirect stdout/stderr to `<chango.log.path>/master.out` and `nodemanager.out`. `journalctl -u chango-master` returns nothing; read those `.out` files (and `chango.log`) instead. The control node's boot-recovery unit and heal timer do write to the journal: `journalctl -u chango-platform-boot` and `journalctl -u chango-platform-heal`.
 
 ## Log level
 

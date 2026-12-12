@@ -10,7 +10,7 @@ Cluster routes of this component return the cluster record. Secret settings (pas
 {
   "clusterId": "schema-registry-1",
   "componentType": "schema-registry",
-  "version": "1.4.1",
+  "version": "8.2.0",
   "status": "RUNNING",
   "createdAt": 1795219200000,
   "lastUpdatedAt": 1795219260000,
@@ -81,8 +81,8 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/schema-registry/instal
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `clusterId` | string |  | Optional — auto-generated (schema-registry-) when blank. |
-| `version` | string | `"7.7.1"` |  |
-| `packageFile` | string | `"schema-registry/confluent-community-7.7.1.tar.gz"` | Package path under the master's components dir. |
+| `version` | string | `"8.2.0"` |  |
+| `packageFile` | string | `"schema-registry/confluent-community-8.2.0.tar.gz"` | Package path under the master's components dir. |
 | `kafkaBootstrapServers` | string |  | Kafka bootstrap server list (kafkastore.bootstrap.servers) — required, comma-separated host:port pairs. |
 | `registryNodes` | list |  | One NM nodeId per Schema Registry instance. |
 | `installBaseDir` | string | `"/opt/components"` | Base directory on each NM host under which instance install dirs are created. |
@@ -91,7 +91,7 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/schema-registry/instal
 | `logDir` | string |  | Absolute directory for the schema registry's log (its console output). |
 
 ```bash
-curl -s -X POST "https://node-1.example.com:8080/admin/api/schema-registry" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "7.7.1", "packageFile": "schema-registry/confluent-community-7.7.1.tar.gz", "installBaseDir": "/opt/components"}'
+curl -s -X POST "https://node-1.example.com:8080/admin/api/schema-registry" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "8.2.0", "packageFile": "schema-registry/confluent-community-8.2.0.tar.gz", "installBaseDir": "/opt/components"}'
 ```
 
 ## GET `/admin/api/schema-registry/{id}` { #get-admin-api-schema-registry-id }

@@ -84,10 +84,10 @@ The chango installer wires Livy with:
 
 - `livy.spark.master = spark://<master-host>:<master-port>` — auto-discovered from the co-located Spark master.
 - `livy.spark.deploy-mode = client` — interactive Livy RSC needs the driver inside Livy's JVM; `/batches` can override per request when the jar is S3-staged.
-- 12 `--add-opens` for `spark.driver.extraJavaOptions` and `spark.executor.extraJavaOptions` (a sane default; Spark + Livy in chango run on Java 11 specifically so Livy 0.8's `SerializedLambda` reflection works).
+- 12 `--add-opens` for `spark.driver.extraJavaOptions` and `spark.executor.extraJavaOptions` (a sane default for Spark + Livy on Java 17).
 - A minimal `conf/log4j.properties` so `logs/livy-spark-server.out` has actionable detail.
 
-> **Java 11, not 17.** chango Spark targets JDK 11 because Livy 0.8 (the latest released line) was built against Java 8/11 and trips on the Java 17 module-system close-down at `java.lang.invoke.SerializedLambda`. Anything that the Livy session loads — including chango's own `chango-spark-authz` plugin jar — must therefore be compiled with `targetCompatibility = 11`.
+> **Java 17 and Python 3.11.** Spark 4.1 and the bundled Livy build (Apache Livy main line, Scala 2.13) run on `/opt/java-17`; PySpark sessions use `/usr/bin/python3.11` (`chango.spark.pyspark.python`).
 
 ## 2. Interactive session — Scala REPL with Iceberg
 
@@ -260,7 +260,7 @@ The same SQL works for the `IcebergTest` table from the batch path.
 
 ## Troubleshooting
 
-- **Session goes `dead` immediately + `livy-spark-server.out` shows `UnsupportedClassVersionError ... only recognizes class file versions up to 55.0`.** `chango-spark-authz` was compiled with `targetCompatibility = 17`; rebuild against 11 (chango Spark daemons run on JDK 11).
+- **Session goes `dead` immediately + `livy-spark-server.out` shows `UnsupportedClassVersionError`.** A jar on the session's classpath was compiled for a newer Java than 17 — rebuild it with `--release 17` (Spark and Livy run on JDK 17).
 - **`POST /sessions` returns 200 but state stays `starting` for >2 min.** Spark master + worker reachable from the Livy host? `livy.spark.master` URL valid? Check `Connecting to master spark://...` in `livy-spark-server.out`; a `Connection refused` here means the master is on a different host or hasn't come up.
 - **`POST /batches` returns `Local path ... cannot be added to user sessions`.** You passed `file:///...`; Livy whitelists local paths only via `livy.file.local-dir-whitelist`. The safe answer is to stage the jar in S3 and pass `s3a://`.
 - **Batch `dead` with `IcebergSparkSessionExtensions ClassNotFoundException`.** Add `spark.sql.extensions` to the `/batches` `conf` map with both extensions: `org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions,com.cloudcheflabs.chango.spark.authz.ChangoSparkAuthzExtension` (Iceberg's alone disables authorization).

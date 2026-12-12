@@ -23,7 +23,7 @@ Including the patch library means a fresh-install restore can re-serve every pre
   "backupId": "20260808T024859-59e9eb89",
   "createdAt": "2026-08-08T02:48:59.697788815Z",
   "hostname": "ip-172-31-4-142",
-  "changoVersion": "3.0.0",
+  "changoVersion": "3.1.0",
   "kmsRocksDbPath": "/opt/chango/data/master/kms",
   "iamRocksDbPath": "/opt/chango/data/master/iam",
   "metadataRocksDbPath": "/opt/chango/data/master/metadata",
@@ -251,7 +251,7 @@ S3 coordinates are resolved in this order: command-line flags → `$CHANGO_BACKU
 $ /opt/chango/bin/chango-cli.sh backup inspect --backup-id 20260808T024859-59e9eb89
 backupId        : 20260808T024859-59e9eb89
 createdAt       : 2026-08-08T02:48:59.697788815Z
-changoVersion   : 3.0.0
+changoVersion   : 3.1.0
 sizeBytes       : 101864
 kms dir         : /opt/chango/data/master/kms
 iam dir         : /opt/chango/data/master/iam
@@ -288,7 +288,7 @@ export CHANGO_MASTER_KEY=<the key that archive needs>      # check with `backup 
 sudo -u chango /opt/chango/bin/stop-master.sh
 
 sudo -u chango env \
-  JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64 \
+  JAVA_HOME=/opt/java-17 \
   CHANGO_MASTER_KEY="$CHANGO_MASTER_KEY" \
   CHANGO_BACKUP_S3_ENDPOINT=http://shannon-api:8081 \
   CHANGO_BACKUP_S3_BUCKET=chango-backups \
@@ -333,7 +333,7 @@ export CHANGO_MASTER_KEY=<key for that archive>
 sudo -u chango -E /opt/chango/bin/start-master.sh -Dchango.zk.serverList=… -Dchango.zk.rootPath=/chango
 ```
 
-Chango ships no systemd unit — the operator drives the master through `bin/start-master.sh` / `bin/stop-master.sh` with the master key in the environment. Ansible deliberately creates neither a unit nor a sysconfig file.
+During a restore, drive the master by hand through `bin/start-master.sh` / `bin/stop-master.sh` with the master key in the environment. On an ansible install, stop the control node's boot-recovery from interfering for the duration: stop the platform with `stop.yml` (the heal timer leaves hosts stopped by `stop.yml` alone).
 
 ### Restoring node managers
 

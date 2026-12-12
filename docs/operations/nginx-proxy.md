@@ -26,7 +26,7 @@ Spark, Trino, and Flink are deliberately omitted — their web UIs are exposed t
 
 For a supported component, open the cluster page in the admin UI and click **Nginx Proxy**. The panel shows:
 
-- A dropdown of node managers — pick one to host the nginx instance. If the NM does not have nginx installed yet chango installs it via `dnf install nginx` the first time you Apply.
+- A dropdown of node managers — pick one to host the nginx instance. nginx (with its stream module) is installed on every host from the bundle by `install.yml`, so no package download is needed.
 - The list of cluster instances behind the proxy (checkboxes). When no proxy is applied yet, every endpoint is **pre-selected** — putting all of them behind the proxy is the intended setup; uncheck the ones you want to leave out.
 - The submit button says what it will do: **Apply Proxy (n)** with *n* endpoints selected; **Remove Proxy** when nothing is selected and a proxy is applied; **Pick at least one endpoint** (disabled) when nothing is selected and no proxy exists. A drawer opened to *create* a proxy never offers to remove one.
 - A *Current Proxy URL* banner once the proxy is live, with the full `http://<host>:<port>` (per surface, for multi-surface components).
@@ -73,6 +73,16 @@ sudo grep public.endpoint /opt/components/<gatewayInstanceId>/conf/trino-gateway
 # → gateway.public.endpoint=https://10.0.0.13:19240
 ```
 
+## Moving the proxy to another node
+
+Pick a different node in the same panel and Apply. The listen port may stay the same — the panel pre-fills the current one, and the port check does not count the cluster's own recorded port against it. Chango writes the conf on the new node and removes it (and its stream snippet) from the previous node, then reloads nginx there; if the previous node is down at that moment, the leader logs a warning — when that node is back, delete its `/etc/nginx/conf.d/chango_<component>_<clusterId>.conf` and reload nginx there.
+
+Moving changes the proxy's address. Update whatever uses it — for example a catalog REST URI configured in Ontul or Trino (`Edit catalog` / `Configure`), or client connection strings.
+
+## TCP (stream) surfaces
+
+NeoRunBase's PostgreSQL wire front is an nginx `stream {}` block. It needs nginx's stream module (`nginx-mod-stream`), which the bundle installs on every host. If a node's nginx lacks the module, Apply is refused with the reason on screen and nothing is changed; if `nginx -t` fails after writing, chango restores the previous configuration, so the other proxies on that host keep running.
+
 ## Removing the proxy
 
 Open the same Nginx panel, uncheck every instance and click *Remove Proxy*. An empty selection is only a removal when a proxy is applied; with no proxy in place the button is disabled, and the Trino Gateway API refuses the empty request (see [Trino Gateway Routing](../features/gateway-routing.md#the-client-surface-nginx-and-it-is-always-tls)). Chango removes the `chango_<component>_<clusterId>.conf` file and reloads nginx. The chosen host's nginx daemon stays installed (it may be in use by another component's proxy on the same host).
@@ -85,12 +95,11 @@ NeoRunBase splits across `http {}` (admin REST) and `stream {}` (pgwire) — two
 
 Ontul similarly uses two server blocks because its Arrow Flight SQL surface is gRPC (HTTP/2) which cannot share a server block with its HTTP/1.1 admin surface.
 
-Both Ontul upstreams are pinned per client address (`ip_hash`). Ontul issues login tokens and Flight SQL bearer tokens per master, so a client that logs in on one master must keep talking to it — a JDBC/ADBC session over the Flight SQL port sends several RPCs per statement. Earlier 3.0.0 builds pinned only the admin upstream, and Flight SQL clients through the proxy failed with `Bearer credentials were not valid` as soon as two masters were running.
-
+Both Ontul upstreams are pinned per client address (`ip_hash`). Ontul issues login tokens and Flight SQL bearer tokens per master, so a client that logs in on one master must keep talking to it — a JDBC/ADBC session over the Flight SQL port sends several RPCs per statement. 
 ## Troubleshooting
 
 - **nginx fails to start with `bind() to 0.0.0.0:19200 failed (13: Permission denied)`** — SELinux is enforcing and does not allow nginx to bind that port. See [Node Preparation](../installation/node-preparation.md) — SELinux should be disabled on chango hosts.
 - **`semanage: command not found`** when chango tries to add an http_port_t label — install `policycoreutils-python-utils`, but the preferred answer is to disable SELinux entirely per node prep.
 - **Stale upstream in nginx config** after deleting an instance — wait for the next reconciliation tick (≤30 s), or click Apply on the Nginx panel to force an immediate re-render.
-- **Flight SQL (JDBC/ADBC) through the Ontul proxy fails with `Bearer credentials were not valid`** while connecting to a master directly works — the Flight upstream is not pinned. Apply the current 3.0.0 patch; the leader re-renders the conf with `ip_hash` on its next reconcile.
+- **Flight SQL (JDBC/ADBC) through the Ontul proxy fails with `Bearer credentials were not valid`** while connecting to a master directly works — the Flight upstream is not pinned. Click Apply on the Nginx panel; the conf is re-rendered with `ip_hash`.
 - **`/etc/nginx/conf.d/chango_*.conf` was hand-edited** — chango will overwrite it on the next Apply. The chango-managed surface is the source of truth; if you need extra directives, layer them in a separately-named conf file under `conf.d/`.

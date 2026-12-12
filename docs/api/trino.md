@@ -10,7 +10,7 @@ Cluster routes of this component return the cluster record. Secret settings (pas
 {
   "clusterId": "trino-1",
   "componentType": "trino",
-  "version": "1.4.1",
+  "version": "484",
   "status": "RUNNING",
   "createdAt": 1795219200000,
   "lastUpdatedAt": 1795219260000,
@@ -76,8 +76,8 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/trino/install-defaults
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `clusterId` | string |  | Optional — auto-generated (trino-) when blank. |
-| `version` | string | `"479"` |  |
-| `packageFile` | string | `"trino/trino-server-479.tar.gz"` | Package path under the master's components dir. |
+| `version` | string | `"484"` |  |
+| `packageFile` | string | `"trino/trino-server-484.tar.gz"` | Package path under the master's components dir. |
 | `coordinatorNodes` | list |  | One NM nodeId per Coordinator instance (typically a single coordinator). |
 | `workerNodes` | list |  | One NM nodeId per Worker instance. |
 | `installBaseDir` | string | `"/opt/components"` | Base directory on each NM host under which instance install dirs are created. |
@@ -107,7 +107,7 @@ curl -s -X GET "https://node-1.example.com:8080/admin/api/trino/install-defaults
 | `logDir` | string |  | Absolute directory for the query engine's server + launcher logs. |
 
 ```bash
-curl -s -X POST "https://node-1.example.com:8080/admin/api/trino" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "479", "packageFile": "trino/trino-server-479.tar.gz", "installBaseDir": "/opt/components", "nodeEnvironment": "production"}'
+curl -s -X POST "https://node-1.example.com:8080/admin/api/trino" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"version": "484", "packageFile": "trino/trino-server-484.tar.gz", "installBaseDir": "/opt/components", "nodeEnvironment": "production"}'
 ```
 
 ## GET `/admin/api/trino/{id}` { #get-admin-api-trino-id }

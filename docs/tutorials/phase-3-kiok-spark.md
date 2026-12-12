@@ -372,7 +372,7 @@ tasks:
       set -euo pipefail
       SSH="ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR spark@chango-n2"
       $SSH "
-        export JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64
+        export JAVA_HOME=/opt/java-17
         export POLARIS_URI='http://chango-n2.chango.private:8180/api/catalog'
         export POLARIS_CRED='${conn.polaris-rest.oauthCredential}'
         export S3_ENDPOINT='${conn.s3-shannon.endpoint}'
@@ -398,7 +398,7 @@ tasks:
       set -euo pipefail
       SSH="ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR spark@chango-n2"
       $SSH "
-        export JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64
+        export JAVA_HOME=/opt/java-17
         /opt/components/spark-main-master-1/bin/spark-submit \
           --master spark://chango-n2:7077 \
           --deploy-mode cluster --conf spark.eventLog.enabled=false \
@@ -444,7 +444,7 @@ CLIENT_SCRIPT = f"""#!/bin/bash
 set -euo pipefail
 SSH="{SSH}"
 $SSH "
-  export JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64
+  export JAVA_HOME=/opt/java-17
   export POLARIS_URI='http://chango-n2.chango.private:8180/api/catalog'
   export POLARIS_CRED='{POLARIS_CRED}'
   export S3_ENDPOINT='{S3_ENDPOINT}'
@@ -467,7 +467,7 @@ CLUSTER_SCRIPT = f"""#!/bin/bash
 set -euo pipefail
 SSH="{SSH}"
 $SSH "
-  export JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64
+  export JAVA_HOME=/opt/java-17
   /opt/components/spark-main-master-1/bin/spark-submit \\
     --master spark://chango-n2:7077 \\
     --deploy-mode cluster --conf spark.eventLog.enabled=false \\
@@ -525,7 +525,7 @@ public class SparkIcebergJavaDag implements KiokDag {
             set -euo pipefail
             SSH="%s"
             $SSH "
-              export JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64
+              export JAVA_HOME=/opt/java-17
               export POLARIS_URI='http://chango-n2.chango.private:8180/api/catalog'
               export POLARIS_CRED='%s'
               export S3_ENDPOINT='%s'
@@ -551,7 +551,7 @@ public class SparkIcebergJavaDag implements KiokDag {
             set -euo pipefail
             SSH="%s"
             $SSH "
-              export JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64
+              export JAVA_HOME=/opt/java-17
               /opt/components/spark-main-master-1/bin/spark-submit \\
                 --master spark://chango-n2:7077 \\
                 --deploy-mode cluster --conf spark.eventLog.enabled=false \\

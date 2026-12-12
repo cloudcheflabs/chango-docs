@@ -105,8 +105,8 @@ version = '1.0.0'
 java { toolchain { languageVersion = JavaLanguageVersion.of(11) } }
 repositories { mavenCentral() }
 dependencies {
-  compileOnly 'org.apache.spark:spark-sql_2.12:3.5.8'
-  compileOnly 'org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.6.1'
+  compileOnly 'org.apache.spark:spark-sql_2.13:4.1.4'
+  compileOnly 'org.apache.iceberg:iceberg-spark-runtime-4.1_2.13:1.12.0'
 }
 shadowJar {
   archiveBaseName = 'iceberg-demo-java'

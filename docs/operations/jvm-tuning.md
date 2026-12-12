@@ -113,7 +113,7 @@ Trino refuses to start if the heap is below `query.max-memory-per-node + memory.
 ### Query memory — the four properties
 
 Four `config.properties` keys decide how much memory a query may use (definitions and defaults from the
-[Trino 479 reference](https://trino.io/docs/479/admin/properties-resource-management.html)):
+[Trino 484 reference](https://trino.io/docs/484/admin/properties-resource-management.html)):
 
 | Key | Meaning | Trino default |
 |---|---|---|
@@ -139,7 +139,7 @@ follow the heap, so set all four whenever you size the heap. Starting points at 
 | 160 GB | `128G` | `38GB` | `38GB` | `152GB` | `304GB` |
 
 For a different worker count recompute only `query.max-memory` (e.g. `128G` heap, 8 workers → `304GB`, total `608GB`).
-The 70–85% `-Xmx` guidance is Trino's ([deployment](https://trino.io/docs/479/installation/deployment.html)); on a shared chango host keep the 30% default above.
+The 70–85% `-Xmx` guidance is Trino's ([deployment](https://trino.io/docs/484/installation/deployment.html)); on a shared chango host keep the 30% default above.
 
 **Admin UI** — *Trino* → cluster row → **Configure** → **config.properties** tab → search each key → value →
 **Apply & Restart Cluster**. The response comes back after the coordinator logs `SERVER STARTED`; a value that
@@ -205,8 +205,8 @@ And check the heap the JVM resolved, which is the only number that settles a `RA
 
 ```bash
 # JDK 25 is extracted under /opt by the java25 ansible role —
-# /opt/openlogic-openjdk-25.0.3+9-linux-x64 for the shipped build.
-sudo -u trino /opt/openlogic-openjdk-25*/bin/jcmd <pid> VM.flags \
+# /opt/java-25 for the shipped build.
+sudo -u trino /opt/java-25/bin/jcmd <pid> VM.flags \
   | tr ' ' '\n' | grep -E 'MaxHeapSize|InitialHeapSize'
 ```
 

@@ -2,7 +2,7 @@
 
 This page brings up a chango cluster by running shell commands directly on each host — no ansible, no automation. Use it when you want full visibility of every step, when you are evaluating chango on a single host, or when ansible is not available on the controller (truly air-gapped, restricted network policy, etc.).
 
-The end state is identical to the [automated install](automated.md): masters running on the chosen master hosts, a bundled ZooKeeper quorum running on the chosen ZK hosts (master and ZK groups are independent — master count is decoupled from ZK count), a node manager on every host, no systemd units, the cluster master key held only in operator-controlled secret storage.
+The end state is identical to the [automated install](automated.md): masters running on the chosen master hosts, a bundled ZooKeeper quorum running on the chosen ZK hosts (master and ZK groups are independent — master count is decoupled from ZK count), a node manager on every host, the cluster master key held in operator-controlled secret storage. The boot-recovery unit that brings the platform back after a reboot is installed by the ansible playbooks only — a manually installed cluster is started by hand after a reboot.
 
 ## What you will install on each host
 
@@ -11,9 +11,9 @@ A host can play more than one role — in the HA default, host1/host2 are master
 | Step | Master | ZooKeeper | Node manager |
 |---|---|---|---|
 | Rocky 9 prep (SELinux / ulimit / sysctl) | ✓ | ✓ | ✓ |
-| Java 11 (for Spark + Livy) | ✓ | ✓ | ✓ |
-| Java 17 | ✓ | ✓ | ✓ |
+| Java 17 (chango, most components, Spark + Livy) | ✓ | ✓ | ✓ |
 | Java 25 (for Trino) | ✓ | ✓ | ✓ |
+| Python 3.11 (for PySpark) | — | — | ✓ |
 | chango distribution under `/opt/chango` | ✓ | ✓ | ✓ |
 | bundled ZooKeeper first start (`start-zk.sh`) | — | ✓ | — |
 | chango master first start (`start-master.sh`) | ✓ | — | — |
@@ -49,30 +49,29 @@ EOF
 sudo sysctl --system
 ```
 
-## 2. Install Java 11, Java 17, and Java 25
+## 2. Install Java 17 and Java 25
 
-Chango itself runs on **Java 17**. **Spark and Livy** run on **Java 11** (Livy 0.8 was built against Java 8/11 and breaks on JDK 17's module system; Spark 3.5 standalone is most stable on 11 too). Trino — deployed later via the admin UI on the node managers — needs **Java 25**. Install all three on every host so any host can run any component.
+Chango itself, most components, and Spark + Livy run on **Java 17**. Trino — deployed later via the admin UI on the node managers — needs **Java 25**. Install both on every host so any host can run any component. The bundle carries the Microsoft Build of OpenJDK, unpacked at the fixed paths `/opt/java-17` and `/opt/java-25` that the components are configured with.
 
 ```bash
-# Java 11 — Spark + Livy
-curl -L -O https://github.com/cloudcheflabs/chango-libs/releases/download/chango-comps/openlogic-openjdk-11.0.27+6-linux-x64.tar.gz
-sudo tar -xzf openlogic-openjdk-11.0.27+6-linux-x64.tar.gz -C /opt
+L=https://github.com/cloudcheflabs/chango-libs/releases/download/chango-comps
 
-# Java 17 — chango master / NM / most components
-curl -L -O https://github.com/cloudcheflabs/chango-libs/releases/download/chango-comps/openlogic-openjdk-17.0.7+7-linux-x64.tar.gz
-sudo tar -xzf openlogic-openjdk-17.0.7+7-linux-x64.tar.gz -C /opt
-
-# Java 25 — Trino
-curl -L -O https://github.com/cloudcheflabs/chango-libs/releases/download/chango-comps/openlogic-openjdk-25.0.3+9-linux-x64.tar.gz
-sudo tar -xzf openlogic-openjdk-25.0.3+9-linux-x64.tar.gz -C /opt
+for v in 17.0.21.1:java-17 25.0.5.1:java-25; do
+  ver=${v%%:*}; dir=${v##*:}; f=microsoft-jdk-$ver-linux-x64.tar.gz
+  curl -fL -O $L/$f && curl -fL -O $L/$f.sha256
+  sha256sum -c $f.sha256
+  mkdir -p x && tar -xzf $f -C x
+  sudo mv x/* /opt/$dir && rmdir x          # the archive's top directory becomes /opt/java-17 or /opt/java-25
+done
 
 # Verify
-/opt/openlogic-openjdk-11.0.27+6-linux-x64/bin/java -version
-/opt/openlogic-openjdk-17.0.7+7-linux-x64/bin/java -version
-/opt/openlogic-openjdk-25.0.3+9-linux-x64/bin/java -version
+/opt/java-17/bin/java -version
+/opt/java-25/bin/java -version
 ```
 
-All three JDKs land under `/opt/`. Chango does **not** want them on `PATH` or set as the system `JAVA_HOME` — the start scripts take `JAVA_HOME` from the environment of the shell that launches them, and the node manager picks the right JDK per component from `chango.nodemanager.component.java.homes`.
+PySpark 4.1 needs Python 3.10 or newer. On node-manager hosts install Python 3.11 next to the OS `python3` (`sudo dnf install -y python3.11` on a connected host; the bundle's `python3.11-rocky9-x86_64.tar.gz` holds the same RPMs for an air-gapped one). Spark and Livy use `/usr/bin/python3.11` (`chango.spark.pyspark.python`).
+
+Both JDKs land under `/opt/`. Chango does **not** want them on `PATH` or set as the system `JAVA_HOME` — the start scripts take `JAVA_HOME` from the environment of the shell that launches them, and the node manager picks the right JDK per component from `chango.nodemanager.component.java.homes`.
 
 ## 3. Create the `chango` user and base directories
 
@@ -84,7 +83,7 @@ sudo useradd -r -g chango -s /bin/bash -d /opt/chango -M chango || true
 sudo install -d -o chango -g chango /opt/chango /var/lib/chango /var/log/chango
 ```
 
-Grant passwordless sudo for the `chango` user — chango needs it to deploy components (port allocator, host file sync, component install):
+Grant passwordless sudo for the `chango` user — chango needs it to deploy components (port allocator, component install):
 
 ```bash
 echo 'chango ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/chango
@@ -96,8 +95,8 @@ sudo chmod 0440 /etc/sudoers.d/chango
 On every host:
 
 ```bash
-curl -L -O https://github.com/cloudcheflabs/chango-pack/releases/download/chango-archive/chango-3.0.0.tar.gz
-sudo tar -xzf chango-3.0.0.tar.gz -C /opt/chango --strip-components=1
+curl -L -O https://github.com/cloudcheflabs/chango-pack/releases/download/chango-archive/chango-3.1.0.tar.gz
+sudo tar -xzf chango-3.1.0.tar.gz -C /opt/chango --strip-components=1
 sudo chown -R chango:chango /opt/chango
 ```
 
@@ -161,7 +160,7 @@ For a **single-host eval**, the quorum is one line — `server.1=<host>:2888:388
 
 ```bash
 export CHANGO_MASTER_KEY=<from your secret manager>
-export JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64
+export JAVA_HOME=/opt/java-17
 
 sudo -u chango -E /opt/chango/bin/start-zk.sh
 ```
@@ -180,7 +179,7 @@ On **each master host** (host1 and host2 in the HA default):
 
 ```bash
 export CHANGO_MASTER_KEY=<from your secret manager>
-export JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64
+export JAVA_HOME=/opt/java-17
 
 sudo -u chango -E /opt/chango/bin/start-master.sh \
     -Dchango.zk.serverList=$ZK_LIST
@@ -201,7 +200,7 @@ On every node-manager host (all three in the HA default):
 
 ```bash
 export CHANGO_MASTER_KEY=<from your secret manager>
-export JAVA_HOME=/opt/openlogic-openjdk-17.0.7+7-linux-x64
+export JAVA_HOME=/opt/java-17
 
 sudo -u chango -E /opt/chango/bin/start-node-manager.sh \
     -Dchango.zk.serverList=$ZK_LIST
@@ -237,7 +236,7 @@ Pid files are port-suffixed (`master-8080.pid`, `node-manager-19998.pid`) so mul
 
 ## Adding hosts manually
 
-Need to add a node manager later? Same recipe on the new host — host prep → install Java 11/17/25 → create `chango` user → extract chango tarball → `start-node-manager.sh` with the same `CHANGO_MASTER_KEY` and the existing cluster's ZK list. See [Add another node manager](../operations/cluster-operations.md#add-another-node-manager).
+Need to add a node manager later? Same recipe on the new host — host prep → install Java 17/25 (and Python 3.11) → create `chango` user → extract chango tarball → `start-node-manager.sh` with the same `CHANGO_MASTER_KEY` and the existing cluster's ZK list. See [Add another node manager](../operations/cluster-operations.md#add-another-node-manager).
 
 Adding a second master is the same recipe plus extending the bundled ZooKeeper quorum — see [Add another chango master](../operations/cluster-operations.md#add-another-chango-master).
 
