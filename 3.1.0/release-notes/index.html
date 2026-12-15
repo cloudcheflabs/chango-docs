@@ -515,6 +515,13 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#opentelemetry-export-added-2026-12-16" class="md-nav__link">
+    OpenTelemetry export (added 2026-12-16)
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1041,6 +1048,20 @@
     <li class="md-nav__item">
       <a href="../features/logging/" class="md-nav__link">
         Logging
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/opentelemetry-export/" class="md-nav__link">
+        OpenTelemetry Export
       </a>
     </li>
   
@@ -1987,6 +2008,13 @@
 <p>Dumps are encrypted on the node before upload, on by default (<code>Encrypt with platform KMS before upload</code>). Encrypted archives end in <code>.sql.gz.enc</code> and show <code>KMS</code> in the <code>Archives</code> table; older plain archives restore as before. (<a href="../features/postgres-backup/">PostgreSQL Backup &amp; Restore</a>)</p>
 <h3 id="neorunbase-sync-principal">NeoRunBase sync principal</h3>
 <p>For catalogs with credential vending, NeoRunBase's CDC sync and background index builds use an IAM service user created at install (<code>neorunbase-sync-&lt;cluster&gt;</code>), managed from the cluster's <code>Sync principal (vended credentials)</code> card (<code>Create Sync Principal</code> · <code>Rotate Key</code> · <code>Remove</code>).</p>
+<h3 id="opentelemetry-export-added-2026-12-16">OpenTelemetry export (added 2026-12-16)</h3>
+<p>The masters and node managers send their own logs, traces and metrics over OTLP/HTTP, off by default:
+the settings icon → <strong><code>OpenTelemetry Export</code></strong>. <strong><code>Connect to Ontul</code></strong> picks an Ontul cluster of the
+platform and fills in the address and a send-only credential; any other receiver can be entered by
+hand. Ontul clusters get their telemetry ports and an nginx front from the platform. Included in the
+3.1.0 bundle re-published on 2026-12-16; there is no telemetry patch for 3.0.0.
+(<a href="../features/opentelemetry-export/">OpenTelemetry Export</a>)</p>
 <h2 id="changed-behaviour-in-the-admin-console">Changed behaviour in the admin console</h2>
 <ul>
 <li><strong><code>UNKNOWN</code> status.</strong> When a node manager has not answered for 120 seconds, its instances and their clusters show <code>UNKNOWN</code> instead of the last stored state.</li>
