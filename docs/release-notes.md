@@ -89,6 +89,15 @@ Dumps are encrypted on the node before upload, on by default (`Encrypt with plat
 
 For catalogs with credential vending, NeoRunBase's CDC sync and background index builds use an IAM service user created at install (`neorunbase-sync-<cluster>`), managed from the cluster's `Sync principal (vended credentials)` card (`Create Sync Principal` · `Rotate Key` · `Remove`).
 
+### OpenTelemetry export (added 2026-12-16)
+
+The masters and node managers send their own logs, traces and metrics over OTLP/HTTP, off by default:
+the settings icon → **`OpenTelemetry Export`**. **`Connect to Ontul`** picks an Ontul cluster of the
+platform and fills in the address and a send-only credential; any other receiver can be entered by
+hand. Ontul clusters get their telemetry ports and an nginx front from the platform. Included in the
+3.1.0 bundle re-published on 2026-12-16; there is no telemetry patch for 3.0.0.
+([OpenTelemetry Export](features/opentelemetry-export.md))
+
 ## Changed behaviour in the admin console
 
 - **`UNKNOWN` status.** When a node manager has not answered for 120 seconds, its instances and their clusters show `UNKNOWN` instead of the last stored state.

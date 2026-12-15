@@ -66,6 +66,7 @@ nav:
       - "Schema Registry": features/schema-registry.md
       - "Monitoring & Metrics": features/monitoring.md
       - "Logging": features/logging.md
+      - "OpenTelemetry Export": features/opentelemetry-export.md
       - "Backup & Restore": features/backup.md
       - "PostgreSQL Backup & Restore": features/postgres-backup.md
       - "Patch System": features/patch-system.md
