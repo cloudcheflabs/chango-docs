@@ -74,6 +74,81 @@ WHERE service_name LIKE 'chango-%' GROUP BY service_name;
 
 The `spans` and `metrics` tables are checked the same way.
 
+## Components (open-source engines)
+
+The same receiver can also take the logs, metrics and traces of the open-source components:
+Trino, Spark, Flink, Kafka, Schema Registry and Polaris. Each component and each signal is turned on
+separately, and everything is off by default. Nothing is sent while **`Send telemetry`** above is off.
+
+The node manager attaches the OpenTelemetry Java agent when it starts a component, so **a change
+takes effect when that component next restarts**. Components that are not turned on get no agent.
+PostgreSQL is not covered.
+
+**Screen:** the settings icon → **`OpenTelemetry Export`** → **`Components`**
+
+1. On a component's row, choose **`Logs`**, **`Metrics`**, **`Traces`**. Spark also has
+   **`Job logs`**: the logs and metrics of the executors that run jobs.
+2. Press **`Save components`**. The message `Saved. <n> running instance(s) take it at their next restart.`
+   appears, and the **`Waiting for a restart`** column lists the instances that still need one.
+3. On that component's page, press **`Restart`** on the instance row. It leaves
+   `Waiting for a restart` once it is back. A component installed afterwards sends from its first start.
+
+| Component | `service_name` |
+|---|---|
+| Trino | `trino-coordinator`, `trino-worker` |
+| Spark | `spark-master`, `spark-worker`, `spark-history`, `livy`, `spark-executor` (Job logs) |
+| Flink | `flink-jobmanager`, `flink-taskmanager` |
+| Kafka | `kafka-controller`, `kafka-broker`, `kafka-connect` |
+| Schema Registry | `schema-registry` |
+| Polaris | `polaris` |
+
+Every record carries `service.namespace`, `service.instance.id` (the instance), `chango.cluster.id`,
+`chango.component.type` and `host.name`. Metrics are the JVM metrics, plus `kafka.*` for brokers
+and controllers and the Connect metrics for Connect. The share of traces and the metrics interval
+follow `Share of traces (0 – 1)` and `Metrics every (seconds)` above.
+
+The agent goes only to each component's **server JVM**, through the option variable of its start
+script: `KAFKA_OPTS` (brokers, controllers, Connect), `SCHEMA_REGISTRY_OPTS`, `JVM_ARGS` (Flink),
+`POLARIS_JAVA_OPTS`, `LIVY_SERVER_JAVA_OPTS`, a marked block at the end of Spark's `conf/spark-env.sh`
+(`SPARK_DAEMON_JAVA_OPTS`), and `JAVA_TOOL_OPTIONS` for Trino. Tool JVMs that a start command runs first
+(Kafka's storage format, the Spark launcher) do not get it.
+
+**Spark job logs.** With `Job logs` on, the Spark install's `conf/spark-defaults.conf` gets a marked block
+that gives executors `spark.executorEnv.JAVA_TOOL_OPTIONS -javaagent:… -Dotel.javaagent.configuration-file=/opt/chango/telemetry/spark-executor-<cluster>.properties`;
+that file is on every worker node, readable only by the run account (`0600`). Turning it off removes both.
+The block applies to drivers that read that install's `spark-defaults.conf` (`spark-submit`, Livy); a
+driver with its own configuration passes the same value with `--conf`.
+
+**Secrets.** The agent's settings, including the receiver address and credential, are in
+`<install dir>/.otel/agent.properties`, readable only by the run account (`0600`). They are not in the
+process environment or command line. Turning a component off and restarting it removes the agent and the file.
+
+**Check**
+
+```bash
+ps -o args= -p <pid> | tr ' ' '\n' | grep javaagent
+```
+
+```sql
+SELECT service_name, count(*) FROM <catalog>.<schema>.logs
+WHERE service_name NOT LIKE 'chango-%' GROUP BY service_name;
+```
+
+```text
+ service_name      | count
+-------------------+-------
+ flink-jobmanager  |   194
+ flink-taskmanager |   208
+ kafka-broker      |   472
+ kafka-controller  |   524
+ polaris           | 34328
+ spark-executor    |   124
+ spark-master      |    62
+ spark-worker      |    73
+ trino-coordinator |   950
+ trino-worker      |   774
+```
+
 ## Another receiver
 
 Fill **`Endpoint`** (for example `http://otel.example.com:4318`) and **`Token`**, switch
@@ -99,6 +174,9 @@ administrators can open the screen or call the API.
 | `GET` | `/admin/api/telemetry-export/ontul` | the Ontul clusters and which one is connected |
 | `POST` | `/admin/api/telemetry-export/ontul` | `{"clusterId": "<cluster>"}` — connect |
 
+`GET` returns `components` (per component: `signals`, `instances`, `restartNeeded`);
+`PUT` takes `{"components":{"kafka":{"logs":true,"metrics":true}}}`.
+
 ## Settings in `chango.properties`
 
 | Key | Default | |
@@ -106,3 +184,5 @@ administrators can open the screen or call the API.
 | `chango.otel.export.*` | off | defaults before anything is saved on the console |
 | `chango.ontul.telemetry.worker.port.offset` | `150` | Ontul worker receiver = internal port + this |
 | `chango.ontul.telemetry.probe.timeout.ms` | `5000` | how long Connect waits for `/health` |
+| `chango.otel.components.agent.jar` | `./telemetry/opentelemetry-javaagent-2.34.0.jar` | the agent the node managers attach |
+| `chango.otel.components.config.dir` | `.otel` | the directory, under each install, of the agent's settings file |

@@ -283,6 +283,17 @@ List, create and delete from the Kafka page.
   the message. Kafka's own error names the topic and not the cause, and on a
   single-broker development cluster this is the mistake people actually make.
 
+**Size and edit (added 2026-12-17).** Each topic shows its data size, the disk it takes with all
+replicas, and its message count (end offset minus start offset), with a total line; a topic being
+moved shows `reassigning N`. The pencil (**`Edit`**) raises **`Partitions`** and **`Replication Factor`**;
+the **`Change topic`** confirmation lists the change before **`Apply`**. Only increases are
+accepted: lowering either value, a replication factor above the broker count, internal topics and the
+partitions of `connect-configs-*` are refused with the reason. New replicas keep the existing order and
+go first to the brokers holding fewest replicas of that topic. API:
+`PATCH /admin/api/kafka/<cluster>/topics/<topic>` `{"partitions": 4, "replicationFactor": 3}`.
+Timeouts are `chango.kafka.admin.request.timeout.ms` (10000), `chango.kafka.admin.api.timeout.ms` (15000),
+`chango.kafka.topic.metadata.wait.ms` (30000) and `chango.kafka.topic.metadata.poll.ms` (250).
+
 Topic operations go through the Kafka admin client from the master, not a
 subprocess on a node manager. One client library is a far smaller surface than a
 generic "run this command on a node" capability.

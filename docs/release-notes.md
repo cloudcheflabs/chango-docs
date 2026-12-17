@@ -98,6 +98,19 @@ hand. Ontul clusters get their telemetry ports and an nginx front from the platf
 3.1.0 bundle re-published on 2026-12-16; there is no telemetry patch for 3.0.0.
 ([OpenTelemetry Export](features/opentelemetry-export.md))
 
+### Component telemetry and topic editing (added 2026-12-17)
+
+- **Open-source components send telemetry.** `OpenTelemetry Export` → **`Components`** turns on logs, metrics and
+  traces per component (Trino, Spark, Flink, Kafka, Schema Registry, Polaris), and Spark **`Job logs`** for executors;
+  each takes effect at the component's next restart. ([OpenTelemetry Export](features/opentelemetry-export.md#components-open-source-engines))
+- **Kafka topics show their size and can grow.** The Topics list shows data size, disk with replicas and message
+  count; **`Edit`** raises partitions and replication factor. ([Kafka Connect & Topics](features/kafka-connect.md#topics))
+- **Process ownership no longer depends on the clock.** After a clock step (for example a host resuming from sleep),
+  a node manager that restarts keeps its running components instead of marking them stopped, and automatic start does
+  not launch a second copy.
+
+Included in the 3.1.0 bundle re-published on 2026-12-17; there is no patch of these for 3.0.0.
+
 ## Changed behaviour in the admin console
 
 - **`UNKNOWN` status.** When a node manager has not answered for 120 seconds, its instances and their clusters show `UNKNOWN` instead of the last stored state.
