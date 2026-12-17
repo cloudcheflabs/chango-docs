@@ -522,6 +522,13 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#component-telemetry-and-topic-editing-added-2026-12-17" class="md-nav__link">
+    Component telemetry and topic editing (added 2026-12-17)
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2015,6 +2022,18 @@ platform and fills in the address and a send-only credential; any other receiver
 hand. Ontul clusters get their telemetry ports and an nginx front from the platform. Included in the
 3.1.0 bundle re-published on 2026-12-16; there is no telemetry patch for 3.0.0.
 (<a href="../features/opentelemetry-export/">OpenTelemetry Export</a>)</p>
+<h3 id="component-telemetry-and-topic-editing-added-2026-12-17">Component telemetry and topic editing (added 2026-12-17)</h3>
+<ul>
+<li><strong>Open-source components send telemetry.</strong> <code>OpenTelemetry Export</code> → <strong><code>Components</code></strong> turns on logs, metrics and
+  traces per component (Trino, Spark, Flink, Kafka, Schema Registry, Polaris), and Spark <strong><code>Job logs</code></strong> for executors;
+  each takes effect at the component's next restart. (<a href="../features/opentelemetry-export/#components-open-source-engines">OpenTelemetry Export</a>)</li>
+<li><strong>Kafka topics show their size and can grow.</strong> The Topics list shows data size, disk with replicas and message
+  count; <strong><code>Edit</code></strong> raises partitions and replication factor. (<a href="../features/kafka-connect/#topics">Kafka Connect &amp; Topics</a>)</li>
+<li><strong>Process ownership no longer depends on the clock.</strong> After a clock step (for example a host resuming from sleep),
+  a node manager that restarts keeps its running components instead of marking them stopped, and automatic start does
+  not launch a second copy.</li>
+</ul>
+<p>Included in the 3.1.0 bundle re-published on 2026-12-17; there is no patch of these for 3.0.0.</p>
 <h2 id="changed-behaviour-in-the-admin-console">Changed behaviour in the admin console</h2>
 <ul>
 <li><strong><code>UNKNOWN</code> status.</strong> When a node manager has not answered for 120 seconds, its instances and their clusters show <code>UNKNOWN</code> instead of the last stored state.</li>

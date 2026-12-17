@@ -985,6 +985,13 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#components-open-source-engines" class="md-nav__link">
+    Components (open-source engines)
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#another-receiver" class="md-nav__link">
     Another receiver
   </a>
@@ -1930,6 +1937,92 @@ Pressing <strong><code>Connect</code></strong> again issues a new key and revoke
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">service_name</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">&#39;chango-%&#39;</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">service_name</span><span class="p">;</span>
 </code></pre></div>
 <p>The <code>spans</code> and <code>metrics</code> tables are checked the same way.</p>
+<h2 id="components-open-source-engines">Components (open-source engines)</h2>
+<p>The same receiver can also take the logs, metrics and traces of the open-source components:
+Trino, Spark, Flink, Kafka, Schema Registry and Polaris. Each component and each signal is turned on
+separately, and everything is off by default. Nothing is sent while <strong><code>Send telemetry</code></strong> above is off.</p>
+<p>The node manager attaches the OpenTelemetry Java agent when it starts a component, so <strong>a change
+takes effect when that component next restarts</strong>. Components that are not turned on get no agent.
+PostgreSQL is not covered.</p>
+<p><strong>Screen:</strong> the settings icon → <strong><code>OpenTelemetry Export</code></strong> → <strong><code>Components</code></strong></p>
+<ol>
+<li>On a component's row, choose <strong><code>Logs</code></strong>, <strong><code>Metrics</code></strong>, <strong><code>Traces</code></strong>. Spark also has
+   <strong><code>Job logs</code></strong>: the logs and metrics of the executors that run jobs.</li>
+<li>Press <strong><code>Save components</code></strong>. The message <code>Saved. &lt;n&gt; running instance(s) take it at their next restart.</code>
+   appears, and the <strong><code>Waiting for a restart</code></strong> column lists the instances that still need one.</li>
+<li>On that component's page, press <strong><code>Restart</code></strong> on the instance row. It leaves
+   <code>Waiting for a restart</code> once it is back. A component installed afterwards sends from its first start.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th><code>service_name</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trino</td>
+<td><code>trino-coordinator</code>, <code>trino-worker</code></td>
+</tr>
+<tr>
+<td>Spark</td>
+<td><code>spark-master</code>, <code>spark-worker</code>, <code>spark-history</code>, <code>livy</code>, <code>spark-executor</code> (Job logs)</td>
+</tr>
+<tr>
+<td>Flink</td>
+<td><code>flink-jobmanager</code>, <code>flink-taskmanager</code></td>
+</tr>
+<tr>
+<td>Kafka</td>
+<td><code>kafka-controller</code>, <code>kafka-broker</code>, <code>kafka-connect</code></td>
+</tr>
+<tr>
+<td>Schema Registry</td>
+<td><code>schema-registry</code></td>
+</tr>
+<tr>
+<td>Polaris</td>
+<td><code>polaris</code></td>
+</tr>
+</tbody>
+</table>
+<p>Every record carries <code>service.namespace</code>, <code>service.instance.id</code> (the instance), <code>chango.cluster.id</code>,
+<code>chango.component.type</code> and <code>host.name</code>. Metrics are the JVM metrics, plus <code>kafka.*</code> for brokers
+and controllers and the Connect metrics for Connect. The share of traces and the metrics interval
+follow <code>Share of traces (0 – 1)</code> and <code>Metrics every (seconds)</code> above.</p>
+<p>The agent goes only to each component's <strong>server JVM</strong>, through the option variable of its start
+script: <code>KAFKA_OPTS</code> (brokers, controllers, Connect), <code>SCHEMA_REGISTRY_OPTS</code>, <code>JVM_ARGS</code> (Flink),
+<code>POLARIS_JAVA_OPTS</code>, <code>LIVY_SERVER_JAVA_OPTS</code>, a marked block at the end of Spark's <code>conf/spark-env.sh</code>
+(<code>SPARK_DAEMON_JAVA_OPTS</code>), and <code>JAVA_TOOL_OPTIONS</code> for Trino. Tool JVMs that a start command runs first
+(Kafka's storage format, the Spark launcher) do not get it.</p>
+<p><strong>Spark job logs.</strong> With <code>Job logs</code> on, the Spark install's <code>conf/spark-defaults.conf</code> gets a marked block
+that gives executors <code>spark.executorEnv.JAVA_TOOL_OPTIONS -javaagent:… -Dotel.javaagent.configuration-file=/opt/chango/telemetry/spark-executor-&lt;cluster&gt;.properties</code>;
+that file is on every worker node, readable only by the run account (<code>0600</code>). Turning it off removes both.
+The block applies to drivers that read that install's <code>spark-defaults.conf</code> (<code>spark-submit</code>, Livy); a
+driver with its own configuration passes the same value with <code>--conf</code>.</p>
+<p><strong>Secrets.</strong> The agent's settings, including the receiver address and credential, are in
+<code>&lt;install dir&gt;/.otel/agent.properties</code>, readable only by the run account (<code>0600</code>). They are not in the
+process environment or command line. Turning a component off and restarting it removes the agent and the file.</p>
+<p><strong>Check</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ps<span class="w"> </span>-o<span class="w"> </span><span class="nv">args</span><span class="o">=</span><span class="w"> </span>-p<span class="w"> </span>&lt;pid&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">&#39; &#39;</span><span class="w"> </span><span class="s1">&#39;\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>javaagent
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">service_name</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">&lt;</span><span class="k">catalog</span><span class="o">&gt;</span><span class="p">.</span><span class="o">&lt;</span><span class="k">schema</span><span class="o">&gt;</span><span class="p">.</span><span class="n">logs</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">service_name</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">&#39;chango-%&#39;</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">service_name</span><span class="p">;</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a> service_name      | count
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>-------------------+-------
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a> flink-jobmanager  |   194
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a> flink-taskmanager |   208
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a> kafka-broker      |   472
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a> kafka-controller  |   524
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a> polaris           | 34328
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a> spark-executor    |   124
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a> spark-master      |    62
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a> spark-worker      |    73
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a> trino-coordinator |   950
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a> trino-worker      |   774
+</code></pre></div>
 <h2 id="another-receiver">Another receiver</h2>
 <p>Fill <strong><code>Endpoint</code></strong> (for example <code>http://otel.example.com:4318</code>) and <strong><code>Token</code></strong>, switch
 <strong><code>Send telemetry</code></strong> on and press <strong><code>Save</code></strong>. The token is sent as <code>Authorization: Token &lt;token&gt;</code>;
@@ -1977,6 +2070,8 @@ administrators can open the screen or call the API.</p>
 </tr>
 </tbody>
 </table>
+<p><code>GET</code> returns <code>components</code> (per component: <code>signals</code>, <code>instances</code>, <code>restartNeeded</code>);
+<code>PUT</code> takes <code>{"components":{"kafka":{"logs":true,"metrics":true}}}</code>.</p>
 <h2 id="settings-in-changoproperties">Settings in <code>chango.properties</code></h2>
 <table>
 <thead>
@@ -2001,6 +2096,16 @@ administrators can open the screen or call the API.</p>
 <td><code>chango.ontul.telemetry.probe.timeout.ms</code></td>
 <td><code>5000</code></td>
 <td>how long Connect waits for <code>/health</code></td>
+</tr>
+<tr>
+<td><code>chango.otel.components.agent.jar</code></td>
+<td><code>./telemetry/opentelemetry-javaagent-2.34.0.jar</code></td>
+<td>the agent the node managers attach</td>
+</tr>
+<tr>
+<td><code>chango.otel.components.config.dir</code></td>
+<td><code>.otel</code></td>
+<td>the directory, under each install, of the agent's settings file</td>
 </tr>
 </tbody>
 </table>
