@@ -99,7 +99,8 @@ Livy interactive sessions are the cheapest way to verify the catalog + plugin wi
 SID=$(curl -sS -X POST $LIVY/sessions \
   -H 'Content-Type: application/json' \
   -d '{"kind":"spark","name":"phase2b-scala",
-       "conf":{"spark.chango.authz.user":"<ontul-user>"}}' | jq -r .id)
+       "conf":{"spark.chango.authz.user":"<ontul-user>",
+               "spark.chango.authz.token":"<that user'\''s token>"}}' | jq -r .id)
 echo "session: $SID"
 
 while true; do
@@ -111,7 +112,7 @@ while true; do
 done
 ```
 
-Livy `proxyUser` does not change the identity the plugin checks (`livy.impersonation.enabled=false`); pass the Ontul user as `spark.chango.authz.user` in `conf`. Without it the plugin uses the Spark user of the Livy process.
+Livy `proxyUser` does not change the identity the plugin checks (`livy.impersonation.enabled=false`); pass the Ontul user as `spark.chango.authz.user` and that user's own token as `spark.chango.authz.token` in `conf`. Without both, every table statement of the session is refused. Create the token on Ontul's **`IAM`** → **`Users`** → the user's **`New Token`** → **`Generate Token`** (it is shown once); both forms work: `OTOK…` or `accessKey:secretKey`.
 
 Healthy progression: `starting` for ~20–30 s while spark-submit forks + the Livy RSC driver registers back, then `idle`. `dead` within ~5 s is almost always a `chango-spark-authz` class-version mismatch (the plugin jar was compiled against Java 17; rebuild with `targetCompatibility = 11`).
 
@@ -198,6 +199,7 @@ BATCH_ID=$(curl -sS -X POST $LIVY/batches \
     \"name\":      \"phase2b-batch\",
     \"conf\": {
       \"spark.chango.authz.user\":         \"<ontul-user>\",
+      \"spark.chango.authz.token\":        \"$USER_TOKEN\",
       \"spark.hadoop.fs.s3a.endpoint\":     \"$SS_ENDPOINT\",
       \"spark.hadoop.fs.s3a.access.key\":   \"$SS_AK\",
       \"spark.hadoop.fs.s3a.secret.key\":   \"$SS_SK\",
