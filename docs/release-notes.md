@@ -2,8 +2,15 @@
 
 Released 2026-12-12. Chango 3.1.0 moves the platform to the Iceberg 1.12 generation of the open-source engines, ships the Cloud Chef Labs products at 1.1.0, and adds bundled object storage, credential vending, product-side licensing and reboot recovery.
 
+!!! info "Updated 2026-12-21"
+    The 3.1.0 bundle was rebuilt again. Download `chango-3.1.0.tar.gz` again if you fetched it earlier (sha256 `5a70e089e1a323c96e8e5f09862d339a4a7f20f11ac9eef0485bb011ce143e73`).
+
+    - **Ontul query time limit and slot wait.** Ontul 1.1.0 now enforces `ontul.query.default.timeout.ms` (longest run time of a query) and `ontul.query.semaphore.acquire.timeout.seconds` (longest wait for a free slot when the per-user or cluster concurrency limit is reached). New Ontul clusters get `0` (no time limit) and `3600` (wait up to an hour). **Clusters installed earlier may hold `300000` and `30`**: with those, queries over five minutes are stopped and queries that wait more than 30 seconds for a slot are refused. Check both values in Ontul → `Configure` → `ontul.properties` before or right after the upgrade; saving restarts the Ontul cluster.
+    - **More Ontul settings in new clusters**, with their defaults written out: worker group, worker query and internal threads, worker query memory share and wait, resource group queue size and synchronisation, master SQL threads, and worker health checks. Change them in the same `ontul.properties` tab.
+    - **Ontul masters and workers must run the same version**, and one statement that reads two versions of the same table is refused.
+
 !!! info "Updated 2026-12-20"
-    The 3.1.0 bundle was rebuilt. Download `chango-3.1.0.tar.gz` again if you fetched it earlier (sha256 `946084a54a23331a2b31b5246e582505848b57171df68c7ba6470c360c3b8078`).
+    The 3.1.0 bundle was rebuilt (sha256 `946084a54a23331a2b31b5246e582505848b57171df68c7ba6470c360c3b8078`, superseded by the 2026-12-21 build).
 
     - **Spark and Flink jobs authenticate their user.** A job gives its Ontul user **and that user's own token** — Spark `spark.chango.authz.user` + `spark.chango.authz.token`, Flink `OntulAuthzConfig.builder().user(…).token(…)`. Jobs without them, or with someone else's token, are refused; earlier builds could run such jobs unchecked. **Add the token to existing jobs, and recompile Flink jobs that use the plugin**, before you move to this build. ([Phase 2](tutorials/phase-2-spark-iceberg.md), [Phase 5](tutorials/phase-5-kafka-flink-iceberg.md#31-authorized-write-wrap-the-iceberg-sink))
     - **Flink lineage.** A sink can name its source, for example `kafka:events`, and the edge shows on Ontul's `Data Lineage` screen. ([Lineage & audit](features/lineage-audit.md#flink))
