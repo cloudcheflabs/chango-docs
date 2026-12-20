@@ -57,6 +57,10 @@ selected), at least one proxy node.` (an empty **Ontul URL** is listed too). The
 count matters: "none were found" and "some were found and none picked" call for
 different actions.
 
+### Buttons on the component pages
+
+The **`Spark Master UI`**, **`Flink Dashboard`**, **`Trino Web UI`** and similar buttons on the component pages open the UI Proxy address when a running UI Proxy serves that UI, and the node's own address otherwise. A page that is already open picks up a new mapping within 60 seconds.
+
 ### Running clusters register themselves
 
 Picking from the list is only the convenient path. The leader also pushes every running Spark, Trino and Flink UI into each proxy cluster's *managed upstream* slot on its reconcile tick, so installing a component after the proxy makes its UI appear without anyone editing the proxy — and scaling or deleting that component updates or empties the slot the same way.

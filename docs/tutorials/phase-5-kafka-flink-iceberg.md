@@ -181,7 +181,7 @@ curl -sS -X POST -H "Authorization: Bearer $TOK" $BASE/admin/api/flink/flink-mai
 The chango installer auto-wires:
 
 - The `chango-flink-authz` jar into `lib/` on every JobManager + TaskManager, so jobs compile against it with `provided` scope.
-- The endpoint and token under `chango.authz.*` in `conf/config.yaml`. The plugin does **not** read these keys — the job passes the endpoint, token and user itself (§3.1).
+- The endpoint and token under `chango.authz.*` in `conf/config.yaml`. The plugin reads them from there; the job adds its own user and that user's token (§3.1).
 - Flink 2.2 JVM `--add-opens` defaults for Java 17.
 - A `conf/config.yaml` that binds rest + RPC on `0.0.0.0` and advertises the FQHN — UI Proxy auto-discovers the JobManager UI via the cluster registry.
 
@@ -361,7 +361,9 @@ For an authorized write, write through the DataStream `FlinkSink` and hand it a 
 - `ChangoAuthzTableLoader.forSink(base, "<catalog alias>", TableIdentifier, OntulAuthzConfig)` checks `data:Insert`; `forSource(...)` checks `data:Select`.
 - The resource is `data:table:<catalog alias>.<schema>.<table>`. Use the catalog name the query engines use (`iceberg` here) so the same policy matches.
 - The check runs once when the table is opened (once per loader instance on each TaskManager, and in `main()` if the job opens the table there).
-- `new OntulAuthzConfig(ontulUrl, ontulToken, user, timeoutMs, failOpen)` — the Ontul master admin URL, the service OTOK from §2.1, and the user whose policies are evaluated. `failOpen=false` denies when Ontul cannot be reached.
+- `OntulAuthzConfig.builder().user(…).token(…)` — the user whose policies are evaluated, and **that user's own token** (`OTOK…` or `accessKey:secretKey`). `build()` checks with Ontul that the token belongs to the user; when either is missing, the token is not valid or it belongs to someone else, the job is not started. The Ontul address and the service token come from the cluster's `config.yaml`.
+- `lineageSources(List.of("kafka:<topic>"))` — optional; records where the sink's rows come from on Ontul's **`Data Lineage`** screen.
+- `failOpen` is `false` by default: an unreachable Ontul denies.
 
 Add the plugin to `pom.xml` with `provided` scope (the jar is already in Flink's `lib/`; install `<flink>/lib/chango-flink-authz-3.1.0.jar` into the local Maven repository with `mvn install:install-file`):
 
@@ -390,11 +392,11 @@ CatalogLoader catalogLoader = CatalogLoader.custom("iceberg", props,
         new org.apache.hadoop.conf.Configuration(), "org.apache.iceberg.rest.RESTCatalog");
 TableIdentifier id = TableIdentifier.of("streaming", "orders");
 
-OntulAuthzConfig authz = new OntulAuthzConfig(
-        req(args, "--authz-url"),     // http://<ontul-master>:<adminPort>
-        req(args, "--authz-token"),   // service OTOK (§2.1)
-        req(args, "--authz-user"),    // user whose policies are evaluated
-        5000, false);                 // timeout ms, fail closed
+OntulAuthzConfig authz = OntulAuthzConfig.builder()
+        .user(req(args, "--authz-user"))      // user whose policies are evaluated
+        .token(req(args, "--authz-token"))    // that user's own token (§4.3)
+        .lineageSources(java.util.List.of("kafka:" + req(args, "--topic")))
+        .build();                             // checked with Ontul here
 
 TableLoader sinkLoader = ChangoAuthzTableLoader.forSink(
         TableLoader.fromCatalog(catalogLoader, id), "iceberg", id, authz);
@@ -414,7 +416,7 @@ env.execute("orders-stream-authz");
 
 The plugin uses Flink's shaded Jackson (`org.apache.flink.shaded.jackson2...`), which Flink's `lib/` provides; the job needs no extra Jackson for it.
 
-A complete reference job — Kafka source, JSON → `RowData` against the table schema, upsert / write-parallelism options and the `--authz-url --authz-token --authz-user` arguments — is `example/flink/src/main/java/com/example/stream/IcebergSinkJob.java` in the chango examples (`example/flink/submit.py` passes `AUTHZ_USER` / `AUTHZ_TOKEN`).
+A complete reference job — Kafka source, JSON → `RowData` against the table schema, upsert / write-parallelism options and the `--authz-user --authz-token` arguments — is `example/flink/src/main/java/com/example/stream/IcebergSinkJob.java` in the chango examples (`example/flink/submit.py` passes `AUTHZ_USER` / `USER_TOKEN`).
 
 ## 4. Wire Ontul RBAC for the streaming write
 
@@ -475,6 +477,16 @@ curl -sS -X POST $ONTUL/admin/iam/attach-group-policy \
 
 > **No row-filter / column-mask for Flink.** The same `Condition` / `Columns` fields Phase 1 used for Trino are ignored by `chango-flink-authz` — the engine's table API does not expose a plan rewrite hook the plugin can use without re-implementing Calcite. The deliberate scope decision is recorded in [the engine-coverage memo](../features/iam.md#engine-coverage); for fine-grained policy on streaming reads you must filter at the source side (e.g. a topic-per-tenant + ACL).
 
+### 4.3 Issue the user's token
+
+On Ontul's **`IAM`** → **`Users`**, press **`New Token`** on the `flink-streamer` row → **`Generate Token`**. It is shown once; keep it where the job is submitted:
+
+```bash
+export STREAMER_TOKEN='OTOK…'      # or 'accessKey:secretKey'
+```
+
+The service token of §2.1 (`$FLINK_OTOK`) is not used here: a job runs as the owner of its own token.
+
 ## 5. Submit the streaming job
 
 Run from any host that has the Flink CLI binary — chango Flink's JobManager install dir ships one:
@@ -499,12 +511,11 @@ ssh chango-n1 'sudo -u flink env JAVA_HOME=/opt/java-17 \
 # Job has been submitted with JobID 86fa5e3b…
 ```
 
-This submits the §3 SQL job (no authorization check). For the §3.1 job, pass `--class com.chango.test.OrdersStreamAuthz` and add the three authz arguments:
+This submits the §3 SQL job (no authorization check). For the §3.1 job, pass `--class com.chango.test.OrdersStreamAuthz` and add the two authz arguments:
 
 ```bash
-      --authz-url    http://$ONTUL_HOST:$ONTUL_PORT \
-      --authz-token  "$FLINK_OTOK" \
-      --authz-user   flink-streamer
+      --authz-user   flink-streamer \
+      --authz-token  "$STREAMER_TOKEN"      # flink-streamer's own token (§4.3)
 ```
 
 The job parses the three test records from §1.2, transforms them, and writes them into `iceberg.streaming.orders`. Because checkpointing is set to 10 s, the **first Iceberg commit lands ~10 s after job start**. Subsequent records from the same Kafka topic land in the next commit.
@@ -562,6 +573,7 @@ Submit the §3.1 job (wrapped sink) with a user that lacks the `iceberg-streamin
 curl -sS -X POST $ONTUL/admin/iam/users \
   -H "Authorization: Bearer $ONTUL_TOK" -H 'Content-Type: application/json' \
   -d '{"username":"flink-nobody","password":"Pw2026!"}'
+# then issue that user's token as in §4.3 and keep it in NOBODY_TOKEN
 
 ssh chango-n1 'sudo -u flink bash -lc "
 /opt/components/flink-main-jobmanager-1/bin/flink run --jobmanager '$JM_HOST:$JM_PORT' \
@@ -575,8 +587,7 @@ ssh chango-n1 'sudo -u flink bash -lc "
     --s3-endpoint   '$SS_ENDPOINT' \
     --s3-ak         '$SS_AK' \
     --s3-sk         '$SS_SK' \
-    --authz-url     http://'$ONTUL_HOST:$ONTUL_PORT' \
-    --authz-token   '$FLINK_OTOK' \
+    --authz-token   '$NOBODY_TOKEN' \
     --authz-user    flink-nobody
 "'
 ```
@@ -587,7 +598,9 @@ The check runs when the table is opened. Because the §3.1 job opens the sink ta
 java.lang.SecurityException: user 'flink-nobody' is not allowed to data:Insert data:table:iceberg.streaming.orders (decision=ABSTAIN)
 ```
 
-Submitted through the JobManager REST API (`POST /jars/<id>/run`), the same failure returns HTTP 400 with this line as the last `Caused by`. Without the `main()` probe, the job is accepted and fails on the TaskManager when the sink opens the table. Either way no data is appended. Whether an unreachable Ontul denies or allows is the job's choice — the `failOpen` argument of `OntulAuthzConfig` (`false` in §3.1).
+Submitted through the JobManager REST API (`POST /jars/<id>/run`), the same failure returns HTTP 400 with this line as the last `Caused by`. Without the `main()` probe, the job is accepted and fails on the TaskManager when the sink opens the table. Either way no data is appended. An unreachable Ontul denies unless the job sets `failOpen(true)`.
+
+The same holds before any policy is looked at: submit the job as `flink-streamer` with another user's token and it stops with `user 'flink-streamer' is not the owner of the token ('…'). The job is not started.`
 
 Submitting the §3 SQL job instead succeeds for any user: it is not checked.
 

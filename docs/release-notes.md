@@ -2,6 +2,14 @@
 
 Released 2026-12-12. Chango 3.1.0 moves the platform to the Iceberg 1.12 generation of the open-source engines, ships the Cloud Chef Labs products at 1.1.0, and adds bundled object storage, credential vending, product-side licensing and reboot recovery.
 
+!!! info "Updated 2026-12-20"
+    The 3.1.0 bundle was rebuilt. Download `chango-3.1.0.tar.gz` again if you fetched it earlier (sha256 `946084a54a23331a2b31b5246e582505848b57171df68c7ba6470c360c3b8078`).
+
+    - **Spark and Flink jobs authenticate their user.** A job gives its Ontul user **and that user's own token** — Spark `spark.chango.authz.user` + `spark.chango.authz.token`, Flink `OntulAuthzConfig.builder().user(…).token(…)`. Jobs without them, or with someone else's token, are refused; earlier builds could run such jobs unchecked. **Add the token to existing jobs, and recompile Flink jobs that use the plugin**, before you move to this build. ([Phase 2](tutorials/phase-2-spark-iceberg.md), [Phase 5](tutorials/phase-5-kafka-flink-iceberg.md#31-authorized-write-wrap-the-iceberg-sink))
+    - **Flink lineage.** A sink can name its source, for example `kafka:events`, and the edge shows on Ontul's `Data Lineage` screen. ([Lineage & audit](features/lineage-audit.md#flink))
+    - **Component UI buttons open through the UI Proxy** when it serves that UI. ([UI Proxy](features/ui-proxy.md))
+    - **Ontul 1.1.0 was updated too.** Column and row rules also apply to policies whose resource is written without `data:table:`, so some direct catalog reads by external engines that used to pass are now refused; a policy with an invalid mask expression or row condition refuses the query.
+
 ## Upgrading from 3.0.0
 
 !!! warning "3.0.0 → 3.1.0 is a new installation"

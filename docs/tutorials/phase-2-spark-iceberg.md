@@ -164,6 +164,7 @@ spark-submit \
   --conf "spark.executor.extraJavaOptions=$ADDOPENS" \
   --conf spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions,com.cloudcheflabs.chango.spark.authz.ChangoSparkAuthzExtension \
   --conf spark.chango.authz.user=<ontul-user> \
+  --conf spark.chango.authz.token="$USER_TOKEN" \
   --conf spark.sql.catalog.iceberg=org.apache.iceberg.spark.SparkCatalog \
   --conf spark.sql.catalog.iceberg.type=rest \
   --conf spark.sql.catalog.iceberg.uri=$POLARIS_EP \
@@ -181,7 +182,7 @@ spark-submit \
 
 > **Keep the authz extension in `spark.sql.extensions`.** The platform sets `spark.sql.extensions = com.cloudcheflabs.chango.spark.authz.ChangoSparkAuthzExtension` in `spark-defaults.conf`. A job that sets `spark.sql.extensions` to Iceberg's extension alone **replaces** that value and silently turns authorization off — a user without any policy can then read the table. Always list both: `org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions,com.cloudcheflabs.chango.spark.authz.ChangoSparkAuthzExtension`.
 >
-> The user the policies are evaluated for is `spark.chango.authz.user`; when it is not set, the plugin uses the Spark user (`sparkUser`). The service token (`spark.chango.authz.ontul.token`) is already in `spark-defaults.conf`. The driver log confirms the plugin is active: `chango-spark-authz: table-level authorization check rule installed` and `chango-spark-authz active: user=…`.
+> **Every job names its user and gives that user's token.** The policies are evaluated for `spark.chango.authz.user`, and `spark.chango.authz.token` (`$USER_TOKEN` above) must be that user's own token. Create the token on Ontul's **`IAM`** → **`Users`** → the user's **`New Token`** → **`Generate Token`** (it is shown once); both forms work: `OTOK…` or `accessKey:secretKey`. Without them, or with someone else's token, every table statement is refused with the reason, for example `authorization is not configured — missing spark.chango.authz.token`. The service token (`spark.chango.authz.ontul.token`) is already in `spark-defaults.conf`. The driver log confirms the plugin is active: `chango-spark-authz: table-level authorization check rule installed` and `chango-spark-authz active: user=… (authenticated)`.
 
 `spark-submit` does not block in cluster mode — it returns once the driver is registered. The driver writes to a worker-side staging directory:
 
@@ -235,6 +236,7 @@ spark-submit \
   --conf spark.local.dir=/tmp/spark-driver-local \
   --conf spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions,com.cloudcheflabs.chango.spark.authz.ChangoSparkAuthzExtension \
   --conf spark.chango.authz.user=<ontul-user> \
+  --conf spark.chango.authz.token="$USER_TOKEN" \
   --conf spark.sql.catalog.iceberg=org.apache.iceberg.spark.SparkCatalog \
   --conf spark.sql.catalog.iceberg.type=rest \
   --conf spark.sql.catalog.iceberg.uri=$POLARIS_EP \

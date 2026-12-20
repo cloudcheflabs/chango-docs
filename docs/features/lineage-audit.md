@@ -72,7 +72,7 @@ Ontul's lineage ingest **replaces** the target's source set on each POST rather 
 |---|---|---|---|
 | **Trino** | Every allowed access (one event per table) + every denied one | `sources → target` per `queryId` | The plugin correlates per-query source reads with the write target. |
 | **Spark** | Every target in the authorized plan + every denied one | `sources → target` for `INSERT` / `MERGE` | The plugin authorizes the whole analyzed plan at once, so sources and targets are known in a single shot. |
-| **Flink** | Every authorized `TableLoader` (source and sink) + every denied one | *Not yet* | Each loader authorizes independently on its own TaskManager with no shared job key to correlate them. Job-level wiring is a planned follow-up. |
+| **Flink** | Every authorized `TableLoader` (source and sink) + every denied one | `sources → target` for a sink that names its sources (`lineageSources`, e.g. `kafka:events`) | Each loader authorizes independently on its own TaskManager, so the job says where a sink's rows come from. Without `lineageSources` a sink is audited only. |
 
 ### Trino — callback ordering
 
@@ -86,7 +86,7 @@ The reporter instead keeps both the target *and* the accumulating sources on a p
 
 ### Flink
 
-`ChangoAuthzTableLoader` audits each source and sink table as it authorizes it. Lineage is deliberately not emitted: Flink authorizes each loader independently on the TaskManager that owns it, and the plugin has no job-scoped key to join a source loader on one TM with a sink loader on another. Emitting a partial edge would be worse than emitting none.
+`ChangoAuthzTableLoader` audits each source and sink table as it authorizes it. Flink authorizes each loader independently on the TaskManager that owns it, so a sink cannot see what the job read. The job states it instead: `OntulAuthzConfig.builder().lineageSources(List.of("kafka:events"))` records the edge `kafka:events → <sink table>` (operation `FLINK_SINK`) once the sink is allowed. A Kafka topic is written `kafka:<topic>`; on Ontul's **`Data Lineage`** screen it appears as the table's source.
 
 ## Configuration
 
