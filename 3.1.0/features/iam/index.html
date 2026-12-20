@@ -1963,7 +1963,7 @@ users need.</p>
 <tr>
 <td>Spark</td>
 <td><code>chango-spark-authz</code></td>
-<td>Table-level Allow / Deny on <code>data:Select</code> / <code>data:Insert</code>, DDL (<code>data:CreateSchema</code> / <code>DropSchema</code> / <code>CreateTable</code> / <code>DropTable</code> / <code>AlterTable</code> / <code>CreateView</code> / <code>DropView</code>), and Iceberg <code>CALL</code> procedures (maintenance and snapshot procedures → <code>data:AlterTable</code> on the <code>table</code> argument, <code>register_table</code> → <code>data:CreateTable</code>; the table argument must be a string literal). Active only while <code>spark.sql.extensions</code> contains <code>com.cloudcheflabs.chango.spark.authz.ChangoSparkAuthzExtension</code> — a job that sets it to Iceberg's extension alone disables the check. User: <code>spark.chango.authz.user</code>, else the Spark user.</td>
+<td>Table-level Allow / Deny on <code>data:Select</code> / <code>data:Insert</code>, DDL (<code>data:CreateSchema</code> / <code>DropSchema</code> / <code>CreateTable</code> / <code>DropTable</code> / <code>AlterTable</code> / <code>CreateView</code> / <code>DropView</code>), and Iceberg <code>CALL</code> procedures (maintenance and snapshot procedures → <code>data:AlterTable</code> on the <code>table</code> argument, <code>register_table</code> → <code>data:CreateTable</code>; the table argument must be a string literal). Active only while <code>spark.sql.extensions</code> contains <code>com.cloudcheflabs.chango.spark.authz.ChangoSparkAuthzExtension</code> — a job that sets it to Iceberg's extension alone disables the check. The job names its user in <code>spark.chango.authz.user</code> <strong>and proves it with that user's own token</strong> in <code>spark.chango.authz.token</code>; with either missing, a token that is not valid, or a token owned by someone else, every table statement is refused.</td>
 </tr>
 <tr>
 <td>Polaris (catalog server)</td>
@@ -1973,7 +1973,7 @@ users need.</p>
 <tr>
 <td>Flink</td>
 <td><code>chango-flink-authz</code></td>
-<td>Table-level Allow / Deny on <code>data:Select</code> / <code>data:Insert</code> — <strong>no</strong> row-filter or column-mask. Checked only for an Iceberg <code>TableLoader</code> the job wraps with <code>ChangoAuthzTableLoader</code> (<code>forSink</code> / <code>forSource</code>), once when the table is opened; the job passes the IAM URL, a service OTOK and the user in <code>OntulAuthzConfig</code>. Flink SQL / Table API writes and unwrapped loaders are <strong>not</strong> checked. See <a href="../../tutorials/phase-5-kafka-flink-iceberg/#31-authorized-write-wrap-the-iceberg-sink">Phase 5</a>.</td>
+<td>Table-level Allow / Deny on <code>data:Select</code> / <code>data:Insert</code> — <strong>no</strong> row-filter or column-mask. Checked only for an Iceberg <code>TableLoader</code> the job wraps with <code>ChangoAuthzTableLoader</code> (<code>forSink</code> / <code>forSource</code>), once when the table is opened; the job passes the user <strong>and that user's own token</strong> in <code>OntulAuthzConfig.builder()</code>, and a missing, wrong or someone else's token stops the job at submission. The IAM address and service token come from the cluster's <code>config.yaml</code>. Flink SQL / Table API writes and unwrapped loaders are <strong>not</strong> checked. See <a href="../../tutorials/phase-5-kafka-flink-iceberg/#31-authorized-write-wrap-the-iceberg-sink">Phase 5</a>.</td>
 </tr>
 </tbody>
 </table>

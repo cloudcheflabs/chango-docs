@@ -889,6 +889,13 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#buttons-on-the-component-pages" class="md-nav__link">
+    Buttons on the component pages
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#running-clusters-register-themselves" class="md-nav__link">
     Running clusters register themselves
   </a>
@@ -1932,6 +1939,8 @@ example <code>Cannot create yet — missing at least one upstream checked (8 fou
 selected), at least one proxy node.</code> (an empty <strong>Ontul URL</strong> is listed too). The
 count matters: "none were found" and "some were found and none picked" call for
 different actions.</p>
+<h3 id="buttons-on-the-component-pages">Buttons on the component pages</h3>
+<p>The <strong><code>Spark Master UI</code></strong>, <strong><code>Flink Dashboard</code></strong>, <strong><code>Trino Web UI</code></strong> and similar buttons on the component pages open the UI Proxy address when a running UI Proxy serves that UI, and the node's own address otherwise. A page that is already open picks up a new mapping within 60 seconds.</p>
 <h3 id="running-clusters-register-themselves">Running clusters register themselves</h3>
 <p>Picking from the list is only the convenient path. The leader also pushes every running Spark, Trino and Flink UI into each proxy cluster's <em>managed upstream</em> slot on its reconcile tick, so installing a component after the proxy makes its UI appear without anyone editing the proxy — and scaling or deleting that component updates or empties the slot the same way.</p>
 <p>The combined set (what you picked + what registered itself) is written to every instance's <code>ui-proxy.properties</code>, and the proxy instances are <strong>restarted one at a time</strong> when it changes. They read that file once, at startup; writing it and stopping there would leave the routing table correct on disk and the running proxy still answering 404 for the UI just installed.</p>
