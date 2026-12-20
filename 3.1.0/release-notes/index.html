@@ -1869,8 +1869,17 @@
 <h1 id="release-notes-chango-310">Release Notes — Chango 3.1.0</h1>
 <p>Released 2026-12-12. Chango 3.1.0 moves the platform to the Iceberg 1.12 generation of the open-source engines, ships the Cloud Chef Labs products at 1.1.0, and adds bundled object storage, credential vending, product-side licensing and reboot recovery.</p>
 <div class="admonition info">
+<p class="admonition-title">Updated 2026-12-21</p>
+<p>The 3.1.0 bundle was rebuilt again. Download <code>chango-3.1.0.tar.gz</code> again if you fetched it earlier (sha256 <code>5a70e089e1a323c96e8e5f09862d339a4a7f20f11ac9eef0485bb011ce143e73</code>).</p>
+<ul>
+<li><strong>Ontul query time limit and slot wait.</strong> Ontul 1.1.0 now enforces <code>ontul.query.default.timeout.ms</code> (longest run time of a query) and <code>ontul.query.semaphore.acquire.timeout.seconds</code> (longest wait for a free slot when the per-user or cluster concurrency limit is reached). New Ontul clusters get <code>0</code> (no time limit) and <code>3600</code> (wait up to an hour). <strong>Clusters installed earlier may hold <code>300000</code> and <code>30</code></strong>: with those, queries over five minutes are stopped and queries that wait more than 30 seconds for a slot are refused. Check both values in Ontul → <code>Configure</code> → <code>ontul.properties</code> before or right after the upgrade; saving restarts the Ontul cluster.</li>
+<li><strong>More Ontul settings in new clusters</strong>, with their defaults written out: worker group, worker query and internal threads, worker query memory share and wait, resource group queue size and synchronisation, master SQL threads, and worker health checks. Change them in the same <code>ontul.properties</code> tab.</li>
+<li><strong>Ontul masters and workers must run the same version</strong>, and one statement that reads two versions of the same table is refused.</li>
+</ul>
+</div>
+<div class="admonition info">
 <p class="admonition-title">Updated 2026-12-20</p>
-<p>The 3.1.0 bundle was rebuilt. Download <code>chango-3.1.0.tar.gz</code> again if you fetched it earlier (sha256 <code>946084a54a23331a2b31b5246e582505848b57171df68c7ba6470c360c3b8078</code>).</p>
+<p>The 3.1.0 bundle was rebuilt (sha256 <code>946084a54a23331a2b31b5246e582505848b57171df68c7ba6470c360c3b8078</code>, superseded by the 2026-12-21 build).</p>
 <ul>
 <li><strong>Spark and Flink jobs authenticate their user.</strong> A job gives its Ontul user <strong>and that user's own token</strong> — Spark <code>spark.chango.authz.user</code> + <code>spark.chango.authz.token</code>, Flink <code>OntulAuthzConfig.builder().user(…).token(…)</code>. Jobs without them, or with someone else's token, are refused; earlier builds could run such jobs unchecked. <strong>Add the token to existing jobs, and recompile Flink jobs that use the plugin</strong>, before you move to this build. (<a href="../tutorials/phase-2-spark-iceberg/">Phase 2</a>, <a href="../tutorials/phase-5-kafka-flink-iceberg/#31-authorized-write-wrap-the-iceberg-sink">Phase 5</a>)</li>
 <li><strong>Flink lineage.</strong> A sink can name its source, for example <code>kafka:events</code>, and the edge shows on Ontul's <code>Data Lineage</code> screen. (<a href="../features/lineage-audit/#flink">Lineage &amp; audit</a>)</li>
