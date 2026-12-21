@@ -3,11 +3,12 @@
 Released 2026-12-12. Chango 3.1.0 moves the platform to the Iceberg 1.12 generation of the open-source engines, ships the Cloud Chef Labs products at 1.1.0, and adds bundled object storage, credential vending, product-side licensing and reboot recovery.
 
 !!! info "Updated 2026-12-21"
-    The 3.1.0 bundle was rebuilt again. Download `chango-3.1.0.tar.gz` again if you fetched it earlier (sha256 `5a70e089e1a323c96e8e5f09862d339a4a7f20f11ac9eef0485bb011ce143e73`).
+    The 3.1.0 bundle was rebuilt again. Download `chango-3.1.0.tar.gz` again if you fetched it earlier (sha256 `68ff525e5b36e3e02972440643b8abb85a6885c76456fa31a6aab1f151b17ed9`).
 
     - **Ontul query time limit and slot wait.** Ontul 1.1.0 now enforces `ontul.query.default.timeout.ms` (longest run time of a query) and `ontul.query.semaphore.acquire.timeout.seconds` (longest wait for a free slot when the per-user or cluster concurrency limit is reached). New Ontul clusters get `0` (no time limit) and `3600` (wait up to an hour). **Clusters installed earlier may hold `300000` and `30`**: with those, queries over five minutes are stopped and queries that wait more than 30 seconds for a slot are refused. Check both values in Ontul → `Configure` → `ontul.properties` before or right after the upgrade; saving restarts the Ontul cluster.
     - **More Ontul settings in new clusters**, with their defaults written out: worker group, worker query and internal threads, worker query memory share and wait, resource group queue size and synchronisation, master SQL threads, and worker health checks. Change them in the same `ontul.properties` tab.
     - **Ontul masters and workers must run the same version**, and one statement that reads two versions of the same table is refused.
+    - **More settings written out with their defaults** — the defaults are the values the products used before, so nothing changes unless you set them. Ontul (`ontul.properties`): worker health-check timeout, how often a waiting query rechecks its slot wait and its worker thread wait, resource group definition cache time, and how many cancelled queries a worker remembers. ItdaStream (`itdastream.properties`): segment and topic metadata cache time and size, segment commit write attempts and backoff, segment registration attempts, metadata migration lock wait, and the internal port selector wait.
 
 !!! info "Updated 2026-12-20"
     The 3.1.0 bundle was rebuilt (sha256 `946084a54a23331a2b31b5246e582505848b57171df68c7ba6470c360c3b8078`, superseded by the 2026-12-21 build).
