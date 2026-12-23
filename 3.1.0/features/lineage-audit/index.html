@@ -818,6 +818,13 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#kafka-connect-source-connectors" class="md-nav__link">
+    Kafka Connect source connectors
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1983,6 +1990,12 @@
 <td><code>sources → target</code> for a sink that names its sources (<code>lineageSources</code>, e.g. <code>kafka:events</code>)</td>
 <td>Each loader authorizes independently on its own TaskManager, so the job says where a sink's rows come from. Without <code>lineageSources</code> a sink is audited only.</td>
 </tr>
+<tr>
+<td><strong>Kafka Connect source connectors</strong></td>
+<td>—</td>
+<td><code>&lt;db&gt;:&lt;database&gt;.&lt;schema&gt;.&lt;table&gt; → kafka:&lt;topic&gt;</code> for every topic the connector has written</td>
+<td>Recorded by the leader master from the connector's config and its topics, so a Debezium or JDBC source joins the Flink edge <code>kafka:&lt;topic&gt; → &lt;table&gt;</code> into one graph: database → topic → Iceberg table.</td>
+</tr>
 </tbody>
 </table>
 <h3 id="trino-callback-ordering">Trino — callback ordering</h3>
@@ -1992,6 +2005,36 @@
 <p><code>AuthzCheckRule</code> holds the entire plan's target list, so <code>report()</code> audits every <code>(action, table)</code> pair and emits one edge per write target from the plan's <code>SELECT</code> sources — no accumulator and no ordering hazard.</p>
 <h3 id="flink">Flink</h3>
 <p><code>ChangoAuthzTableLoader</code> audits each source and sink table as it authorizes it. Flink authorizes each loader independently on the TaskManager that owns it, so a sink cannot see what the job read. The job states it instead: <code>OntulAuthzConfig.builder().lineageSources(List.of("kafka:events"))</code> records the edge <code>kafka:events → &lt;sink table&gt;</code> (operation <code>FLINK_SINK</code>) once the sink is allowed. A Kafka topic is written <code>kafka:&lt;topic&gt;</code>; on Ontul's <strong><code>Data Lineage</code></strong> screen it appears as the table's source.</p>
+<h3 id="kafka-connect-source-connectors">Kafka Connect source connectors</h3>
+<p>The leader master asks Kafka Connect every minute for its source connectors and for the topics each one has <strong>actually written</strong> (<code>GET /connectors/&lt;name&gt;/topics</code>), works out the source table from the connector's config and records <code>source → kafka:&lt;topic&gt;</code> in Ontul. Nothing is added to the connector or to the job that reads the topic. An edge appears within a minute or two after the connector first writes to a topic.</p>
+<table>
+<thead>
+<tr>
+<th>Connector</th>
+<th>Source table</th>
+<th>Edge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Debezium (PostgreSQL, MySQL, Oracle, SQL Server, Db2)</td>
+<td>Topic <code>&lt;topic.prefix&gt;.&lt;schema&gt;.&lt;table&gt;</code> plus <code>database.dbname</code> (Oracle: <code>database.pdb.name</code> when set). MySQL and SQL Server topics already carry the database. Schema-change and transaction topics are skipped</td>
+<td><code>CDC</code></td>
+</tr>
+<tr>
+<td>JDBC source, table mode (<code>table.whitelist</code> / <code>table.include.list</code>)</td>
+<td>Topic <code>&lt;topic.prefix&gt;&lt;table&gt;</code> plus the database from <code>connection.url</code> and <code>schema.pattern</code> (left out when it is a <code>LIKE</code> pattern)</td>
+<td><code>JDBC_SOURCE</code></td>
+</tr>
+<tr>
+<td>JDBC source, query mode (<code>query</code>), or a transform that renames topics</td>
+<td>Not derived — add <code>"chango.lineage.sources": "&lt;source&gt;,&lt;source&gt;"</code> to the connector config. It applies to <strong>every</strong> topic of that connector, so put it only on a connector with one topic</td>
+<td><code>CONNECT_SOURCE</code></td>
+</tr>
+</tbody>
+</table>
+<p>Add <code>"chango.lineage.enabled": "false"</code> to a connector's config to leave it out. The connector ignores both keys. The leader log shows each edge as <code>connect lineage recorded: kafka:&lt;topic&gt; &lt;- [&lt;source&gt;] (CDC)</code>, and a connector whose source cannot be derived once as <code>connect lineage: connector &lt;name&gt; — no source table could be derived …</code>.</p>
+<p>Example — Debezium on PostgreSQL database <code>erp</code>, <code>topic.prefix</code> <code>cdc</code>, table <code>public.orders</code>: <code>postgres:erp.public.orders → kafka:cdc.public.orders</code> (<code>CDC</code>). A Flink job that writes that topic to <code>iceberg.cdc.orders</code> with <code>lineageSources(List.of("kafka:cdc.public.orders"))</code> adds <code>kafka:cdc.public.orders → iceberg.cdc.orders</code>, and <code>Data Lineage</code> on <code>iceberg.cdc.orders</code> with <strong>Direction</strong> <code>Upstream</code>, <strong>Depth</strong> <code>2</code> shows both edges. Ontul draws nodes by their last two parts, so the source table and the topic can carry the same label; the edge names (<code>CDC</code>, <code>FLINK_SINK</code>) tell them apart.</p>
 <h2 id="configuration">Configuration</h2>
 <p>Reporting is <strong>on by default</strong> on all three engines. The chango installer sets nothing extra; the key exists so an operator can turn reporting off (for a benchmark run, or while Ontul is being maintained) without removing the authz plugin.</p>
 <table>
@@ -2021,6 +2064,12 @@
 <td><code>lineageAuditEnabled</code> on <code>OntulAuthzConfig</code></td>
 <td>Carried by <code>ChangoAuthzTableLoader</code> in the job wiring</td>
 <td><code>true</code></td>
+</tr>
+<tr>
+<td>Kafka Connect</td>
+<td><code>chango.lineage.connect.enabled</code> · <code>chango.lineage.connect.interval.ms</code> (how often Connect is asked) · <code>chango.lineage.connect.resend.interval.ms</code> (how often a known edge is sent again, so it comes back if removed in Ontul)</td>
+<td><code>chango.properties</code> on every master</td>
+<td><code>true</code> · <code>60000</code> · <code>3600000</code></td>
 </tr>
 </tbody>
 </table>

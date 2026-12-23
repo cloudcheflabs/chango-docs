@@ -1869,8 +1869,17 @@
 <h1 id="release-notes-chango-310">Release Notes — Chango 3.1.0</h1>
 <p>Released 2026-12-12. Chango 3.1.0 moves the platform to the Iceberg 1.12 generation of the open-source engines, ships the Cloud Chef Labs products at 1.1.0, and adds bundled object storage, credential vending, product-side licensing and reboot recovery.</p>
 <div class="admonition info">
+<p class="admonition-title">Updated 2026-12-23</p>
+<p>The 3.1.0 bundle was rebuilt. Download <code>chango-3.1.0.tar.gz</code> again if you fetched it earlier (sha256 <code>3f490009f17c7ef76a94a5a9f0b48233436f639c14ac8bdb829e140d8aa5a959</code>).</p>
+<ul>
+<li><strong>Secrets are masked by the server.</strong> Component <code>Configure</code> screens and their API responses now show <code>********</code> for passwords, secret keys, tokens and license keys instead of the value, and the show toggle is gone. Leaving <code>********</code> in place when you save keeps the current value; type a new value to change it. Kafka Connect connector configs loaded on the <code>Connectors</code> tab are masked the same way. Change S3 keys and tokens on the tabs made for them (<code>S3 Credentials</code>, <code>Ontul Authz</code>, <code>Job Log Storage</code>) as before.</li>
+<li><strong>Database → Kafka lineage.</strong> The platform records lineage for Kafka Connect source connectors — Debezium and JDBC source — from the database table to its topic, which joins the Flink edge from the topic to the Iceberg table. (<a href="../features/lineage-audit/#kafka-connect-source-connectors">Lineage &amp; audit</a>)</li>
+<li>The release tarball no longer carries macOS extended-attribute headers, which made <code>tar</code> warn on Linux.</li>
+</ul>
+</div>
+<div class="admonition info">
 <p class="admonition-title">Updated 2026-12-21</p>
-<p>The 3.1.0 bundle was rebuilt again. Download <code>chango-3.1.0.tar.gz</code> again if you fetched it earlier (sha256 <code>68ff525e5b36e3e02972440643b8abb85a6885c76456fa31a6aab1f151b17ed9</code>).</p>
+<p>The 3.1.0 bundle was rebuilt again. Download <code>chango-3.1.0.tar.gz</code> again if you fetched it earlier (sha256 <code>68ff525e5b36e3e02972440643b8abb85a6885c76456fa31a6aab1f151b17ed9</code>, superseded by the 2026-12-23 build).</p>
 <ul>
 <li><strong>Ontul query time limit and slot wait.</strong> Ontul 1.1.0 now enforces <code>ontul.query.default.timeout.ms</code> (longest run time of a query) and <code>ontul.query.semaphore.acquire.timeout.seconds</code> (longest wait for a free slot when the per-user or cluster concurrency limit is reached). New Ontul clusters get <code>0</code> (no time limit) and <code>3600</code> (wait up to an hour). <strong>Clusters installed earlier may hold <code>300000</code> and <code>30</code></strong>: with those, queries over five minutes are stopped and queries that wait more than 30 seconds for a slot are refused. Check both values in Ontul → <code>Configure</code> → <code>ontul.properties</code> before or right after the upgrade; saving restarts the Ontul cluster.</li>
 <li><strong>More Ontul settings in new clusters</strong>, with their defaults written out: worker group, worker query and internal threads, worker query memory share and wait, resource group queue size and synchronisation, master SQL threads, and worker health checks. Change them in the same <code>ontul.properties</code> tab.</li>
