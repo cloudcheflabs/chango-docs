@@ -73,6 +73,7 @@ Ontul's lineage ingest **replaces** the target's source set on each POST rather 
 | **Trino** | Every allowed access (one event per table) + every denied one | `sources → target` per `queryId` | The plugin correlates per-query source reads with the write target. |
 | **Spark** | Every target in the authorized plan + every denied one | `sources → target` for `INSERT` / `MERGE` | The plugin authorizes the whole analyzed plan at once, so sources and targets are known in a single shot. |
 | **Flink** | Every authorized `TableLoader` (source and sink) + every denied one | `sources → target` for a sink that names its sources (`lineageSources`, e.g. `kafka:events`) | Each loader authorizes independently on its own TaskManager, so the job says where a sink's rows come from. Without `lineageSources` a sink is audited only. |
+| **Kafka Connect source connectors** | — | `<db>:<database>.<schema>.<table> → kafka:<topic>` for every topic the connector has written | Recorded by the leader master from the connector's config and its topics, so a Debezium or JDBC source joins the Flink edge `kafka:<topic> → <table>` into one graph: database → topic → Iceberg table. |
 
 ### Trino — callback ordering
 
@@ -88,6 +89,21 @@ The reporter instead keeps both the target *and* the accumulating sources on a p
 
 `ChangoAuthzTableLoader` audits each source and sink table as it authorizes it. Flink authorizes each loader independently on the TaskManager that owns it, so a sink cannot see what the job read. The job states it instead: `OntulAuthzConfig.builder().lineageSources(List.of("kafka:events"))` records the edge `kafka:events → <sink table>` (operation `FLINK_SINK`) once the sink is allowed. A Kafka topic is written `kafka:<topic>`; on Ontul's **`Data Lineage`** screen it appears as the table's source.
 
+
+### Kafka Connect source connectors
+
+The leader master asks Kafka Connect every minute for its source connectors and for the topics each one has **actually written** (`GET /connectors/<name>/topics`), works out the source table from the connector's config and records `source → kafka:<topic>` in Ontul. Nothing is added to the connector or to the job that reads the topic. An edge appears within a minute or two after the connector first writes to a topic.
+
+| Connector | Source table | Edge |
+|---|---|---|
+| Debezium (PostgreSQL, MySQL, Oracle, SQL Server, Db2) | Topic `<topic.prefix>.<schema>.<table>` plus `database.dbname` (Oracle: `database.pdb.name` when set). MySQL and SQL Server topics already carry the database. Schema-change and transaction topics are skipped | `CDC` |
+| JDBC source, table mode (`table.whitelist` / `table.include.list`) | Topic `<topic.prefix><table>` plus the database from `connection.url` and `schema.pattern` (left out when it is a `LIKE` pattern) | `JDBC_SOURCE` |
+| JDBC source, query mode (`query`), or a transform that renames topics | Not derived — add `"chango.lineage.sources": "<source>,<source>"` to the connector config. It applies to **every** topic of that connector, so put it only on a connector with one topic | `CONNECT_SOURCE` |
+
+Add `"chango.lineage.enabled": "false"` to a connector's config to leave it out. The connector ignores both keys. The leader log shows each edge as `connect lineage recorded: kafka:<topic> <- [<source>] (CDC)`, and a connector whose source cannot be derived once as `connect lineage: connector <name> — no source table could be derived …`.
+
+Example — Debezium on PostgreSQL database `erp`, `topic.prefix` `cdc`, table `public.orders`: `postgres:erp.public.orders → kafka:cdc.public.orders` (`CDC`). A Flink job that writes that topic to `iceberg.cdc.orders` with `lineageSources(List.of("kafka:cdc.public.orders"))` adds `kafka:cdc.public.orders → iceberg.cdc.orders`, and `Data Lineage` on `iceberg.cdc.orders` with **Direction** `Upstream`, **Depth** `2` shows both edges. Ontul draws nodes by their last two parts, so the source table and the topic can carry the same label; the edge names (`CDC`, `FLINK_SINK`) tell them apart.
+
 ## Configuration
 
 Reporting is **on by default** on all three engines. The chango installer sets nothing extra; the key exists so an operator can turn reporting off (for a benchmark run, or while Ontul is being maintained) without removing the authz plugin.
@@ -97,6 +113,7 @@ Reporting is **on by default** on all three engines. The chango installer sets n
 | Trino | `lineage.audit.enabled` | `etc/access-control.properties` (the same file that carries the plugin's Ontul URL and token) | `true` |
 | Spark | `spark.chango.authz.lineage.audit.enabled` | Spark conf (`spark-defaults.conf`, `--conf`, or the chango cluster's properties map) | `true` |
 | Flink | `lineageAuditEnabled` on `OntulAuthzConfig` | Carried by `ChangoAuthzTableLoader` in the job wiring | `true` |
+| Kafka Connect | `chango.lineage.connect.enabled` · `chango.lineage.connect.interval.ms` (how often Connect is asked) · `chango.lineage.connect.resend.interval.ms` (how often a known edge is sent again, so it comes back if removed in Ontul) | `chango.properties` on every master | `true` · `60000` · `3600000` |
 
 Setting it to `false` disables **both** audit and lineage for that engine. It does not affect the authorization check itself — access control keeps working exactly as before.
 
