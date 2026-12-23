@@ -2,8 +2,15 @@
 
 Released 2026-12-12. Chango 3.1.0 moves the platform to the Iceberg 1.12 generation of the open-source engines, ships the Cloud Chef Labs products at 1.1.0, and adds bundled object storage, credential vending, product-side licensing and reboot recovery.
 
+!!! info "Updated 2026-12-23"
+    The 3.1.0 bundle was rebuilt. Download `chango-3.1.0.tar.gz` again if you fetched it earlier (sha256 `3f490009f17c7ef76a94a5a9f0b48233436f639c14ac8bdb829e140d8aa5a959`).
+
+    - **Secrets are masked by the server.** Component `Configure` screens and their API responses now show `********` for passwords, secret keys, tokens and license keys instead of the value, and the show toggle is gone. Leaving `********` in place when you save keeps the current value; type a new value to change it. Kafka Connect connector configs loaded on the `Connectors` tab are masked the same way. Change S3 keys and tokens on the tabs made for them (`S3 Credentials`, `Ontul Authz`, `Job Log Storage`) as before.
+    - **Database → Kafka lineage.** The platform records lineage for Kafka Connect source connectors — Debezium and JDBC source — from the database table to its topic, which joins the Flink edge from the topic to the Iceberg table. ([Lineage & audit](features/lineage-audit.md#kafka-connect-source-connectors))
+    - The release tarball no longer carries macOS extended-attribute headers, which made `tar` warn on Linux.
+
 !!! info "Updated 2026-12-21"
-    The 3.1.0 bundle was rebuilt again. Download `chango-3.1.0.tar.gz` again if you fetched it earlier (sha256 `68ff525e5b36e3e02972440643b8abb85a6885c76456fa31a6aab1f151b17ed9`).
+    The 3.1.0 bundle was rebuilt again. Download `chango-3.1.0.tar.gz` again if you fetched it earlier (sha256 `68ff525e5b36e3e02972440643b8abb85a6885c76456fa31a6aab1f151b17ed9`, superseded by the 2026-12-23 build).
 
     - **Ontul query time limit and slot wait.** Ontul 1.1.0 now enforces `ontul.query.default.timeout.ms` (longest run time of a query) and `ontul.query.semaphore.acquire.timeout.seconds` (longest wait for a free slot when the per-user or cluster concurrency limit is reached). New Ontul clusters get `0` (no time limit) and `3600` (wait up to an hour). **Clusters installed earlier may hold `300000` and `30`**: with those, queries over five minutes are stopped and queries that wait more than 30 seconds for a slot are refused. Check both values in Ontul → `Configure` → `ontul.properties` before or right after the upgrade; saving restarts the Ontul cluster.
     - **More Ontul settings in new clusters**, with their defaults written out: worker group, worker query and internal threads, worker query memory share and wait, resource group queue size and synchronisation, master SQL threads, and worker health checks. Change them in the same `ontul.properties` tab.
